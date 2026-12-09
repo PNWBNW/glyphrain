@@ -36,6 +36,52 @@ Written reasoning is a narrow window onto the model. Three gaps matter here.
 
 Interpretability research has built a better window. A sparse autoencoder (SAE) takes the internal state at one layer and breaks it into a short list of active "features" out of a large dictionary. Many features mean one recognizable thing, such as "a date", "Golden Gate Bridge" or "the answer is a negative number". At any token, only a few dozen features per layer are active. That short list is what Glyphrain draws.
 
+### 2.1 What a feature actually is
+
+Inside the model, every token is carried by a list of numbers, about 2,560 of them in Gemma 3 4B. This list is called the residual stream. Each layer reads it and adds to it. On its own the list is hard to read, because each number takes part in many ideas at once.
+
+A sparse autoencoder (SAE) is trained to rewrite that list as a short sum of known directions. Each direction is a feature, and each feature has two halves:
+
+- **A detector (the encoder):** a pattern it looks for in the residual stream. How well the current state matches sets the feature's activation, a number that is zero most of the time.
+- **A push (the decoder):** a direction it adds back into the stream when it fires. Later layers read that push.
+
+A Gemma Scope 2 SAE has from 16,384 to about a million features, and only about 30 to 60 of them fire for a given token at a given layer. That sparsity is what makes the state readable.
+
+Features are not neurons. A model holds far more concepts than it has numbers by letting them share space at slight angles, which is called superposition (Elhage et al., 2022). The SAE pulls them back apart into separate directions.
+
+A feature has no name of its own. Its label comes from auto-interpretation: a language model reads the passages where the feature fires most strongly and writes a short description, such as "mentions of Texas" or "about to name a city". Neuronpedia publishes these labels for Gemma Scope. A label describes the strongest cases, so it can miss what the feature does when it fires weakly.
+
+Features are also handles the model really uses, not just a way of reading it. In Scaling Monosemanticity (Templeton et al., 2024), turning up a single "Golden Gate Bridge" feature made Claude 3 Sonnet bring the bridge into almost every answer. That result is the basis for steering in Glyphrain: pushing on a thread pushes on something the model acts on.
+
+### 2.2 How features build a thought, layer by layer
+
+Features at different depths tend to do different jobs. As a rough pattern seen across many studies:
+
+- **Early layers:** the tokens themselves, spelling, word pieces and simple grammar.
+- **Middle layers:** concepts and entities, such as a place, a person, a mood or a fact about the world.
+- **Late layers:** plans for the output, such as "say a capital city" or "end the line on a rhyme".
+
+A thought is a chain across these depths. One feature's push lines up with a later feature's detector, so when the first fires it helps the second fire. Circuit tracing measures these links and draws them as an attribution graph. Several features firing together work like a chord: the meaning sits in the combination, not in any one of them.
+
+This is what the rain draws. Each upright glyph is one feature. Its shape comes from what the feature means, because the family, sub-family and group quadrants place it in the thought map. Its notch marks the layer it was read at, its brightness is its activation, and the lines between glyphs are the attribution links. A column growing downward is a chain that runs from early, concrete features toward a late "say this" feature, which hands off to a flat word glyph.
+
+### 2.3 Worked example: from Dallas to Austin
+
+Anthropic traced this prompt in Claude 3.5 Haiku (Lindsey et al., 2025): "Fact: the capital of the state containing Dallas is". The model answers "Austin" through a two-step chain inside a single forward pass. It does not write the middle step down. The table shows that chain as Glyphrain would draw it. The features are described in words, the families come from the draft thought map, and a run on Gemma would find its own versions of these features.
+
+| Depth | Feature that fires | Glyph family | What the reader sees |
+|---|---|---|---|
+| Early | Dallas, the word and the city | Places | A place glyph lights up at the top of a column |
+| Early | capital, in the sense of a seat of government | Society and politics | A second column starts beside it |
+| Middle | Texas | Places | Forms under Dallas, joined by a white idea line |
+| Middle | looking for a state's capital | Society and politics | Brightens as the capital and Texas threads feed it |
+| Late | say Austin | Places, late-layer notch | Forms where the two columns meet |
+| Output | the word "Austin" | Flat word glyph | Brightens and locks in, with solid coral lines from say Austin |
+
+The same study showed that the middle step is real. When the researchers turned the Texas features down and turned California features up, the model answered "Sacramento". In Glyphrain that is a swipe on the Texas thread, and the reader would watch the answer change before any word is written.
+
+These descriptions are simplified. Many weaker features fire alongside the ones in the table, labels are approximate, and the links are estimates. Section 7 covers these limits.
+
 ## 3. The proposal: Glyphrain
 
 Glyphrain turns each active feature into a glyph and lays them out as chains of thought that grow down the screen, so the screen shows what the model is weighing, how strongly, and which ideas build into which. No text is printed. The rain is the answer.
@@ -249,3 +295,6 @@ Phases 1 to 3 prove people can read the rain; phases 4 and 5 prove they can talk
 - [Coconut: Training LLMs to Reason in a Continuous Latent Space](https://arxiv.org/abs/2412.06769), Hao et al., Meta, 2024 ([full text](https://arxiv.org/html/2412.06769v3))
 - [Do Latent Tokens Think?](https://arxiv.org/pdf/2512.21711), Zhang et al., 2025
 - [Tracing the thoughts of a large language model](https://anthropic.com/research/tracing-thoughts-language-model), Anthropic, Mar 27, 2025: a model plans a rhyme word before writing the line
+- [Toy Models of Superposition](https://transformer-circuits.pub/2022/toy_model/), Elhage et al., Anthropic, 2022: how a model holds more concepts than it has dimensions
+- [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/), Templeton et al., Anthropic, 2024: features in Claude 3 Sonnet, including the Golden Gate Bridge steering result
+- [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html), Lindsey et al., Anthropic, 2025: the Dallas to Austin chain and the swap to Sacramento
