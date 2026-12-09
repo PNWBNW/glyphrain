@@ -1,5 +1,8 @@
 """
-Glyphrain v1.0 - glyph codebook (reference code)
+Glyphrain v1.1 - glyph codebook (reference code)
+
+v1.1: the trend branch and the layer notch are drawn bigger, so a state
+change reads at real-time speed. The geometry must match rain.html.
 
 Maps model features and word tokens to split-and-branch glyphs.
 
@@ -144,12 +147,11 @@ def glyph_segments(glyph_id: int, state: Optional[GlyphState] = None) -> Dict[st
     if state.trend != 0:
         x0, y0, x1, y1 = first_active or (STEM_X, STEM_TOP, STEM_X, STEM_BOTTOM)
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        tick = 9.0
-        branches.append((mx, my, mx + tick * 0.7, my - tick * state.trend))
+        branches.append((mx, my, mx + 11, my - 15 * state.trend))   # v1.1: bigger branch
 
     # Layer notch on the stem.
     notch_y = STEM_TOP + 15 + state.layer_band * 30
-    marks.append((STEM_X - 5, notch_y, STEM_X + 5, notch_y))
+    marks.append((STEM_X - 10, notch_y, STEM_X + 10, notch_y))   # v1.1: wider notch
 
     return {"strokes": strokes, "branches": branches, "marks": marks}
 

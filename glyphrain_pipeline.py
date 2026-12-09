@@ -1,10 +1,15 @@
 """
-Glyphrain v1.0 - live pipeline (reference code skeleton)
+Glyphrain v1.1 - live pipeline (reference code skeleton)
+
+v1.1: real time by default (the model streams every step as fast as it runs;
+the reader can slow it, pause it or step it), a column setting (16, 32, 64
+or all active features) with a layer filter, and eviction of the weakest
+thread when the columns are full.
 
 One token step:
     hook activations -> SAE encode -> top-k features -> thread tracking
     -> quick links between layers -> glyph mapping -> stream a frame
-Plus: steering (tap / swipe / pin), pacing (live / tap-to-advance), prompt box.
+Plus: steering (tap / swipe / pin), pacing (real time / slowed / pause and step), prompt box.
 
 Status legend used in comments:
     [PROVEN]  existing, tested tooling or a published method
@@ -50,7 +55,10 @@ class Config:
     layers: Tuple[int, ...] = (9, 17, 22, 29)
     sae_width: str = "64k"          # model card recommends 64k or 256k
     sae_l0: str = "medium"          # about 30-60 active features per token
-    top_k: int = 12                 # threads shown per layer per step
+    top_k: int = 64                 # features kept per layer per step (covers the ~30-60 active)
+    width: Optional[int] = 32       # [NEW v1.1] columns shown: 16, 32 (default), 64, or None = all
+    layer_filter: Optional[int] = None  # [NEW v1.1] show one layer (its number) or None = all layers
+    default_pace: str = "realtime"  # [NEW v1.1] realtime | live (steps_per_sec) | tap
     on_threshold: float = 0.0       # TODO: tune per SAE (activation units)
     off_steps: int = 2              # [NEW] hysteresis: steps below threshold before a thread ends
     links_per_step: int = 24        # [NEW] strongest live links drawn per step
@@ -218,30 +226,51 @@ class Thread:
     quiet_steps: int = 0
 
 
+def columns_for(cfg: Config) -> int:
+    """[NEW v1.1] Column count from the width setting. None = all: room for every
+    feature encode_top_k keeps (top_k per shown layer)."""
+    n_layers = 1 if cfg.layer_filter is not None else len(cfg.layers)
+    return cfg.width if cfg.width else cfg.top_k * n_layers
+
+
 class ThreadTracker:
     """[NEW] Keeps a feature in the same column while it stays active, so a
     column reads as one idea over time. Hysteresis stops flicker."""
 
-    def __init__(self, cfg: Config, n_columns: int = 48):
+    def __init__(self, cfg: Config, n_columns: int = 32, step: int = 0):
         self.cfg = cfg
         self.n_columns = n_columns
         self.threads: Dict[Tuple[int, int], Thread] = {}
         self.free_columns = list(range(n_columns))
-        self.step = 0
+        self.step = step
+
+    def _evict_weakest(self, value: float) -> Optional[int]:
+        """[NEW v1.1] Columns full: a stronger newcomer takes the weakest thread's column."""
+        if not self.threads:
+            return None
+        key, weakest = min(self.threads.items(), key=lambda kv: kv[1].strengths[-1] if kv[1].strengths else 0.0)
+        if (weakest.strengths[-1] if weakest.strengths else 0.0) >= value:
+            return None
+        del self.threads[key]
+        self._evicted.append(key)
+        return weakest.column
 
     def update(self, feats: Dict[int, List[Tuple[int, float]]]):
         self.step += 1
         seen = set()
         started, ended = [], []
-        for layer, items in feats.items():
-            for feature, value in items:
+        self._evicted = ended
+        ranked = sorted(((v, l, f) for l, items in feats.items() for f, v in items), reverse=True)
+        for value, layer, feature in ranked:          # strongest first, so they get columns first
+            if True:
                 key = (layer, feature)
                 seen.add(key)
                 t = self.threads.get(key)
                 if t is None:
-                    if not self.free_columns:
-                        continue          # screen full; weakest threads wait (TODO: evict weakest)
-                    t = Thread(key, self.free_columns.pop(0), self.step)
+                    col = self.free_columns.pop(0) if self.free_columns else self._evict_weakest(value)
+                    if col is None:
+                        continue          # screen full and this feature is weaker than every shown thread
+                    t = Thread(key, col, self.step)
                     self.threads[key] = t
                     started.append(key)
                 t.strengths.append(value)
@@ -333,7 +362,7 @@ class GlyphrainSession:
         self.books = load_or_build_codebooks(self.saes)
         self.labels = load_feature_labels(cfg)
         self.hooks = HookBank(self.model, self.saes)
-        self.tracker = ThreadTracker(cfg)
+        self.tracker = ThreadTracker(cfg, n_columns=columns_for(cfg))
         self.past = None
         self.input_ids: Optional[torch.Tensor] = None
         self.layer_band = {l: i for i, l in enumerate(sorted(cfg.layers))}
@@ -358,12 +387,14 @@ class GlyphrainSession:
             [self.input_ids, torch.tensor([[next_id]], device=self.input_ids.device)], dim=1)
 
         feats = encode_top_k(self.saes, self.hooks.captured, self.cfg)
+        if self.cfg.layer_filter is not None:               # [NEW v1.1] layer filter
+            feats = {l: v for l, v in feats.items() if l == self.cfg.layer_filter}
         started, ended = self.tracker.update(feats)
         links = estimate_links(self.saes, feats, self.cfg)
         return self.make_frame(feats, started, ended, links, next_id)
 
     def make_frame(self, feats, started, ended, links, token_id) -> dict:
-        """Frame schema v1.0 (one JSON message per step). See README.md."""
+        """Frame schema v1.1 (same as v1.0, plus "width") (one JSON message per step). See README.md."""
         ref = max([v for items in feats.values() for _, v in items] or [1.0])
         threads = []
         for key, t in self.tracker.threads.items():
@@ -383,8 +414,13 @@ class GlyphrainSession:
         if not self.cfg.hide_text:
             word["text"] = self.tok.decode([token_id])   # training mode only
         return {"type": "frame", "step": self.tracker.step, "t": time.time(),
-                "threads": threads, "started": started, "ended": ended,
+                "width": self.tracker.n_columns, "threads": threads, "started": started, "ended": ended,
                 "links": links, "word": word, "end": is_end}
+
+    def set_view(self, width: Optional[int], layer_filter: Optional[int]):
+        """[NEW v1.1] Change the column count or layer filter; threads re-seat next step."""
+        self.cfg.width, self.cfg.layer_filter = width, layer_filter
+        self.tracker = ThreadTracker(self.cfg, n_columns=columns_for(self.cfg), step=self.tracker.step)
 
     def set_steer(self, op: SteerOp):
         if op.mode == "release":
@@ -399,27 +435,34 @@ class GlyphrainSession:
 
 
 class Pacer:
-    """[NEW] The model waits for the reader.
-    live: steps_per_sec steps each second; tap: one step per 'advance'."""
+    """[NEW v1.1] Real time by default, slow down to read.
+    realtime: the next step starts as soon as the last one is sent (tens of
+              steps a second on a 24 GB GPU for Gemma 3 4B; my estimate).
+    live:     steps_per_sec steps each second (10, 3 or 1 in the renderer).
+    tap:      one step per 'advance' (pause = tap with no advance)."""
 
-    def __init__(self):
-        self.mode = "tap"
-        self.steps_per_sec = 0.75
+    def __init__(self, mode: str = "realtime"):
+        self.mode = self.chosen_mode = mode
+        self.waiting_for_prompt = False
+        self.steps_per_sec = 1.0
         self.pending = asyncio.Event()
 
     async def wait_turn(self):
         if self.mode == "tap":
             await self.pending.wait()
             self.pending.clear()
-        else:
+        elif self.mode == "live":
             await asyncio.sleep(1.0 / max(0.05, self.steps_per_sec))
+        else:
+            await asyncio.sleep(0)   # realtime: yield so incoming messages are still read
 
 
 async def serve(cfg: Config):
     """[PROVEN] FastAPI WebSocket. Client messages:
         {"type":"prompt","text":"..."}
         {"type":"advance"}
-        {"type":"pace","mode":"live"|"tap","steps_per_sec":1.0}
+        {"type":"pace","mode":"realtime"|"live"|"tap","steps_per_sec":1.0}
+        {"type":"view","width":16|32|64|null,"layer":null|17}        (null width = all)
         {"type":"steer","layer":17,"feature":1234,"mode":"boost"|"dampen"|"pin"|"release","strength":4.0}
     """
     import uvicorn
@@ -431,7 +474,7 @@ async def serve(cfg: Config):
     @app.websocket("/rain")
     async def rain(ws: WebSocket):
         await ws.accept()
-        pacer = Pacer()
+        pacer = Pacer(cfg.default_pace)
 
         async def reader():
             while True:
@@ -439,13 +482,19 @@ async def serve(cfg: Config):
                 kind = msg.get("type")
                 if kind == "prompt":
                     session.add_prompt(msg["text"])
+                    if pacer.waiting_for_prompt:          # v1.1: back to the reader's chosen speed
+                        pacer.mode, pacer.waiting_for_prompt = pacer.chosen_mode, False
                     pacer.pending.set()
                 elif kind == "advance":
                     pacer.pending.set()
                 elif kind == "pace":
-                    pacer.mode = msg.get("mode", pacer.mode)
+                    pacer.mode = pacer.chosen_mode = msg.get("mode", pacer.mode)
+                    pacer.waiting_for_prompt = False
                     pacer.steps_per_sec = float(msg.get("steps_per_sec", pacer.steps_per_sec))
                     pacer.pending.set()
+                elif kind == "view":
+                    w, layer = msg.get("width"), msg.get("layer")
+                    session.set_view(int(w) if w else None, int(layer) if layer is not None else None)
                 elif kind == "steer":
                     session.set_steer(SteerOp(int(msg["layer"]), int(msg["feature"]),
                                               msg["mode"], float(msg.get("strength", 4.0)),
@@ -455,11 +504,12 @@ async def serve(cfg: Config):
             while True:
                 await pacer.wait_turn()
                 if session.input_ids is None:
+                    await asyncio.sleep(0.05)   # nothing to run until the first prompt
                     continue
                 frame = await asyncio.to_thread(session.step)
                 await ws.send_text(json.dumps(frame))
                 if frame["end"]:
-                    pacer.mode = "tap"      # wait for the reader's next prompt
+                    pacer.mode, pacer.waiting_for_prompt = "tap", True   # wait for the next prompt
 
         try:
             await asyncio.gather(reader(), writer())

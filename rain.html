@@ -1,32 +1,51 @@
 <!DOCTYPE html>
 <!--
-Glyphrain v1.0 - rain renderer (reference code skeleton)
+Glyphrain v1.1 - rain renderer (reference code skeleton)
+
+v1.1: real time by default, slow down to read. Speed: real time, 10, 3 or
+1 step a second, pause, step. Columns: 16, 32 (default), 64 or all, plus a
+layer filter. Bigger trend branch and layer notch, and a white flash when a
+glyph's strength changes. Columns narrower than 9px draw as streaks.
 
 [NEW] Browser canvas that draws frames from glyphrain_pipeline.py.
 Opens a WebSocket to ws://127.0.0.1:8765/rain. With no server running, it
 falls back to a demo feed of made-up frames so the drawing can be checked.
 
-Controls: type a prompt and press Enter. Space = next step (tap mode).
+Controls: type a prompt and press Enter. Space = next step (when paused).
+Speed, columns and layer are in the bar (keys: 1-6 speed, P pause).
 Tap a glyph = boost that thread. Drag a glyph sideways = dampen it.
-Press and hold = pin it. L = toggle training labels. M = live / tap mode.
+Press and hold = pin it. L = toggle training labels.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain v1.0 renderer</title>
+<title>Glyphrain v1.1 renderer</title>
 <style>
   html, body { margin: 0; height: 100%; background: #020b06; color: #b8ffd4; font: 14px system-ui, sans-serif; }
   canvas { display: block; width: 100vw; height: calc(100vh - 48px); touch-action: none; }
   #bar { height: 48px; display: flex; gap: 8px; align-items: center; padding: 0 12px; border-top: 1px solid #0f3a22; }
   #prompt { flex: 1; background: #031a0d; color: #d9ffe8; border: 1px solid #145c33; border-radius: 6px; padding: 8px; }
   #status { opacity: .7; white-space: nowrap; }
+  select { background: #031a0d; color: #d9ffe8; border: 1px solid #145c33; border-radius: 6px; padding: 6px; }
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas>
 <div id="bar">
   <input id="prompt" placeholder="Prompt (optional). Enter to send." autocomplete="off">
+  <select id="speed" title="Speed">
+    <option value="realtime" selected>Real time</option><option value="10">10 / s</option>
+    <option value="3">3 / s</option><option value="1">1 / s</option><option value="pause">Pause (Space = step)</option>
+  </select>
+  <select id="width" title="Columns">
+    <option value="16">16 columns</option><option value="32" selected>32 columns</option>
+    <option value="64">64 columns</option><option value="">All active</option>
+  </select>
+  <select id="layer" title="Layer">
+    <option value="">All layers</option><option value="0">Layer 1 (shallow)</option><option value="1">Layer 2</option>
+    <option value="2">Layer 3</option><option value="3">Layer 4 (deep)</option>
+  </select>
   <span id="status">connecting...</span>
 </div>
 <script>
@@ -49,13 +68,13 @@ function glyphSegments(id, trend, band) {
   }
   if (trend) {
     const f = first || strokes[0], mx = (f[0] + f[2]) / 2, my = (f[1] + f[3]) / 2;
-    extra.push([mx, my, mx + 6.3, my - 9 * trend]);
+    extra.push([mx, my, mx + 11, my - 15 * trend]);   // v1.1: bigger branch
   }
   const ny = STEM_TOP + 15 + band * 30;
-  extra.push([STEM_X - 5, ny, STEM_X + 5, ny]);
+  extra.push([STEM_X - 10, ny, STEM_X + 10, ny]);   // v1.1: wider notch
   return { strokes, extra };
 }
-function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord) {
+function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord, flash) {
   const { strokes, extra } = glyphSegments(id, trend, band);
   const alpha = [0.22, 0.45, 0.72, 1][strength], w = [1.6, 2.4, 3.2, 4][strength];
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -64,9 +83,13 @@ function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord) {
   ctx.shadowColor = '#39ff88'; ctx.shadowBlur = strength * 4;
   ctx.lineWidth = w; ctx.beginPath();
   for (const s of strokes) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
-  ctx.stroke(); ctx.lineWidth = w * 0.6; ctx.beginPath();
+  ctx.stroke();
+  // v1.1: marks drawn full brightness so the state reads at a glance
+  ctx.globalAlpha = Math.max(alpha, 0.85); ctx.strokeStyle = '#b8ffd4'; ctx.lineWidth = Math.max(w, 3.2); ctx.beginPath();
   for (const s of extra) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
   ctx.stroke();
+  if (flash) { ctx.globalAlpha = flash; ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18; ctx.lineWidth = w + 2; ctx.beginPath();
+    for (const s of strokes) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); } ctx.stroke(); }
   if (isWord) { ctx.lineWidth = w * 0.5; ctx.strokeRect(4, 2, 92, 136); }
   ctx.restore();
 }
@@ -74,13 +97,17 @@ function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord) {
 // ---------- state ----------
 const canvas = document.getElementById('rain'), ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
-const ROW = 46, SCALE = 0.26, COLS = 48;
+const ROW = 46, SCALE = 0.26, LAYERS = [9, 17, 22, 29];
+let COLS = 32;               // v1.1: set by the width setting (or the frame's "width")
 let history = [];            // frames, newest last
-let showLabels = false, mode = 'tap', ws = null, demo = false;
+let showLabels = false, ws = null, demo = false;
+let speed = 'realtime', width = 32, layerFilter = null;   // v1.1 view settings
+const lastStrength = new Map(), flashUntil = new Map();   // v1.1: flash on strength change
 function resize() { canvas.width = innerWidth * devicePixelRatio; canvas.height = (innerHeight - 48) * devicePixelRatio; }
 addEventListener('resize', resize); resize();
 
 function colX(col) { return 20 + col * ((canvas.width / devicePixelRatio - 40) / COLS); }
+function colW() { return (canvas.width / devicePixelRatio - 40) / COLS; }
 
 function render() {
   const W = canvas.width / devicePixelRatio, H = canvas.height / devicePixelRatio;
@@ -100,8 +127,13 @@ function render() {
     }
     ctx.restore();
     ctx.save(); ctx.globalAlpha = fade;
+    const streak = colW() < 9;   // v1.1: too narrow for a glyph, draw a streak
+    const now = performance.now();
     for (const t of f.threads) {
-      drawGlyph(ctx, t.glyph, colX(t.col), y, SCALE, t.strength, t.trend, t.layer_band, false);
+      if (t.col >= COLS) continue;
+      if (streak) { ctx.fillStyle = '#39ff88'; ctx.globalAlpha = fade * [0.22, 0.45, 0.72, 1][t.strength]; ctx.fillRect(colX(t.col), y, Math.max(1.5, colW() - 1), ROW - 4); continue; }
+      const k = t.key.join(':'), fl = age === 0 ? Math.max(0, ((flashUntil.get(k) || 0) - now) / 250) : 0;
+      drawGlyph(ctx, t.glyph, colX(t.col) + Math.max(0, (colW() - 26) / 2), y, SCALE, t.strength, t.trend, t.layer_band, false, fl);
       if (showLabels && t.label && age === 0) { ctx.fillStyle = '#8fdcb0'; ctx.font = '10px system-ui'; ctx.fillText(t.label, colX(t.col), y + 44); }
     }
     ctx.restore();
@@ -136,48 +168,87 @@ addEventListener('keydown', e => {
   if (e.target.id === 'prompt') return;
   if (e.code === 'Space') { send({ type: 'advance' }); e.preventDefault(); }
   if (e.key === 'l') showLabels = !showLabels;
-  if (e.key === 'm') { mode = mode === 'tap' ? 'live' : 'tap'; send({ type: 'pace', mode, steps_per_sec: 0.75 }); statusEl.textContent = `mode: ${mode}`; }
+  const keys = { '1': 'realtime', '2': '10', '3': '3', '4': '1', '5': 'pause', p: 'pause' };
+  if (keys[e.key]) setSpeed(keys[e.key] === speed && keys[e.key] === 'pause' ? 'realtime' : keys[e.key]);
 });
 document.getElementById('prompt').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.value.trim()) { send({ type: 'prompt', text: e.target.value }); e.target.value = ''; }
 });
 
+// ---------- v1.1 view settings: speed, columns, layer ----------
+const speedEl = document.getElementById('speed'), widthEl = document.getElementById('width'), layerEl = document.getElementById('layer');
+function setSpeed(v) {
+  speed = v; speedEl.value = v;
+  if (v === 'realtime') send({ type: 'pace', mode: 'realtime' });
+  else if (v === 'pause') send({ type: 'pace', mode: 'tap' });
+  else send({ type: 'pace', mode: 'live', steps_per_sec: Number(v) });
+  statusEl.textContent = v === 'pause' ? 'paused: Space = one step' : `speed: ${v === 'realtime' ? 'real time' : v + ' steps a second'}`;
+}
+function setView() {
+  width = widthEl.value ? Number(widthEl.value) : null;
+  layerFilter = layerEl.value === '' ? null : Number(layerEl.value);
+  COLS = width || 256; history = [];
+  send({ type: 'view', width, layer: layerFilter === null ? null : LAYERS[layerFilter] });
+  const narrow = innerWidth / COLS < 9;
+  statusEl.textContent = `${width || 'all'} columns${layerFilter === null ? '' : ', layer ' + (layerFilter + 1)}${narrow ? ' (narrow screen: streaks; widen or pick fewer columns to read glyphs)' : ''}`;
+}
+speedEl.addEventListener('change', () => setSpeed(speedEl.value));
+widthEl.addEventListener('change', setView); layerEl.addEventListener('change', setView);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) setSpeed('pause');   // start paused
+
 // ---------- transport ----------
 function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); else if (demo) demoHandle(msg); }
-function onFrame(f) { history.push(f); if (history.length > 400) history.shift(); }
+function onFrame(f) {
+  if (f.width) COLS = f.width;
+  const now = performance.now();
+  for (const t of f.threads) {   // v1.1: flash a glyph whose strength level changed
+    const k = t.key.join(':'), prev = lastStrength.get(k);
+    if (prev !== undefined && prev !== t.strength) flashUntil.set(k, now + 250);
+    lastStrength.set(k, t.strength);
+  }
+  if (lastStrength.size > 4000) lastStrength.clear();
+  history.push(f); if (history.length > 400) history.shift();
+}
 try {
   ws = new WebSocket('ws://127.0.0.1:8765/rain');
   ws.onopen = () => statusEl.textContent = 'connected: type a prompt';
   ws.onmessage = e => onFrame(JSON.parse(e.data));
   ws.onerror = ws.onclose = () => { if (!demo) startDemo(); };
-} catch (err) { startDemo(); }
+} catch (err) { setTimeout(startDemo); }
 
 // ---------- demo feed (made-up frames, no model) ----------
-let demoTimer = null, demoStep = 0, demoThreads = new Map(), boosted = new Map();
+// v1.1: real time by default (about 30 steps a second, my estimate for Gemma 3 4B on a 24 GB GPU)
+let demoTimer = null, demoStep = 0, demoThreads = new Map(), boosted = new Map(), demoRate = 30, demoPaused = false;
+function demoRestart() { clearInterval(demoTimer); if (!demoPaused) demoTimer = setInterval(demoTick, 1000 / demoRate); }
 function startDemo() {
-  demo = true; statusEl.textContent = 'demo feed (no model connected)';
-  mode = 'live'; demoTimer = setInterval(demoTick, 700);
+  demo = true; statusEl.textContent = 'demo feed (no model connected), real time';
+  if (speed === 'pause') demoPaused = true; else if (speed !== 'realtime') demoRate = Number(speed);
+  demoRestart();
 }
 function demoHandle(msg) {
   if (msg.type === 'advance') demoTick();
-  if (msg.type === 'pace') { clearInterval(demoTimer); if (msg.mode === 'live') demoTimer = setInterval(demoTick, 700); }
+  if (msg.type === 'pace') { demoPaused = msg.mode === 'tap'; demoRate = msg.mode === 'live' ? msg.steps_per_sec : 30; demoRestart(); }
+  if (msg.type === 'view') { demoThreads.clear(); }
   if (msg.type === 'steer') boosted.set(msg.layer + ':' + msg.feature, msg.mode);
 }
 function demoTick() {
   demoStep++;
-  for (const [k, t] of demoThreads) { t.v *= 0.82 + Math.random() * 0.3; const m = boosted.get(k); if (m === 'boost') t.v += 0.5; if (m === 'dampen') t.v = 0; if (t.v < 0.12) demoThreads.delete(k); }
-  while (demoThreads.size < 14) {
-    const layer = [9, 17, 22, 29][Math.floor(Math.random() * 4)], feature = Math.floor(Math.random() * 65536);
+  // short, varied lifetimes: most threads last a few steps, a few last much longer
+  for (const [k, t] of demoThreads) { t.v *= 0.8 + Math.random() * 0.3; t.life--; const m = boosted.get(k); if (m === 'boost') t.v += 0.5; if (m === 'dampen') t.v = 0; if (t.v < 0.12 || (t.life <= 0 && m !== 'pin')) demoThreads.delete(k); }
+  const target = Math.min(COLS, Math.round(COLS * 0.8));
+  while (demoThreads.size < target) {
+    const layer = layerFilter === null ? LAYERS[Math.floor(Math.random() * 4)] : LAYERS[layerFilter], feature = Math.floor(Math.random() * 65536);
     const used = new Set([...demoThreads.values()].map(t => t.col));
     let col = Math.floor(Math.random() * COLS); while (used.has(col)) col = (col + 1) % COLS;
-    demoThreads.set(layer + ':' + feature, { layer, feature, col, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: (feature * 2654435761) % 1048576 });
+    const r = Math.random(), life = r < 0.6 ? 2 + Math.floor(Math.random() * 7) : r < 0.9 ? 8 + Math.floor(Math.random() * 23) : 30 + Math.floor(Math.random() * 91);
+    demoThreads.set(layer + ':' + feature, { layer, feature, col, life, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: (feature * 2654435761) % 1048576 });
   }
   const ths = [...demoThreads.values()];
   const threads = ths.map(t => { const tr = t.v > t.prev * 1.15 ? 1 : t.v < t.prev * 0.85 ? -1 : 0; t.prev = t.v;
     return { key: [t.layer, t.feature], col: t.col, glyph: t.glyph, strength: Math.min(3, Math.floor(t.v * 3.5)), trend: tr, layer_band: [9, 17, 22, 29].indexOf(t.layer), label: `feature ${t.feature}` }; });
   const links = [];
-  for (let i = 0; i < 6; i++) { const a = ths.at(Math.floor(Math.random() * ths.length)), b = ths.at(Math.floor(Math.random() * ths.length)); if (a.layer < b.layer) links.push({ from: [a.layer, a.feature], to: [b.layer, b.feature], w: 1 }); }
-  onFrame({ type: 'frame', step: demoStep, threads, links, word: { glyph: Math.floor(Math.random() * 262144), text: 'word' }, end: false });
+  for (let i = 0; i < Math.max(6, ths.length / 3); i++) { const a = ths.at(Math.floor(Math.random() * ths.length)), b = ths.at(Math.floor(Math.random() * ths.length)); if (a.layer < b.layer) links.push({ from: [a.layer, a.feature], to: [b.layer, b.feature], w: 1 }); }
+  onFrame({ type: 'frame', step: demoStep, width: COLS, threads, links, word: { glyph: Math.floor(Math.random() * 262144), text: 'word' }, end: false });
 }
 </script>
 </body>
