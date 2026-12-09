@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphrain dictionary v1.4</title>
+<meta name="claude:search" content="A dictionary series for Glyphrain. Volume 0 explains how the gold square word glyphs are built; Volume T teaches the thin upright thought glyphs, with an anatomy diagram, a table of the marks that change from row to row, an atlas of 32 thought families and 192 sub-families with practice quizzes and a random glyph reader; and seven volumes (Everyday, Coding, Medicine and health, Construction, Marketing and web design, Aviation, Money and business) list every phrase glyph in that book with search, a detail panel and a practice quiz. The top band shows a row of squares that expands into a paragraph, and a writing pad at the foot turns any text into squares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a primer: patient, exact, a little proud of the script
+   IDEA a boxed set of pocket dictionaries on a shelf; each spine opens one volume
+   PICTURE a row of gold square glyphs that opens into the paragraph it stands for
+   COLOUR the Glyphrain forest night band, gold words, each book its own corner colour; white or deep green pages below
+   TYPE Archivo for display, Inter for text
+   LAYOUT shelf and row in the band, then the open volume, then a writing pad */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1714);--ink:light-dark(#0c231d,#e4efe9);--mut:light-dark(#4a5e57,#a3b6ae);--rule:light-dark(#d4e0da,#22362f);--panel:light-dark(#eef5f1,#10221d);--acc:light-dark(#9a6a00,#f2c14e);--night:#06140f;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+button,input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--night);color:#e9f5ef}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.hero h1{font-size:clamp(34px,4.4vw,52px);font-weight:800}
+.hero p{color:#cfe6db}
+.shelf{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.spine{min-height:44px;width:58px;height:150px;border:0;border-radius:5px 5px 2px 2px;cursor:pointer;color:#06140f;font:600 13px/1.1 Inter,sans-serif;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;text-align:left;box-shadow:inset -6px 0 0 rgba(0,0,0,.18),inset 0 -10px 0 rgba(255,255,255,.18);transition:transform .2s}
+.spine b{font-family:Archivo,sans-serif;font-size:15px}
+.spine[aria-pressed=true]{transform:rotate(180deg) translateY(16px);outline:2px solid #fff;outline-offset:2px}
+.stage{background:radial-gradient(120% 90% at 50% 0%,#0d2a20,#06140f 70%);border:1px solid #173328;border-radius:12px;padding:clamp(14px,2.4vw,26px)}
+.row{display:flex;flex-wrap:wrap;gap:6px;min-height:80px}
+.row svg{width:clamp(46px,5.6vw,64px);height:auto}
+.row .g{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:92px;text-align:center}
+.row .g span{font-size:11.5px;line-height:1.2;color:#cfe6db;opacity:0;transition:opacity .25s}
+.row.open .g span{opacity:1}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 6px;color:#a9c7b9;font-size:14px}
+.stat b{display:block;font-family:Archivo,sans-serif;font-size:28px;color:#fff;line-height:1.1}
+.para{font-size:18px;line-height:1.5;color:#fff;margin:12px 0 0;max-width:none;min-height:3em}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.hero .btn{background:var(--gold);color:#06140f;border-color:var(--gold)}
+.hero .btn.ghost{background:transparent;color:#dff2e8;border-color:#24473a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vol-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
+.mark{width:84px;height:100px;background:var(--night);border-radius:10px;padding:8px}
+.kicker{font-size:14px;color:var(--mut);margin:0 0 2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.tools input{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.chip{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.card{background:var(--night);color:#e9f5ef;border:2px solid transparent;border-radius:9px;padding:8px 6px 8px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.card svg{width:54px;height:auto}
+.card span{font-size:12.5px;line-height:1.25}
+.card[aria-pressed=true]{border-color:var(--gold)}
+.detail{background:var(--panel);border-radius:12px;padding:18px;position:sticky;top:16px}
+.detail svg{width:120px;height:auto;background:var(--night);border-radius:10px;padding:10px;display:block;margin-bottom:12px}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:14.5px}
+.detail dt{color:var(--mut)}.detail dd{margin:0}
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;background:var(--night);border-radius:12px;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:middle}
+td svg{width:44px;height:auto;background:var(--night);border-radius:6px;padding:4px;display:block}
+.tw{overflow-x:auto;margin:10px 0 18px}
+.quiz{background:var(--panel);border-radius:12px;padding:18px;margin-top:16px}
+.quiz .q{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.quiz .q svg{width:110px;height:auto;background:var(--night);border-radius:10px;padding:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px}
+.opts button{min-height:48px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;padding:8px 12px}
+.opts button.ok{background:#1f7a52;color:#fff;border-color:#1f7a52}.opts button.no{background:#b3402a;color:#fff;border-color:#b3402a}
+textarea{width:100%;min-height:110px;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.pad .stage{margin-top:12px}
+.tfig{min-height:300px}.tfig>svg{position:static;width:100%;height:auto;max-height:420px}
+.subs{display:grid;gap:8px;margin-top:8px}
+.sub{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:8px}
+.sub.hit{outline:2px solid var(--acc)}
+.sub svg{width:40px;height:56px;background:var(--night);border-radius:6px;padding:3px;margin:0}
+.sub b{display:block;font-size:14.5px}.sub span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
+.card svg[viewBox="0 0 100 140"]{width:40px}
+.small{font-size:13.5px;color:var(--mut)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
+@media(max-width:860px){.hero .wrap,.split,.anat{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media(max-width:600px){.spine{width:40px;height:118px;font-size:12px}.spine b{font-size:13px}.vol-head{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.spine,.row .g span{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>The Glyphrain dictionary</h1>
+    <p>Each gold square stands for a whole phrase from one book, and a short row of them opens into a paragraph. The thin upright glyphs are the model's thoughts. Start with Volume 0 for how the squares are built, Volume T to read the thoughts, or pick a phrase book from the shelf.</p>
+    <div class="shelf" id="shelf" role="group" aria-label="Volumes"></div>
+  </div>
+  <div class="stage">
+    <div class="row" id="hrow" aria-live="polite"></div>
+    <div class="stat" id="hstat"></div>
+    <div class="bar"><button class="btn" id="expand" type="button" aria-pressed="false">Expand into words</button><button class="btn ghost" id="labels" type="button" aria-pressed="false">Show each glyph's phrase</button></div>
+    <p class="para" id="hpara"></p>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="vol"><div class="wrap" id="volbody"></div></section>
+<section class="band pad" id="write" style="background:var(--panel)"><div class="wrap">
+  <h2>Write with all seven books</h2>
+  <p>Type anything. Each sentence is written with the fewest glyphs it can find across every book, and a word that no book has is spelled out five letters to a glyph.</p>
+  <textarea id="pad" spellcheck="false" aria-label="Text to write in glyphs">The tests fail in production, so check the logs. Then take a look at the landing page and send the invoice to the client on time.</textarea>
+  <div class="stage"><div class="row open" id="prow"></div><div class="stat" id="pstat"></div><p class="para" id="ppara"></p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const DATA={"version":"1.4.0","note":"Starter books: phrases hand-picked and ranked by Claude as a stand-in. Rebuild from the model's own answers with build_books.py --generate then --mine.","slots":[[1,0,1,0.5],[1,0.5,1,1],[0,1,0.5,1],[0.5,1,1,1],[0.5,0,0.5,0.5],[0.5,0.5,0.5,1],[0,0.5,0.5,0.5],[0.5,0.5,1,0.5],[0,0,1,1],[1,0,0,1]],"types":{"S":{"name":"statement","mark":[6,7]},"Q":{"name":"question","mark":[9]},"A":{"name":"action","mark":[8]},"L":{"name":"link","mark":[4,5]},"T":{"name":"thing","mark":[0,1,2,3]},"M":{"name":"measure","mark":[4,5,6,7]},"W":{"name":"single word","mark":[0,1]}},"spell_mark":[8,9],"spell_more":[4,8,9],"charset":" abcdefghijklmnopqrstuvwxyz0123456789'-.&/@%$#+:","books":[{"id":1,"key":"everyday","name":"Everyday","mark":[2,3],"blurb":"The shared core: phrases and single words every topic uses.","sample":"Thanks for your question. The short answer is it depends. One thing to keep in mind is the next step, so take a look this week. Let me know if you want to talk about it, and I'll get back to you as soon as possible.","entries":[["W",0,"the"],["W",1,"a"],["W",2,"and"],["W",3,"to"],["W",4,"of"],["W",5,"in"],["W",6,"is"],["W",7,"it"],["W",8,"you"],["W",9,"that"],["W",10,"for"],["W",11,"on"],["W",12,"with"],["W",13,"this"],["W",14,"be"],["W",15,"are"],["W",16,"I"],["W",17,"we"],["W",18,"they"],["W",19,"or"],["W",20,"but"],["W",21,"not"],["W",22,"can"],["W",23,"will"],["W",24,"have"],["W",25,"do"],["W",26,"if"],["W",27,"so"],["W",28,"at"],["W",29,"from"],["W",30,"by"],["W",31,"as"],["W",32,"was"],["W",33,"an"],["W",34,"your"],["W",35,"my"],["W",36,"our"],["W",37,"their"],["W",38,"all"],["W",39,"more"],["W",40,"some"],["W",41,"any"],["W",42,"what"],["W",43,"when"],["W",44,"how"],["W",45,"why"],["W",46,"where"],["W",47,"who"],["W",48,"which"],["W",49,"there"],["W",50,"here"],["W",51,"now"],["W",52,"then"],["W",53,"just"],["W",54,"also"],["W",55,"only"],["W",56,"very"],["W",57,"still"],["W",58,"again"],["W",59,"too"],["W",60,"well"],["W",61,"much"],["W",62,"many"],["W",63,"other"],["W",64,"same"],["W",65,"new"],["W",66,"good"],["W",67,"great"],["W",68,"first"],["W",69,"next"],["W",70,"last"],["W",71,"one"],["W",72,"two"],["W",73,"three"],["W",74,"each"],["W",75,"every"],["W",76,"get"],["W",77,"make"],["W",78,"go"],["W",79,"know"],["W",80,"think"],["W",81,"see"],["W",82,"want"],["W",83,"need"],["W",84,"use"],["W",85,"work"],["W",86,"help"],["W",87,"try"],["W",88,"keep"],["W",89,"start"],["W",90,"stop"],["W",91,"look"],["W",92,"find"],["W",93,"give"],["W",94,"take"],["W",95,"tell"],["W",96,"ask"],["W",97,"show"],["W",98,"call"],["W",99,"let"],["W",100,"put"],["W",101,"set"],["W",102,"run"],["W",103,"move"],["W",104,"change"],["W",105,"feel"],["W",106,"mean"],["W",107,"time"],["W",108,"day"],["W",109,"week"],["W",110,"year"],["W",111,"people"],["W",112,"thing"],["W",113,"way"],["W",114,"part"],["W",115,"place"],["W",116,"today"],["W",117,"tomorrow"],["W",118,"yesterday"],["W",119,"morning"],["W",120,"night"],["W",121,"home"],["W",122,"back"],["W",123,"up"],["W",124,"down"],["W",125,"out"],["W",126,"over"],["W",127,"after"],["W",128,"before"],["W",129,"because"],["W",130,"while"],["W",131,"until"],["W",132,"than"],["W",133,"like"],["W",134,"even"],["W",135,"never"],["W",136,"always"],["W",137,"often"],["W",138,"maybe"],["W",139,"sure"],["W",140,"okay"],["W",141,"thanks"],["W",142,"please"],["W",143,"sorry"],["W",144,"yes"],["W",145,"no"],["W",146,"problem"],["W",147,"question"],["W",148,"answer"],["W",149,"idea"],["W",150,"plan"],["W",151,"team"],["W",152,"project"],["W",153,"number"],["W",154,"name"],["W",155,"list"],["W",156,"note"],["W",157,"end"],["W",158,"kind"],["W",159,"big"],["W",160,"small"],["W",161,"long"],["W",162,"short"],["W",163,"early"],["W",164,"late"],["W",165,"ready"],["W",166,"done"],["W",167,"easy"],["W",168,"hard"],["W",169,"best"],["W",170,"better"],["W",171,"important"],["W",172,"different"],["W",173,"possible"],["W",174,"been"],["W",175,"has"],["W",176,"had"],["W",177,"would"],["W",178,"should"],["W",179,"could"],["W",180,"does"],["W",181,"did"],["W",182,"me"],["W",183,"us"],["W",184,"them"],["W",185,"he"],["W",186,"she"],["W",187,"it's"],["W",188,"I'm"],["W",189,"I'll"],["W",190,"don't"],["W",191,"can't"],["W",192,"that's"],["W",193,"here's"],["W",194,"there's"],["W",195,"let's"],["W",196,"into"],["W",197,"about"],["W",198,"between"],["W",199,"under"],["W",200,"since"],["W",201,"these"],["W",202,"those"],["W",203,"most"],["W",204,"few"],["W",205,"lot"],["W",206,"own"],["W",207,"right"],["W",208,"left"],["W",209,"high"],["W",210,"low"],["W",211,"open"],["W",212,"close"],["W",213,"full"],["W",214,"free"],["S",0,"I think"],["S",1,"let me know"],["S",2,"thank you"],["S",3,"I don't know"],["S",4,"that makes sense"],["S",5,"it depends"],["S",6,"I'm not sure"],["S",7,"the short answer is"],["S",8,"it looks like"],["S",9,"here's what I found"],["S",10,"that sounds good"],["S",11,"the main thing is"],["S",12,"it turns out"],["S",13,"I agree"],["S",14,"you're right"],["S",15,"no problem"],["S",16,"it works"],["S",17,"it doesn't work"],["S",18,"I'll get back to you"],["S",19,"the problem is"],["S",20,"the good news is"],["S",21,"the bad news is"],["S",22,"one thing to keep in mind is"],["S",23,"that's a good question"],["S",24,"I hope"],["S",25,"I want to"],["S",26,"I need to"],["S",27,"we need to"],["S",28,"you can"],["S",29,"you need to"],["S",30,"you might want to"],["S",31,"there is"],["S",32,"there are"],["S",33,"this is"],["S",34,"it is"],["S",35,"it was"],["S",36,"I have"],["S",37,"we have"],["S",38,"it's worth it"],["S",39,"that's it"],["S",40,"good morning"],["S",41,"good night"],["S",42,"see you soon"],["S",43,"talk to you later"],["S",44,"thanks for"],["S",45,"happy to help"],["L",0,"for example"],["L",1,"in other words"],["L",2,"because of"],["L",3,"as well as"],["L",4,"so that"],["L",5,"even though"],["L",6,"as long as"],["L",7,"in order to"],["L",8,"instead of"],["L",9,"rather than"],["L",10,"such as"],["L",11,"on the other hand"],["L",12,"at the same time"],["L",13,"as a result"],["L",14,"in the end"],["L",15,"after that"],["L",16,"and then"],["L",17,"which means"],["L",18,"that said"],["L",19,"on top of that"],["L",20,"if you want"],["L",21,"if you"],["L",22,"when you"],["L",23,"so you can"],["L",24,"and so on"],["L",25,"at least"],["L",26,"at first"],["L",27,"for now"],["L",28,"right now"],["L",29,"in case"],["T",0,"the next step"],["T",1,"a good idea"],["T",2,"the best way"],["T",3,"the whole thing"],["T",4,"the big picture"],["T",5,"the first step"],["T",6,"the right way"],["T",7,"the main idea"],["T",8,"a quick note"],["T",9,"your question"],["T",10,"the rest of"],["T",11,"part of the"],["T",12,"one of the"],["T",13,"some of the"],["T",14,"all of the"],["T",15,"the end of"],["T",16,"the same way"],["T",17,"the first time"],["T",18,"the other day"],["T",19,"a long time"],["T",20,"this week"],["T",21,"next week"],["T",22,"last week"],["T",23,"this morning"],["T",24,"step by step"],["Q",0,"how do I"],["Q",1,"what is"],["Q",2,"what do you think"],["Q",3,"can you"],["Q",4,"could you"],["Q",5,"do you want to"],["Q",6,"would you like"],["Q",7,"is it possible to"],["Q",8,"how long does it take"],["Q",9,"how much does it cost"],["Q",10,"what does it mean"],["Q",11,"is there a way to"],["Q",12,"does that make sense"],["Q",13,"what happened"],["Q",14,"what's next"],["Q",15,"how are you"],["Q",16,"are you sure"],["A",0,"take a look"],["A",1,"make sure"],["A",2,"go ahead"],["A",3,"find out"],["A",4,"figure out"],["A",5,"set up"],["A",6,"get started"],["A",7,"keep going"],["A",8,"follow up"],["A",9,"check out"],["A",10,"look into"],["A",11,"write down"],["A",12,"come back"],["A",13,"try again"],["A",14,"start with"],["A",15,"think about"],["A",16,"talk about"],["A",17,"work on"],["A",18,"wait for"],["A",19,"give it a try"],["A",20,"make a list"],["A",21,"sign up"],["A",22,"log in"],["A",23,"fill out"],["A",24,"pick up"],["M",0,"a lot of"],["M",1,"a few"],["M",2,"a little bit"],["M",3,"a couple of"],["M",4,"as soon as possible"],["M",5,"most of the time"],["M",6,"more or less"],["M",7,"one or two"],["M",8,"a few minutes"],["M",9,"a day or two"],["M",10,"more than"],["M",11,"less than"],["M",12,"up to"],["M",13,"every day"],["M",14,"once a week"],["M",15,"most people"]]},{"id":2,"key":"coding","name":"Coding","mark":[8],"blurb":"Software, tests, errors, the command line and shipping code.","sample":"The tests fail in production. The error message says this is undefined, and the root cause is the config file. Check the logs, fix the bug and run the tests. Then open a pull request, review the code and merge the branch.","entries":[["T",0,"the function"],["T",1,"the error message"],["T",2,"a bug"],["T",3,"the tests"],["T",4,"the code"],["T",5,"a pull request"],["T",6,"the main branch"],["T",7,"the API"],["T",8,"the database"],["T",9,"the config file"],["T",10,"environment variables"],["T",11,"the command line"],["T",12,"the terminal"],["T",13,"a script"],["T",14,"the server"],["T",15,"the front end"],["T",16,"the back end"],["T",17,"a feature"],["T",18,"the user interface"],["T",19,"the source code"],["T",20,"a library"],["T",21,"a dependency"],["T",22,"the package manager"],["T",23,"the log file"],["T",24,"the stack trace"],["T",25,"the return value"],["T",26,"a variable"],["T",27,"a JSON object"],["T",28,"an array"],["T",29,"a string"],["T",30,"a loop"],["T",31,"an if statement"],["T",32,"a class"],["T",33,"a method"],["T",34,"the input"],["T",35,"the output"],["T",36,"the request"],["T",37,"the response"],["T",38,"the endpoint"],["T",39,"a query"],["T",40,"the schema"],["T",41,"the cache"],["T",42,"the repo"],["T",43,"a commit"],["T",44,"the README"],["T",45,"edge cases"],["T",46,"the docs"],["T",47,"a breaking change"],["T",48,"the latest version"],["T",49,"this file"],["T",50,"that line"],["T",51,"unit tests"],["T",52,"a test case"],["T",53,"type errors"],["A",0,"run the tests"],["A",1,"fix the bug"],["A",2,"check the logs"],["A",3,"read the docs"],["A",4,"write a function"],["A",5,"add a test"],["A",6,"install the package"],["A",7,"update the dependencies"],["A",8,"open a pull request"],["A",9,"merge the branch"],["A",10,"push to the branch"],["A",11,"make a commit"],["A",12,"review the code"],["A",13,"refactor the code"],["A",14,"debug the issue"],["A",15,"reproduce the bug"],["A",16,"handle the error"],["A",17,"call the API"],["A",18,"parse the input"],["A",19,"return early"],["A",20,"log the output"],["A",21,"restart the server"],["A",22,"clear the cache"],["A",23,"roll back"],["A",24,"deploy to production"],["A",25,"rename the variable"],["A",26,"add a comment"],["A",27,"set a breakpoint"],["A",28,"step through it"],["A",29,"run it locally"],["S",0,"the tests pass"],["S",1,"the tests fail"],["S",2,"it throws an error"],["S",3,"it returns null"],["S",4,"this is undefined"],["S",5,"the build is broken"],["S",6,"it works on my machine"],["S",7,"this is a known issue"],["S",8,"it is deprecated"],["S",9,"the root cause is"],["S",10,"the fix is"],["S",11,"it times out"],["S",12,"this should work"],["S",13,"this will break"],["S",14,"it compiles"],["S",15,"the error message says"],["Q",0,"why is this failing"],["Q",1,"what does this function do"],["Q",2,"how do I fix"],["Q",3,"where is this defined"],["Q",4,"what does the error say"],["Q",5,"what version are you using"],["Q",6,"is this a bug"],["Q",7,"did you run the tests"],["L",0,"by default"],["L",1,"in production"],["L",2,"at runtime"],["L",3,"under the hood"],["L",4,"on every request"],["L",5,"for each item"],["L",6,"in the background"],["L",7,"in parallel"],["L",8,"at compile time"],["L",9,"in the test environment"],["M",0,"one at a time"],["M",1,"in milliseconds"],["M",2,"per second"],["M",3,"out of memory"],["M",4,"zero or more"]]},{"id":3,"key":"health","name":"Medicine and health","mark":[4,5,6,7],"blurb":"Symptoms, care, the body and everyday health. For learning words, not medical advice.","sample":"A fever, a cough and a headache are common symptoms of a virus. Most people recover in a week or two. Get plenty of rest and drink plenty of water. If symptoms get worse, or you have chest pain or shortness of breath, seek medical attention.","entries":[["T",0,"the symptoms"],["T",1,"blood pressure"],["T",2,"heart rate"],["T",3,"a side effect"],["T",4,"the treatment"],["T",5,"a diagnosis"],["T",6,"a fever"],["T",7,"a headache"],["T",8,"a cough"],["T",9,"the immune system"],["T",10,"a prescription"],["T",11,"over the counter"],["T",12,"a blood test"],["T",13,"an X-ray"],["T",14,"the emergency room"],["T",15,"urgent care"],["T",16,"a primary care doctor"],["T",17,"a specialist"],["T",18,"the pharmacist"],["T",19,"a physical exam"],["T",20,"medical history"],["T",21,"a chronic condition"],["T",22,"an infection"],["T",23,"a virus"],["T",24,"bacteria"],["T",25,"antibiotics"],["T",26,"a vaccine"],["T",27,"pain relief"],["T",28,"inflammation"],["T",29,"body temperature"],["T",30,"the heart"],["T",31,"the lungs"],["T",32,"the brain"],["T",33,"blood sugar"],["T",34,"cholesterol"],["T",35,"a healthy diet"],["T",36,"regular exercise"],["T",37,"a good night's sleep"],["T",38,"mental health"],["T",39,"stress"],["T",40,"nausea"],["T",41,"shortness of breath"],["T",42,"chest pain"],["T",43,"an allergic reaction"],["T",44,"the label"],["T",45,"test results"],["T",46,"a follow-up appointment"],["T",47,"health insurance"],["T",48,"a care plan"],["T",49,"common symptoms"],["A",0,"see a doctor"],["A",1,"talk to your doctor"],["A",2,"call 911"],["A",3,"seek medical attention"],["A",4,"take as directed"],["A",5,"read the label"],["A",6,"ask your pharmacist"],["A",7,"get plenty of rest"],["A",8,"drink plenty of water"],["A",9,"stay hydrated"],["A",10,"wash your hands"],["A",11,"keep track of"],["A",12,"monitor your symptoms"],["A",13,"schedule an appointment"],["A",14,"get a second opinion"],["A",15,"eat a balanced diet"],["A",16,"get vaccinated"],["S",0,"symptoms include"],["S",1,"it can cause"],["S",2,"it is caused by"],["S",3,"it may help"],["S",4,"this is common"],["S",5,"it usually goes away"],["S",6,"most people recover"],["S",7,"risk factors include"],["S",8,"it can be treated"],["S",9,"it is contagious"],["S",10,"it is not contagious"],["S",11,"there is no cure"],["S",12,"this is not medical advice"],["Q",0,"what are the symptoms"],["Q",1,"is it serious"],["Q",2,"how is it treated"],["Q",3,"how long does it last"],["Q",4,"when should I see a doctor"],["Q",5,"is it safe"],["Q",6,"what causes it"],["L",0,"in some cases"],["L",1,"in rare cases"],["L",2,"over time"],["L",3,"if symptoms get worse"],["L",4,"as needed"],["L",5,"with or without"],["M",0,"once a day"],["M",1,"twice a day"],["M",2,"a few days"],["M",3,"a week or two"],["M",4,"beats per minute"],["M",5,"degrees Fahrenheit"]]},{"id":4,"key":"construction","name":"Construction","mark":[0,1,2,3],"blurb":"Framing, concrete, permits, crews and the job site.","sample":"We need to pull a permit before we pour the concrete. The crew will set the forms, and the materials are on site. Schedule the inspection by the end of the day. If it passed inspection, we can frame the walls and we are on schedule.","entries":[["T",0,"the foundation"],["T",1,"the framing"],["T",2,"the job site"],["T",3,"the crew"],["T",4,"the materials"],["T",5,"the inspection"],["T",6,"a building permit"],["T",7,"the building code"],["T",8,"the plans"],["T",9,"the estimate"],["T",10,"the scope of work"],["T",11,"a change order"],["T",12,"the contract"],["T",13,"the general contractor"],["T",14,"a subcontractor"],["T",15,"a load bearing wall"],["T",16,"the roof"],["T",17,"the rafters"],["T",18,"the trusses"],["T",19,"floor joists"],["T",20,"a header"],["T",21,"the studs"],["T",22,"the sheathing"],["T",23,"the siding"],["T",24,"the drywall"],["T",25,"insulation"],["T",26,"the subfloor"],["T",27,"concrete"],["T",28,"rebar"],["T",29,"the footings"],["T",30,"the slab"],["T",31,"a retaining wall"],["T",32,"the plumbing"],["T",33,"the electrical"],["T",34,"the HVAC system"],["T",35,"the inspector"],["T",36,"the site plan"],["T",37,"the lumber"],["T",38,"a nail gun"],["T",39,"a circular saw"],["T",40,"a level"],["T",41,"a tape measure"],["T",42,"safety glasses"],["T",43,"a hard hat"],["T",44,"the punch list"],["T",45,"the final walkthrough"],["T",46,"a moisture barrier"],["T",47,"the drainage"],["T",48,"the excavation"],["T",49,"the windows"],["T",50,"the doors"],["T",51,"the trim"],["T",52,"the cabinets"],["T",53,"the flooring"],["A",0,"pull a permit"],["A",1,"pour the concrete"],["A",2,"frame the walls"],["A",3,"schedule the inspection"],["A",4,"order the materials"],["A",5,"check for level"],["A",6,"measure twice and cut once"],["A",7,"square it up"],["A",8,"set the forms"],["A",9,"strip the forms"],["A",10,"hang drywall"],["A",11,"tape and mud"],["A",12,"run the wire"],["A",13,"rough in"],["A",14,"finish out"],["A",15,"clean up the site"],["A",16,"wear your PPE"],["A",17,"call before you dig"],["A",18,"get a quote"],["A",19,"sign the change order"],["S",0,"it passed inspection"],["S",1,"it failed inspection"],["S",2,"it is not to code"],["S",3,"it is out of plumb"],["S",4,"it is out of square"],["S",5,"the materials are on site"],["S",6,"we are on schedule"],["S",7,"we are behind schedule"],["S",8,"it needs to cure"],["S",9,"the weather delayed us"],["S",10,"it is structurally sound"],["Q",0,"what is the timeline"],["Q",1,"how much will it cost"],["Q",2,"do we need a permit"],["Q",3,"when can we start"],["Q",4,"who is the inspector"],["L",0,"on center"],["L",1,"on site"],["L",2,"per the plans"],["L",3,"before the inspection"],["L",4,"after the pour"],["L",5,"by the end of the day"],["M",0,"square feet"],["M",1,"linear feet"],["M",2,"cubic yards"],["M",3,"board feet"],["M",4,"per square foot"],["M",5,"two by four"]]},{"id":5,"key":"marketing","name":"Marketing and web design","mark":[9],"blurb":"Pages, brands, audiences, campaigns and the numbers behind them.","sample":"Know your audience and keep it simple. The landing page needs a clear headline, a value proposition and a call to action above the fold. Test the headline, optimize for mobile and track the results. In the long run, testimonials build trust and drive traffic.","entries":[["T",0,"the landing page"],["T",1,"the home page"],["T",2,"a call to action"],["T",3,"the target audience"],["T",4,"the brand"],["T",5,"the logo"],["T",6,"the color palette"],["T",7,"the font"],["T",8,"the layout"],["T",9,"the header"],["T",10,"the footer"],["T",11,"the navigation"],["T",12,"a button"],["T",13,"the hero section"],["T",14,"a contact form"],["T",15,"the user experience"],["T",16,"a wireframe"],["T",17,"a mockup"],["T",18,"the style guide"],["T",19,"mobile friendly"],["T",20,"responsive design"],["T",21,"page speed"],["T",22,"search engine optimization"],["T",23,"keywords"],["T",24,"the conversion rate"],["T",25,"the click through rate"],["T",26,"an email list"],["T",27,"a newsletter"],["T",28,"social media"],["T",29,"a content calendar"],["T",30,"a blog post"],["T",31,"the headline"],["T",32,"the copy"],["T",33,"an A/B test"],["T",34,"analytics"],["T",35,"website traffic"],["T",36,"a marketing campaign"],["T",37,"the budget"],["T",38,"the funnel"],["T",39,"leads"],["T",40,"a value proposition"],["T",41,"testimonials"],["T",42,"a case study"],["T",43,"a product launch"],["T",44,"brand awareness"],["T",45,"engagement"],["T",46,"paid ads"],["T",47,"organic reach"],["T",48,"a domain name"],["T",49,"web hosting"],["T",50,"a clear headline"],["W",0,"needs"],["A",0,"know your audience"],["A",1,"keep it simple"],["A",2,"drive traffic"],["A",3,"build trust"],["A",4,"grab attention"],["A",5,"tell a story"],["A",6,"test the headline"],["A",7,"track the results"],["A",8,"grow your list"],["A",9,"post consistently"],["A",10,"optimize for mobile"],["A",11,"add a call to action"],["A",12,"update the copy"],["A",13,"launch the campaign"],["A",14,"learn more"],["A",15,"get in touch"],["A",16,"book a call"],["A",17,"sign up now"],["A",18,"shop now"],["A",19,"start your free trial"],["S",0,"less is more"],["S",1,"it converts well"],["S",2,"the bounce rate is high"],["S",3,"it ranks on the first page"],["S",4,"the numbers are up"],["S",5,"the numbers are down"],["Q",0,"who is the target audience"],["Q",1,"what is the goal"],["Q",2,"what makes you different"],["Q",3,"how do we measure success"],["L",0,"above the fold"],["L",1,"on mobile"],["L",2,"on desktop"],["L",3,"across all channels"],["L",4,"in the long run"],["M",0,"per month"],["M",1,"per click"],["M",2,"return on investment"],["M",3,"cost per lead"],["M",4,"percent increase"]]},{"id":6,"key":"aviation","name":"Aviation","mark":[6,7],"blurb":"The ramp, fuel, weather, crews and getting aircraft in and out.","sample":"The aircraft is on final. Clear the ramp and guide it in, then chock the wheels and plug in ground power. It is a quick turn, so fuel the aircraft, check the fuel for water and brief the crew before departure.","entries":[["T",0,"the aircraft"],["T",1,"the pilot"],["T",2,"the ramp"],["T",3,"the runway"],["T",4,"the taxiway"],["T",5,"the hangar"],["T",6,"the control tower"],["T",7,"air traffic control"],["T",8,"the flight crew"],["T",9,"the passengers"],["T",10,"the tail number"],["T",11,"the flight plan"],["T",12,"the weather briefing"],["T",13,"visibility"],["T",14,"the ceiling"],["T",15,"wind speed"],["T",16,"the altimeter setting"],["T",17,"jet fuel"],["T",18,"avgas"],["T",19,"the fuel truck"],["T",20,"a fuel order"],["T",21,"deicing fluid"],["T",22,"a tug"],["T",23,"a tow bar"],["T",24,"chocks"],["T",25,"the wing tips"],["T",26,"the propeller"],["T",27,"the engines"],["T",28,"the landing gear"],["T",29,"a preflight inspection"],["T",30,"the checklist"],["T",31,"ground power"],["T",32,"the departure time"],["T",33,"the arrival time"],["T",34,"a quick turn"],["T",35,"an overnight"],["T",36,"a transient aircraft"],["T",37,"the FBO"],["T",38,"the terminal"],["T",39,"a NOTAM"],["T",40,"the FAA"],["T",41,"a safety briefing"],["T",42,"foreign object debris"],["T",43,"hand signals"],["T",44,"hearing protection"],["A",0,"chock the wheels"],["A",1,"fuel the aircraft"],["A",2,"top off the tanks"],["A",3,"check the fuel for water"],["A",4,"tow the aircraft"],["A",5,"guide it in"],["A",6,"clear the ramp"],["A",7,"call the tower"],["A",8,"file a flight plan"],["A",9,"check the weather"],["A",10,"brief the crew"],["A",11,"walk the wing"],["A",12,"deice the aircraft"],["A",13,"plug in ground power"],["A",14,"load the bags"],["A",15,"do a FOD walk"],["S",0,"the aircraft is fueled"],["S",1,"cleared for takeoff"],["S",2,"cleared to land"],["S",3,"we are delayed"],["S",4,"weather is below minimums"],["S",5,"the ramp is clear"],["S",6,"the fuel is clean"],["S",7,"it is on time"],["S",8,"the crew is on board"],["Q",0,"how much fuel do you need"],["Q",1,"what time is departure"],["Q",2,"is it a quick turn"],["Q",3,"do you need ground power"],["Q",4,"are you staying overnight"],["L",0,"on final"],["L",1,"on the ramp"],["L",2,"wheels up"],["L",3,"after landing"],["L",4,"before departure"],["M",0,"gallons of jet fuel"],["M",1,"knots"],["M",2,"nautical miles"],["M",3,"feet above ground level"],["M",4,"degrees Celsius"]]},{"id":7,"key":"business","name":"Money and business","mark":[0,1],"blurb":"Invoices, budgets, payroll, clients and the bottom line.","sample":"Send the invoice to the client on time. The due date is net 30, and half up front is the deposit. Track expenses and review the numbers each quarter, because cash flow is the bottom line. If it is past due, send a reminder.","entries":[["T",0,"the invoice"],["T",1,"the budget"],["T",2,"the client"],["T",3,"the customer"],["T",4,"the price"],["T",5,"the cost"],["T",6,"the deadline"],["T",7,"the due date"],["T",8,"a payment"],["T",9,"a deposit"],["T",10,"a refund"],["T",11,"the receipt"],["T",12,"the balance"],["T",13,"cash flow"],["T",14,"revenue"],["T",15,"profit"],["T",16,"expenses"],["T",17,"the bottom line"],["T",18,"a discount"],["T",19,"the bank account"],["T",20,"a credit card"],["T",21,"the interest rate"],["T",22,"a loan"],["T",23,"taxes"],["T",24,"payroll"],["T",25,"the paycheck"],["T",26,"a pay stub"],["T",27,"gross pay"],["T",28,"net pay"],["T",29,"overtime"],["T",30,"the balance sheet"],["T",31,"the income statement"],["T",32,"the quarter"],["T",33,"the fiscal year"],["T",34,"a business plan"],["T",35,"the vendor"],["T",36,"a contract"],["T",37,"the terms"],["T",38,"a quote"],["T",39,"a purchase order"],["T",40,"inventory"],["T",41,"small business"],["T",42,"the market"],["T",43,"the competition"],["T",44,"a spreadsheet"],["T",45,"the report"],["T",46,"a meeting"],["T",47,"the agenda"],["T",48,"the action items"],["T",49,"the deposit"],["A",0,"send the invoice"],["A",1,"pay the invoice"],["A",2,"follow up on"],["A",3,"set a budget"],["A",4,"track expenses"],["A",5,"review the numbers"],["A",6,"cut costs"],["A",7,"raise prices"],["A",8,"file taxes"],["A",9,"balance the books"],["A",10,"sign the contract"],["A",11,"close the deal"],["A",12,"schedule a meeting"],["A",13,"send a reminder"],["A",14,"make a payment"],["S",0,"it is past due"],["S",1,"it is paid in full"],["S",2,"we are over budget"],["S",3,"we are under budget"],["S",4,"sales are up"],["S",5,"sales are down"],["S",6,"the payment went through"],["S",7,"the payment failed"],["Q",0,"when is it due"],["Q",1,"what is the total"],["Q",2,"how much do I owe"],["Q",3,"can we afford it"],["Q",4,"what is the return"],["L",0,"on time"],["L",1,"in advance"],["L",2,"year over year"],["L",3,"after taxes"],["L",4,"before taxes"],["M",0,"per hour"],["M",1,"per year"],["M",2,"the total amount"],["M",3,"half up front"],["M",4,"net 30"],["M",5,"each quarter"]]}]};
+const COL={1:'#f2c14e',2:'#7fd1ff',3:'#ff8f8f',4:'#ffb35c',5:'#d7a2ff',6:'#8fe3c0',7:'#e8e07a'};
+const TCOL='#e9f5ef',GOLD='#f2c14e';
+const SLOTS=DATA.slots,QS=[[-1,-1],[1,-1],[-1,1],[1,1]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=m=>{let n=0;while(m){n+=m&1;m>>>=1}return n};
+const RANK=[];for(let m=1;m<1<<20;m++)if(pc(m)<=3)RANK.push(m);RANK.sort((a,b)=>pc(a)-pc(b)||a-b);
+const mk=a=>a.reduce((m,s)=>m|1<<s,0);
+const SPELL=mk(DATA.spell_mark),MORE=mk(DATA.spell_more),CS=DATA.charset;
+const TYPES=DATA.types,TORDER=['S','Q','A','L','T','M','W'];
+const BOOKS=DATA.books.map(b=>({...b,m:mk(b.mark),list:b.entries.map(([t,r,p])=>{const low=RANK[r];return{t,r,p,book:b.id,q:[mk(b.mark),mk(TYPES[t].mark),low&1023,low>>>10],w:words(p)}})}));
+function words(s){return(s.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*/g)||[]).map(w=>w.toLowerCase().replace('’',"'"))}
+const INDEX=new Map(),BYQ=new Map();let MAXL=1;
+for(const b of BOOKS)for(const e of b.list){const k=e.w.join(' ');if(!INDEX.has(k))INDEX.set(k,[]);INDEX.get(k).push(e);BYQ.set(e.q.join('.'),e);MAXL=Math.max(MAXL,e.w.length)}
+const bookOf=id=>BOOKS.find(b=>b.id===id);
+
+/* ---- drawing ---- */
+function glyph(q,o={}){
+  const S=100,H=40,c=50,sw=o.sw||5,pause=o.pause||0,bc=o.mono||COL[o.book]||GOLD,tc=o.mono||TCOL,gc=o.mono||GOLD;
+  const colors=[bc,tc,gc,gc];
+  let s=`<svg viewBox="0 0 100 118" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="square" stroke-width="${sw}" aria-hidden="true">`;
+  s+=`<rect x="${c-H}" y="${c-H}" width="${2*H}" height="${2*H}" stroke="${gc}" stroke-opacity=".22" stroke-width="2"/>`;
+  s+=`<path d="M${c-H} ${c}H${c+H}M${c} ${c-H}V${c+H}" stroke="${o.mono||'#cfe6db'}" stroke-opacity=".75"/>`;
+  q.forEach((m,qi)=>{const[sx,sy]=QS[qi];let d='';SLOTS.forEach((sl,i)=>{if(m>>i&1)d+=`M${c+sx*sl[0]*H} ${c+sy*sl[1]*H}L${c+sx*sl[2]*H} ${c+sy*sl[3]*H}`});if(d)s+=`<path d="${d}" stroke="${o.hi===qi?'#fff':colors[qi]}"/>`});
+  const y=c+H+9;
+  if(pause===1)s+=`<path d="M${c+H} ${y-2}l-6 8" stroke="${gc}"/>`;
+  if(pause===2)s+=`<rect x="${c-3}" y="${y-1}" width="6" height="6" fill="${gc}" stroke="none"/>`;
+  if(pause===3)s+=`<path d="M${c-6} ${y-5}q6-6 12 0q0 4-6 6" stroke="${gc}" stroke-width="3"/><rect x="${c-3}" y="${y+5}" width="6" height="5" fill="${gc}" stroke="none"/>`;
+  return s+'</svg>';
+}
+
+/* ---- encode and decode ---- */
+function spell(w){const out=[];for(let i=0;i<w.length;i+=5){let v=0;[...w.slice(i,i+5)].forEach((ch,k)=>{let x=CS.indexOf(ch);if(x<=0)x=CS.indexOf('-');v+=x*2**(6*k)});out.push([i?MORE:SPELL,v%1024,Math.floor(v/1024)%1024,Math.floor(v/1048576)])}return out}
+function unspell(q){const v=q[1]+q[2]*1024+q[3]*1048576;let s='';for(let k=0;k<5;k++)s+=CS[Math.floor(v/2**(6*k))%64];return s.replace(/ +$/,'')}
+function encode(text,prefer){
+  const toks=text.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*|[.,?!;:]/g)||[];
+  const w=[],pz={};const P={',':1,';':1,':':1,'.':2,'!':2,'?':3};
+  for(const t of toks){if(P[t]){if(w.length)pz[w.length-1]=P[t]}else w.push(t.toLowerCase().replace('’',"'"))}
+  const n=w.length,best=Array(n+1).fill(null);best[0]={g:0,p:0};
+  const better=(a,b)=>!b||a.g<b.g||(a.g===b.g&&a.p<b.p);
+  for(let i=0;i<n;i++){if(!best[i])continue;
+    for(let j=i+1;j<=Math.min(n,i+MAXL);j++){
+      let cross=false;for(let k=i;k<j-1;k++)if(pz[k]){cross=true;break}if(cross)break;
+      const c=INDEX.get(w.slice(i,j).join(' '));
+      if(c){const e=[...c].sort((a,b)=>(a.book!==prefer)-(b.book!==prefer)||(a.book!==1)-(b.book!==1)||a.book-b.book)[0];
+        const pref=(e.book===prefer?1:e.book===1?.5:0)+.01*(j-i);const v={g:best[i].g+1,p:best[i].p-pref,k:'e',e,i,j};if(better(v,best[j]))best[j]=v}
+      else if(j===i+1){const sp=spell(w[i]);const v={g:best[i].g+sp.length,p:best[i].p+1,k:'s',sp,i,j,word:w[i]};if(better(v,best[j]))best[j]=v}
+    }}
+  const out=[];let j=n;
+  while(j>0){const b=best[j],pause=pz[b.j-1]||0;
+    if(b.k==='e')out.push({q:b.e.q,pause,e:b.e,label:b.e.p,book:b.e.book});
+    else{const gs=b.sp.map((q,x)=>({q,pause:x===b.sp.length-1?pause:0,label:x?'…':b.word,book:0}));out.push(...gs.reverse())}
+    j=b.i}
+  return out.reverse();
+}
+function decode(row){const parts=[];for(const g of row){const q=g.q;
+  if(q[0]===MORE&&parts.length)parts[parts.length-1]+=unspell(q);
+  else if(q[0]===SPELL)parts.push(unspell(q));
+  else{const e=BYQ.get(q.join('.'));parts.push(e?e.p:'(?)')}
+  if(g.pause)parts[parts.length-1]+=[,',','.','?'][g.pause]}
+  return parts.join(' ').replace(/(^|[.?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase())}
+function rowHTML(row){return row.map(g=>`<div class="g">${glyph(g.q,{book:g.book,pause:g.pause,mono:g.book?null:'#cfe6db'})}<span>${esc(g.label)}</span></div>`).join('')}
+
+
+/* ---- Volume T: thought glyphs ---- */
+const TH={"version":"1.4.0-draft1","note":"A designed map of meaning. Family and sub-family names are a draft; the example features are illustrations of what would sort there, not labels read from a model. A real build sorts each feature label into the nearest family and sub-family, and numbers groups and features per model.","families":[{"name":"Word pieces","blurb":"Parts of words and the next few letters: prefixes, endings, spelling, capitals.","subs":[{"name":"Word endings","eg":["the ending -ing on a verb","plural -s on a noun"]},{"name":"Word starts","eg":["the prefix un- or re-","the first piece of a long name"]},{"name":"Spelling and letters","eg":["a single letter on its own","a word being spelled out"]},{"name":"Capitals","eg":["a capitalised word mid-sentence","text in all caps"]},{"name":"Repeats","eg":["a word repeated from earlier in the text","copying a name seen before"]},{"name":"Rare words","eg":["an uncommon or made-up word","a long technical term"]}]},{"name":"Grammar","blurb":"How a sentence is put together.","subs":[{"name":"Subjects","eg":["the subject of the sentence","a pronoun such as she or they"]},{"name":"Verbs and tense","eg":["a verb in the past tense","a verb about to come"]},{"name":"Linking words","eg":["and, but, so joining two ideas","which or that starting a clause"]},{"name":"Articles","eg":["the or a before a noun","a noun phrase about to start"]},{"name":"Prepositions","eg":["in, on or at before a place","of joining two nouns"]},{"name":"Sentence end","eg":["the sentence is about to finish","a new sentence starts"]}]},{"name":"Layout and punctuation","blurb":"Commas, quotes, lists, line breaks and headings.","subs":[{"name":"Commas and pauses","eg":["a comma before a new clause","a pause in a list"]},{"name":"Quotes","eg":["inside quotation marks","a quote is about to close"]},{"name":"Brackets","eg":["inside parentheses","a closing bracket is due"]},{"name":"Lists","eg":["a bullet point","the next item in a numbered list"]},{"name":"Line breaks and headings","eg":["a new paragraph","a heading or title line"]},{"name":"Tables and markup","eg":["a table cell","markdown such as bold or links"]}]},{"name":"Conversation","blurb":"Turns, the user, the assistant and the shape of a chat.","subs":[{"name":"The user's turn","eg":["text written by the user","the user asking for something"]},{"name":"The assistant's turn","eg":["the start of the model's reply","the model talking about itself"]},{"name":"Greetings and thanks","eg":["hello or thanks","a polite sign-off"]},{"name":"Instructions","eg":["a request to do a task","a rule the reply must follow"]},{"name":"Format asks","eg":["a request for a list or a short answer","a word limit"]},{"name":"Turn end","eg":["the reply is wrapping up","an offer to help further"]}]},{"name":"Numbers","blurb":"Digits, counts, amounts and positions.","subs":[{"name":"Digits","eg":["a digit inside a longer number","the next digit in a sequence"]},{"name":"Counting","eg":["first, second, third","counting items one by one"]},{"name":"Amounts","eg":["a price or quantity","a percentage"]},{"name":"Ranges","eg":["from one number to another","about or roughly a number"]},{"name":"Ordinals and rank","eg":["the top item","last place"]},{"name":"Units","eg":["metres, kilograms, seconds","a unit about to follow a number"]}]},{"name":"Time","blurb":"Dates, times, order of events and tense.","subs":[{"name":"Dates","eg":["a year","a month and day"]},{"name":"Clock time","eg":["a time of day","morning or evening"]},{"name":"Durations","eg":["for three hours","how long something takes"]},{"name":"Order of events","eg":["before and after","then, next, finally"]},{"name":"Past and future","eg":["something that already happened","a plan for later"]},{"name":"Frequency","eg":["always, often, never","every week"]}]},{"name":"People","blurb":"Persons, roles and groups of people.","subs":[{"name":"Names of people","eg":["a first name","a family name"]},{"name":"Roles and jobs","eg":["a doctor or teacher","a manager or boss"]},{"name":"Family","eg":["parents and children","a sibling or partner"]},{"name":"Groups","eg":["a team or crowd","a nationality or group of people"]},{"name":"Pronouns and reference","eg":["who he or she refers to","the person mentioned before"]},{"name":"Age and life stage","eg":["a child","an older adult"]}]},{"name":"Places","blurb":"Locations, geography and space.","subs":[{"name":"Countries and cities","eg":["a country name","a capital city"]},{"name":"Buildings and rooms","eg":["a house or office","a kitchen or hallway"]},{"name":"Nature places","eg":["a river or mountain","the sea"]},{"name":"Directions","eg":["north or left","up and down"]},{"name":"Distance and size of space","eg":["near or far","a big open area"]},{"name":"Addresses and maps","eg":["a street address","coordinates or a map"]}]},{"name":"Feelings","blurb":"Emotion, mood and tone.","subs":[{"name":"Happy and warm","eg":["joy or excitement","affection"]},{"name":"Sad and hurt","eg":["grief or loss","disappointment"]},{"name":"Angry","eg":["frustration","outrage"]},{"name":"Fear and worry","eg":["anxiety","danger felt"]},{"name":"Surprise","eg":["shock","an unexpected turn"]},{"name":"Tone of voice","eg":["sarcasm","a formal or casual tone"]}]},{"name":"Thinking and reasoning","blurb":"Steps of a reasoning chain.","subs":[{"name":"Because and so","eg":["a cause","a result that follows"]},{"name":"If and then","eg":["a condition","what happens if it holds"]},{"name":"Plans","eg":["a plan with steps","working out what to do next"]},{"name":"Checking","eg":["double-checking an answer","spotting a mistake"]},{"name":"Examples","eg":["for example","a case that illustrates a rule"]},{"name":"Conclusions","eg":["therefore","the final answer"]}]},{"name":"Questions and doubt","blurb":"Asking, not knowing and degrees of certainty.","subs":[{"name":"Question words","eg":["what, why, how","which one"]},{"name":"Yes or no questions","eg":["a question that wants yes or no","a confirm request"]},{"name":"Uncertainty","eg":["maybe or perhaps","the model is unsure"]},{"name":"Confidence","eg":["certainly","a firm claim"]},{"name":"Unknowns","eg":["information that is missing","an unanswered question"]},{"name":"Guesses and estimates","eg":["a rough guess","an estimate with a range"]}]},{"name":"Not and but","blurb":"Negation, contrast and exceptions.","subs":[{"name":"Negation","eg":["not or never","a denial"]},{"name":"Contrast","eg":["but or however","on the other hand"]},{"name":"Exceptions","eg":["except for","unless"]},{"name":"Opposites","eg":["hot versus cold","an antonym coming"]},{"name":"Correction","eg":["actually, it is the other way","fixing an earlier claim"]},{"name":"Refusal words","eg":["I won't","cannot or must not"]}]},{"name":"Comparison","blurb":"More, less, same and different.","subs":[{"name":"More and less","eg":["bigger or smaller","more than"]},{"name":"Best and worst","eg":["the best one","the least"]},{"name":"Same and similar","eg":["the same as","like or alike"]},{"name":"Different","eg":["different from","a change from before"]},{"name":"Ranking lists","eg":["top three","ordered by size"]},{"name":"Trade-offs","eg":["pros and cons","a cost against a benefit"]}]},{"name":"Actions and motion","blurb":"Doing, moving and changing.","subs":[{"name":"Moving","eg":["walking, running, travelling","arriving"]},{"name":"Making","eg":["building or creating","cooking or writing"]},{"name":"Changing","eg":["becoming","turning into"]},{"name":"Giving and taking","eg":["sending or receiving","buying or selling"]},{"name":"Starting and stopping","eg":["begin","end or quit"]},{"name":"Helping and harming","eg":["to help someone","to damage something"]}]},{"name":"Things and materials","blurb":"Physical objects and what they are made of.","subs":[{"name":"Tools and devices","eg":["a hammer or phone","a machine"]},{"name":"Clothes","eg":["a shirt or shoes","wearing something"]},{"name":"Materials","eg":["wood, metal, plastic","fabric"]},{"name":"Vehicles","eg":["a car or plane","a bike"]},{"name":"Containers","eg":["a box or bottle","filling something"]},{"name":"Colours and shapes","eg":["red or blue","round or square"]}]},{"name":"Nature","blurb":"Plants, animals, weather and the land.","subs":[{"name":"Animals","eg":["a dog or bird","wild animals"]},{"name":"Plants","eg":["a tree or flower","growing crops"]},{"name":"Weather","eg":["rain or wind","hot and cold days"]},{"name":"Earth and sky","eg":["the sun and moon","stars"]},{"name":"Elements","eg":["water and fire","air"]},{"name":"Seasons and climate","eg":["winter","a changing climate"]}]},{"name":"Body and health","blurb":"The body, illness and care.","subs":[{"name":"Body parts","eg":["the heart or hand","the brain"]},{"name":"Illness","eg":["a fever or infection","a symptom"]},{"name":"Medicine","eg":["a drug or dose","a treatment"]},{"name":"Care","eg":["a hospital","a nurse or doctor visit"]},{"name":"Fitness and food for health","eg":["exercise","a diet"]},{"name":"Mind and sleep","eg":["stress","sleep and rest"]}]},{"name":"Food and home","blurb":"Eating, cooking and daily life.","subs":[{"name":"Food","eg":["bread or fruit","a meal"]},{"name":"Drink","eg":["coffee or water","a drink order"]},{"name":"Cooking","eg":["a recipe step","baking"]},{"name":"Home life","eg":["cleaning","chores"]},{"name":"Shopping","eg":["a store","a shopping list"]},{"name":"Celebrations","eg":["a birthday","a holiday"]}]},{"name":"Money and trade","blurb":"Prices, payment, markets and economy.","subs":[{"name":"Prices","eg":["a cost","cheap or expensive"]},{"name":"Payment","eg":["paying a bill","an invoice"]},{"name":"Markets","eg":["stocks","supply and demand"]},{"name":"Saving and debt","eg":["a loan","savings"]},{"name":"Business deals","eg":["a contract","a negotiation"]},{"name":"Economy","eg":["inflation","jobs and wages"]}]},{"name":"Work and organisations","blurb":"Jobs, companies, teams and projects.","subs":[{"name":"Companies","eg":["a company name","a startup"]},{"name":"Projects","eg":["a deadline","a milestone"]},{"name":"Meetings","eg":["a meeting","an agenda"]},{"name":"Hiring and roles","eg":["a job posting","a promotion"]},{"name":"Customers","eg":["a client","customer support"]},{"name":"Processes","eg":["a workflow","an approval step"]}]},{"name":"Code","blurb":"Programming languages, syntax and software.","subs":[{"name":"Syntax","eg":["an open bracket in code","indentation"]},{"name":"Names in code","eg":["a variable name","a function name"]},{"name":"Languages","eg":["Python","JavaScript"]},{"name":"Errors and tests","eg":["an error message","a failing test"]},{"name":"Data and files","eg":["JSON","a file path"]},{"name":"Systems","eg":["a server","a database"]}]},{"name":"Math","blurb":"Equations, formulas and proofs.","subs":[{"name":"Arithmetic","eg":["adding","multiplying"]},{"name":"Algebra","eg":["a variable x","solving an equation"]},{"name":"Geometry","eg":["an angle","a triangle"]},{"name":"Statistics","eg":["an average","probability"]},{"name":"Proof","eg":["a step in a proof","a theorem"]},{"name":"Notation","eg":["a symbol in LaTeX","a subscript"]}]},{"name":"Science and tech","blurb":"Physics, chemistry, biology and engineering.","subs":[{"name":"Physics","eg":["energy","gravity"]},{"name":"Chemistry","eg":["an element","a reaction"]},{"name":"Biology","eg":["cells","genes"]},{"name":"Engineering","eg":["a circuit","a structure under load"]},{"name":"Computing","eg":["a chip","memory and speed"]},{"name":"Space","eg":["a planet","a rocket"]}]},{"name":"Language and translation","blurb":"Other languages and talk about words.","subs":[{"name":"Other languages","eg":["French text","Chinese text"]},{"name":"Translation","eg":["translating a phrase","the same word in another language"]},{"name":"Word meanings","eg":["a definition","a synonym"]},{"name":"Writing style","eg":["formal wording","slang"]},{"name":"Names of languages","eg":["English","Spanish"]},{"name":"Sounds and rhyme","eg":["a rhyme","a sound pattern"]}]},{"name":"Stories and art","blurb":"Fiction, music, art and media.","subs":[{"name":"Characters","eg":["a hero","a villain"]},{"name":"Plot","eg":["a twist","the ending"]},{"name":"Music","eg":["a song","rhythm"]},{"name":"Visual art","eg":["a painting","a photo"]},{"name":"Film and games","eg":["a movie","a video game"]},{"name":"Poetry","eg":["a line of verse","a metaphor"]}]},{"name":"Sport and play","blurb":"Sports, games and competition.","subs":[{"name":"Sports","eg":["football","a race"]},{"name":"Scores","eg":["a score","winning and losing"]},{"name":"Games and puzzles","eg":["chess","a riddle"]},{"name":"Players and teams","eg":["a player","a coach"]},{"name":"Rules of play","eg":["a foul","a turn"]},{"name":"Training","eg":["practice","getting stronger"]}]},{"name":"Law and rules","blurb":"Laws, rights, permission and policy.","subs":[{"name":"Laws","eg":["a statute","a court"]},{"name":"Rights","eg":["freedom of speech","privacy"]},{"name":"Permission","eg":["allowed","forbidden"]},{"name":"Policy","eg":["terms of service","a company rule"]},{"name":"Crime","eg":["theft","an arrest"]},{"name":"Contracts and claims","eg":["an agreement","a dispute"]}]},{"name":"Society and politics","blurb":"Government, history and public life.","subs":[{"name":"Government","eg":["an election","a president"]},{"name":"History","eg":["a war","an empire"]},{"name":"Religion and belief","eg":["a faith","a ritual"]},{"name":"Culture","eg":["a tradition","a festival"]},{"name":"News","eg":["a headline","a report"]},{"name":"Public issues","eg":["a protest","a debate"]}]},{"name":"Safety and care","blurb":"Risk, harm, refusals and caution.","subs":[{"name":"Danger","eg":["a weapon","a hazard"]},{"name":"Harm to people","eg":["violence","self-harm topics"]},{"name":"Caution","eg":["a warning","be careful"]},{"name":"Refusal","eg":["declining a request","saying it cannot help"]},{"name":"Privacy and secrets","eg":["a password","personal data"]},{"name":"Wellbeing","eg":["support resources","checking someone is okay"]}]},{"name":"Truth and sources","blurb":"Facts, claims, evidence and citing.","subs":[{"name":"Facts","eg":["a factual claim","a known statistic"]},{"name":"Evidence","eg":["a study shows","data supports"]},{"name":"Sources","eg":["a citation","according to"]},{"name":"Rumours and errors","eg":["a false claim","a myth"]},{"name":"Opinions","eg":["I think","a view"]},{"name":"Quotes from others","eg":["someone said","reported speech"]}]},{"name":"Abstract ideas","blurb":"Big general ideas that fit no single topic.","subs":[{"name":"Good and bad","eg":["goodness","evil"]},{"name":"Freedom and control","eg":["control","independence"]},{"name":"Change and stability","eg":["progress","staying the same"]},{"name":"Parts and wholes","eg":["a piece of","all of"]},{"name":"Possibility","eg":["possible","impossible"]},{"name":"Meaning and purpose","eg":["a goal","why it matters"]}]},{"name":"Unsorted","blurb":"Features with no clear label yet. Readers learn these by sight.","subs":[{"name":"Mixed meaning","eg":["fires on several unrelated things","no clear pattern"]},{"name":"Position","eg":["the start of the text","a fixed place in the context"]},{"name":"Dense features","eg":["fires on almost everything","background activity"]},{"name":"Rare features","eg":["fires very rarely","a narrow trigger"]},{"name":"Unlabelled","eg":["label still missing","low-confidence label"]},{"name":"Other","eg":["anything else","overflow"]}]}]},FAMS=TH.families;
+const ORD32=[...Array(32).keys()].sort((a,b)=>pc(a)-pc(b)||a-b);
+const QCOL=['#7fd1ff','#ffd98a','#d7a2ff','#ff8f8f'],THINK='#b9f0d2';
+const QNAME=['Family','Sub-family','Group','Feature'];
+// upright geometry, same as the share page and reference renderer: quadrant 0 top right, 1 top left, 2 bottom right, 3 bottom left
+const UX=50,UT=10,UB=130,ARM=30,BAND=30,UBASE=[[0,0,ARM,0],[0,BAND,ARM,BAND],[ARM/2,0,ARM/2,BAND],[ARM,0,ARM,BAND],[0,0,ARM,BAND]];
+const upt=(q,dx,dy)=>[UX+((q===0||q===2)?1:-1)*dx,(q===0||q===1)?UT+dy:UB-dy];
+const tid=(f,s,g,x)=>(ORD32[f]<<15)|(ORD32[s]<<10)|(ORD32[g]<<5)|ORD32[x];
+const famOf=id=>ORD32.indexOf(id>>15&31),subOf=id=>ORD32.indexOf(id>>10&31),grpOf=id=>ORD32.indexOf(id>>5&31),featOf=id=>ORD32.indexOf(id&31);
+function upright(id,o={}){
+  const sw=o.sw||5,show=o.show||[1,1,1,1],col=q=>o.color?QCOL[q]:(o.col||THINK);
+  let s=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-width="${sw}" aria-hidden="true"><g opacity="${o.op||1}">`;
+  s+=`<line x1="${UX}" y1="${UT}" x2="${UX}" y2="${UB}" stroke="${o.color?'#cfe6db':(o.col||THINK)}"/>`;
+  let first=null;
+  for(let q=0;q<4;q++){if(!show[q])continue;let d='';for(let k=0;k<5;k++){if(!((id>>(19-(q*5+k)))&1))continue;const b=UBASE[k],a=upt(q,b[0],b[1]),c=upt(q,b[2],b[3]);d+=`M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;if(!first)first=[a,c]}
+    if(d)s+=`<path d="${d}" stroke="${col(q)}"${o.dim&&o.dim[q]?' stroke-opacity=".3"':''}/>`}
+  if(o.trend&&first){const mx=(first[0][0]+first[1][0])/2,my=(first[0][1]+first[1][1])/2;s+=`<line x1="${mx}" y1="${my}" x2="${mx+11}" y2="${my-15*o.trend}" stroke="#f2fff8" stroke-width="${sw*.6}"/>`}
+  if(o.band!=null){const ny=UT+15+o.band*30;s+=`<line x1="${UX-10}" y1="${ny}" x2="${UX+10}" y2="${ny}" stroke="#f2fff8" stroke-width="${sw*.6}"/>`}
+  return s+'</g></svg>';
+}
+let tSel=0,tQuery='',tq=null,tRead=null;
+function volT(){
+  const ex=tid(20,1,5,9);
+  const slotRows=['Flat stroke at the outer end','Flat stroke lower down','Short upright in the middle','Upright at the outer edge','Diagonal'].map((n,k)=>`<tr><td>${upright(1<<(19-k),{col:THINK})}</td><td>${k+1}</td><td>${n}</td></tr>`).join('');
+  const F0=tid(1,2,3,4);
+  const markRows=[
+    [upright(F0,{op:.35}),'Faint','A weak feature: the model barely uses it this step'],
+    [upright(F0,{sw:7}),'Bright and thick','A strong feature: one of the loudest this step'],
+    [upright(F0,{trend:1}),'Branch tilting up','Rising: stronger than the step before'],
+    [upright(F0,{trend:-1}),'Branch tilting down','Fading: weaker than the step before'],
+    [upright(F0,{band:0}),'Notch high on the stem','Read from a shallow layer (25% deep)'],
+    [upright(F0,{band:3}),'Notch low on the stem','Read from a deep layer (85% deep)'],
+    [upright(F0,{col:'#ff9d84'}),'Coral glyph','A thought you boosted with a tap'],
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  return `<div class="vol-head"><div class="mark">${upright(ex,{color:true,sw:6})}</div><div><p class="kicker">Volume T · 32 families · 192 sub-families · map version ${esc(TH.version)}</p><h2 style="margin:0">Thoughts</h2><p style="margin:6px 0 0">The thin upright glyphs in the rain are the model's thoughts: one glyph per feature it is using. This volume teaches you to read them from the top down.</p></div></div>
+  <div class="anat"><div class="fig tfig" role="img" aria-label="An upright thought glyph with its four quadrants coloured: top right is the family, top left the sub-family, bottom right the group, bottom left the exact feature">${anatT(ex)}</div>
+  <div><h3 style="margin-top:0">Read it like a street address</h3>
+  <p><b style="color:${QCOL[0]}">Top right, the family.</b> The broad kind of thought, such as Numbers, Feelings or Code. Learn these 32 first; they get you most of the way.</p>
+  <p><b style="color:${QCOL[1]}">Top left, the sub-family.</b> Narrows it down: inside Numbers, is it digits, prices or units?</p>
+  <p><b style="color:${QCOL[2]}">Bottom right, the group,</b> and <b style="color:${QCOL[3]}">bottom left, the exact feature.</b> These number the features inside a sub-family. They differ from model to model, so you pick them up as you go, with training labels that fade as you learn.</p>
+  <p>The example is <b>${esc(FAMS[20].name)}</b> › <b>${esc(FAMS[20].subs[1].name)}</b>, group ${6}, feature ${10}. The commonest families and sub-families get the fewest strokes, the same rule the phrase books use.</p></div></div>
+  <h3>Five stroke slots in every quadrant</h3><p>Each quadrant has two flat strokes, two uprights and a diagonal, so a thought glyph has 20 slots, or 20 bits: 1,048,576 shapes, enough for the widest feature dictionaries.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Slot</th><th>Stroke, drawn in the top-right quadrant</th></tr></thead><tbody>${slotRows}</tbody></table></div>
+  <h3>Marks that change from row to row</h3><p>A column keeps the same glyph while its feature stays in play. What changes are these marks, and the lines between columns: white for one idea feeding another, solid coral for a push toward a phrase, dashed blue for a push against it.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Looks like</th><th>Means</th></tr></thead><tbody>${markRows}</tbody></table></div>
+  <h3>The 32 families</h3>
+  <div class="tools"><input id="tq" type="search" placeholder="Search families, sub-families and examples" aria-label="Search the thought families" value="${esc(tQuery)}"><button class="btn" id="tpractise" type="button" data-lv="1">Practise families</button><button class="btn" id="tpractise2" type="button" data-lv="2">Practise sub-families</button><button class="btn" id="tread" type="button">Read a random thought</button></div>
+  <div id="tquiz"></div><div id="treadout"></div>
+  <div class="split"><div class="grid" id="tgrid"></div><aside class="detail" id="tdetail" aria-live="polite"></aside></div>
+  <p class="small" style="margin-top:16px">${esc(TH.note)}</p>`;
+}
+function anatT(id){
+  const L=(x,y,t,c,a)=>`<text x="${x}" y="${y}" fill="${c}" font-size="13" font-family="Inter,sans-serif" text-anchor="${a}">${esc(t)}</text>`;
+  return `<svg viewBox="0 0 360 260" aria-hidden="true"><g transform="translate(110 20) scale(1.55)">${upright(id,{color:true,sw:4,trend:1,band:1}).replace('<svg','<svg width="100" height="140"')}</g>
+  ${L(270,62,'Family',QCOL[0],'start')}${L(90,62,'Sub-family',QCOL[1],'end')}${L(270,206,'Group',QCOL[2],'start')}${L(90,206,'Feature',QCOL[3],'end')}
+  ${L(180,252,'Stem with layer notch, rising branch','#cfe6db','middle')}</svg>`;
+}
+function tMatch(f){const q=tQuery.trim().toLowerCase();if(!q)return true;return (f.name+' '+f.blurb+' '+f.subs.map(s=>s.name+' '+s.eg.join(' ')).join(' ')).toLowerCase().includes(q)}
+function fillT(){
+  const g=document.getElementById('tgrid');const list=FAMS.map((f,i)=>({f,i})).filter(x=>tMatch(x.f));
+  g.innerHTML=list.length?list.map(({f,i})=>`<button class="card" type="button" data-f="${i}" aria-pressed="${tSel===i}">${upright(tid(i,0,0,0),{show:[1,0,0,0],col:THINK})}<span>${esc(f.name)}</span></button>`).join(''):`<p class="small">No family matches that.</p>`;
+  if(list.length&&!list.some(x=>x.i===tSel))tSel=list[0].i;
+  tDetail();
+}
+function tDetail(){
+  const f=FAMS[tSel],q=tQuery.trim().toLowerCase();
+  document.getElementById('tdetail').innerHTML=`${upright(tid(tSel,0,0,0),{show:[1,0,0,0],color:true})}<p class="kicker">Family ${tSel+1} of 32 · ${pc(ORD32[tSel])?pc(ORD32[tSel])+' stroke'+(pc(ORD32[tSel])===1?'':'s')+' top right':'empty top-right quadrant'}</p><h3 style="margin:0 0 6px">${esc(f.name)}</h3><p style="font-size:14.5px">${esc(f.blurb)}</p>
+  <div class="subs">${f.subs.map((s,j)=>`<div class="sub${q&&(s.name+' '+s.eg.join(' ')).toLowerCase().includes(q)?' hit':''}">${upright(tid(tSel,j,0,0),{show:[1,1,0,0],color:true,sw:6})}<div><b>${esc(s.name)}</b><span>${esc(s.eg.join('; '))}</span></div></div>`).join('')}</div>`;
+}
+function tQuiz(lv){
+  const fi=Math.floor(Math.random()*32);let ans,opts,id;
+  if(lv===1){ans=fi;opts=[fi];while(opts.length<4){const o=Math.floor(Math.random()*32);if(!opts.includes(o))opts.push(o)}id=tid(fi,0,0,0)}
+  else{ans=Math.floor(Math.random()*6);opts=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,4);if(!opts.includes(ans))opts[0]=ans;id=tid(fi,ans,0,0)}
+  opts.sort(()=>Math.random()-.5);tq={...(tq||{right:0,tries:0}),lv,fi,ans,opts,id,done:false,pick:null};drawTQ();
+}
+function drawTQ(){const el=document.getElementById('tquiz');if(!tq){el.innerHTML='';return}
+  const lab=o=>tq.lv===1?FAMS[o].name:FAMS[tq.fi].subs[o].name;
+  el.innerHTML=`<div class="quiz"><div class="q">${upright(tq.id,{show:tq.lv===1?[1,0,0,0]:[1,1,0,0],col:THINK})}<div><h3 style="margin:0">${tq.lv===1?'Which family is this?':`Which sub-family of ${esc(FAMS[tq.fi].name)} is this?`}</h3><p class="small" style="margin:4px 0 0">${tq.lv===1?'Look at the top-right quadrant only.':'The top-right quadrant gives the family; read the top-left one.'} ${tq.right} right of ${tq.tries}.</p></div></div>
+  <div class="opts">${tq.opts.map((o,i)=>`<button type="button" data-ti="${i}" class="${tq.done?(o===tq.ans?'ok':o===tq.pick?'no':''):''}">${esc(lab(o))}</button>`).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" type="button" id="tqnext">${tq.done?'Next glyph':'Skip'}</button><button class="btn" type="button" id="tqend">Stop practising</button></div></div>`;
+}
+function readRandom(){
+  const id=tid(Math.floor(Math.random()*32),Math.floor(Math.random()*6),Math.floor(Math.random()*32),Math.floor(Math.random()*32)),f=famOf(id),s=subOf(id),fam=FAMS[f],sub=fam.subs[s];
+  const parts=[`<b style="color:${QCOL[0]}">${esc(fam.name)}</b>`,sub?`<b style="color:${QCOL[1]}">${esc(sub.name)}</b>`:`<b style="color:${QCOL[1]}">sub-family ${s+1}</b> (not named in this draft)`,`<b style="color:${QCOL[2]}">group ${grpOf(id)+1}</b>`,`<b style="color:${QCOL[3]}">feature ${featOf(id)+1}</b>`];
+  document.getElementById('treadout').innerHTML=`<div class="quiz"><div class="q">${upright(id,{color:true})}<div><h3 style="margin:0 0 6px">A random thought glyph</h3><p style="margin:0">${parts.join(' › ')}</p><p class="small" style="margin:6px 0 0">${sub?`Features here would include things like ${esc(sub.eg.join(' or '))}.`:'This draft names the first 6 sub-families of each family; the real map fills all 32 from the model’s own feature labels.'}</p></div></div><div class="bar" style="margin-top:10px"><button class="btn" type="button" id="tread2">Another one</button><button class="btn" type="button" id="treadend">Close</button></div></div>`;
+}
+function onT(e){
+  const c=e.target.closest('.card[data-f]');if(c){tSel=+c.dataset.f;document.querySelectorAll('#tgrid .card').forEach(x=>x.setAttribute('aria-pressed',x===c));tDetail();return true}
+  const id=e.target.id;
+  if(id==='tpractise'){tQuiz(1);return true}if(id==='tpractise2'){tQuiz(2);return true}
+  if(id==='tqnext'){tQuiz(tq.lv);return true}if(id==='tqend'){tq=null;drawTQ();return true}
+  if(id==='tread'||id==='tread2'){readRandom();return true}if(id==='treadend'){document.getElementById('treadout').innerHTML='';return true}
+  const o=e.target.closest('.opts button[data-ti]');if(o&&tq&&!tq.done){tq.pick=tq.opts[+o.dataset.ti];tq.done=true;tq.tries++;if(tq.pick===tq.ans)tq.right++;drawTQ();return true}
+  return false;
+}
+
+/* ---- shelf and hero ---- */
+const VOLS=[{key:'v0',name:'How the marks work',id:0,no:'0',c:'#e9f5ef'},{key:'thoughts',name:'Thoughts',id:0,no:'T',c:'#8fe0b8'}].concat(BOOKS.map((b,i)=>({key:b.key,name:b.name,id:b.id,no:String(i+1),c:COL[b.id]})));
+let cur='v0',open=false,showLab=false,sel=null,tfilter='all',query='';
+document.getElementById('shelf').innerHTML=VOLS.map(v=>`<button class="spine" type="button" data-k="${v.key}" style="background:${v.c}" aria-pressed="false"><b>${v.no}</b>&nbsp; ${esc(v.name)}</button>`).join('');
+const sampleBook=()=>bookOf(VOLS.find(v=>v.key===cur).id||1);
+function hero(){
+  const b=sampleBook(),row=encode(b.sample,b.id),hr=document.getElementById('hrow');
+  hr.innerHTML=rowHTML(row);hr.classList.toggle('open',showLab);
+  const nw=words(b.sample).length;
+  document.getElementById('hstat').innerHTML=`<div><b>${row.length}</b>glyphs</div><div><b>${nw}</b>words</div><div><b>${(nw/row.length).toFixed(1)}</b>words per glyph</div><div><b>${esc(b.name)}</b>book</div>`;
+  document.getElementById('hpara').textContent=open?decode(row):'';
+  document.getElementById('expand').textContent=open?'Fold back into glyphs':'Expand into words';
+  document.getElementById('expand').setAttribute('aria-pressed',open);
+  document.getElementById('labels').setAttribute('aria-pressed',showLab);
+}
+document.getElementById('expand').onclick=()=>{open=!open;hero()};
+document.getElementById('labels').onclick=()=>{showLab=!showLab;hero()};
+
+/* ---- Volume 0 ---- */
+const SLOTNAMES=['outer side, near half','outer side, far half','outer edge, near half','outer edge, far half','inner upright, near half','inner upright, far half','inner bar, near half','inner bar, far half','long diagonal','cross diagonal'];
+function vol0(){
+  const all=[1023,1023,1023,1023];
+  const ex=bookOf(2).list.find(e=>e.t==='A');
+  const slotRows=SLOTNAMES.map((n,i)=>`<tr><td>${glyph([1<<i,0,0,0],{mono:'#f2c14e'})}</td><td>${i}</td><td>${n}</td></tr>`).join('');
+  const bookRows=BOOKS.map(b=>`<tr><td>${glyph([b.m,0,0,0],{book:b.id})}</td><td>${esc(b.name)}</td><td>${b.list.length}</td></tr>`).join('');
+  const typeRows=TORDER.map(t=>`<tr><td>${glyph([0,mk(TYPES[t].mark),0,0],{mono:TCOL})}</td><td>${esc(TYPES[t].name)}</td><td>${esc(eg(t))}</td></tr>`).join('');
+  return `<p class="kicker">Volume 0</p><h2>How the marks work</h2>
+  <p>Thoughts in the rain are thin upright glyphs on one stem; Volume T teaches those. Words are squares with a cross through the middle, so you can tell the two apart at a glance. A square has four corners, and each corner has a job.</p>
+  <div class="anat"><div class="fig" id="anat" role="img" aria-label="A square glyph with its four corners labelled: top left is the book, top right is the phrase type, the bottom two corners are the phrase"></div>
+  <div><h3 style="margin-top:0">Reading one square</h3>
+  <p><b style="color:${COL[2]}">Top left, the book.</b> One simple mark says which phrase book to read it by, and it is drawn in that book's colour.</p>
+  <p><b>Top right, the type.</b> Statement, question, action, link, thing, measure or single word.</p>
+  <p><b style="color:var(--acc)">Bottom half, the phrase.</b> The most common phrases in each group get the fewest strokes, so the glyphs you see most are the easiest to learn.</p>
+  <p>The example is <b>${esc(ex.p)}</b> from Coding: diagonal corner for Coding, backslash for an action, one stroke below because it is the most used action in that book.</p></div></div>
+  <h3>Ten stroke slots in every corner</h3><p>Each corner is a small square with half-length strokes on a three by three grid of points, so a square glyph has 40 slots, or 40 bits, against 20 for a thought glyph.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Slot</th><th>Stroke, drawn in the top-left corner</th></tr></thead><tbody>${slotRows}</tbody></table></div>
+  <h3>Book marks</h3><div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Book</th><th>Entries</th></tr></thead><tbody>${bookRows}</tbody></table></div>
+  <h3>Type marks</h3><div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Type</th><th>Most used in Everyday</th></tr></thead><tbody>${typeRows}</tbody></table></div>
+  <h3>Pauses and spelled words</h3>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:1})}</td><td>A tick under the right corner is a comma.</td></tr>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:2})}</td><td>A dot underneath ends a sentence.</td></tr>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:3})}</td><td>A hook and dot ends a question.</td></tr>
+  <tr><td>${glyph(spell('glyph')[0],{mono:'#cfe6db'})}</td><td>An X in the top-left corner means the word is spelled, five letters to a glyph. An X with an upright carries on the same word.</td></tr></tbody></table></div>
+  <p class="small">These are starter books, version ${esc(DATA.version)}. Their phrases were hand-picked and ranked as a stand-in; the real books get rebuilt from the model's own answers. A book is frozen once made, so a row of glyphs always reads the same.</p>`;
+}
+function eg(t){const e=bookOf(1).list.find(x=>x.t===t);return e?e.p:''}
+function drawAnat(){const f=document.getElementById('anat');if(!f)return;const ex=bookOf(2).list.find(e=>e.t==='A');
+  const W=f.clientWidth,H=f.clientHeight,sz=Math.min(W*.62,H*.8),x=(W-sz)/2,y=(H-sz*1.18)/2+10;
+  const lab=(tx,ty,t,c,a)=>`<text x="${tx}" y="${ty}" fill="${c}" font-size="${W<420?12:14}" font-family="Inter,sans-serif" text-anchor="${a}">${esc(t)}</text>`;
+  f.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g transform="translate(${x} ${y}) scale(${sz/100})">${glyph(ex.q,{book:2,sw:4}).replace('<svg','<svg width="100" height="118"')}</g>
+  ${lab(x-8,y+sz*.18,'Book',COL[2],'end')}${lab(x+sz+8,y+sz*.18,'Type',TCOL,'start')}${lab(x-8,y+sz*.72,'Phrase',GOLD,'end')}${lab(x+sz+8,y+sz*.72,'Phrase',GOLD,'start')}</svg>`}
+
+/* ---- topic volumes ---- */
+function volN(b){
+  const n=VOLS.find(v=>v.key===b.key).no;
+  return `<div class="vol-head"><div class="mark">${glyph([b.m,0,0,0],{book:b.id})}</div><div><p class="kicker">Volume ${n} · ${b.list.length} entries · book version ${esc(DATA.version)}</p><h2 style="margin:0">${esc(b.name)}</h2><p style="margin:6px 0 0">${esc(b.blurb)}</p></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search this volume" aria-label="Search this volume" value="${esc(query)}">
+  <div class="bar" role="group" aria-label="Phrase type">${['all',...TORDER.filter(t=>b.list.some(e=>e.t===t))].map(t=>`<button class="chip" type="button" data-t="${t}" aria-pressed="${tfilter===t}">${t==='all'?'All':esc(TYPES[t].name)}</button>`).join('')}</div>
+  <button class="btn" id="practice" type="button">Practise</button></div>
+  <div id="quiz"></div>
+  <div class="split"><div class="grid" id="grid"></div><aside class="detail" id="detail" aria-live="polite"></aside></div>`;
+}
+function fillGrid(b){
+  const q=query.trim().toLowerCase();
+  const list=b.list.filter(e=>(tfilter==='all'||e.t===tfilter)&&(!q||e.p.toLowerCase().includes(q)));
+  document.getElementById('grid').innerHTML=list.length?list.map(e=>`<button class="card" type="button" data-k="${e.q.join('.')}" aria-pressed="${sel===e}">${glyph(e.q,{book:b.id})}<span>${esc(e.p)}</span></button>`).join(''):`<p class="small">Nothing in this volume matches that. Try the writing pad below, which uses every book.</p>`;
+  detail(b);
+}
+function detail(b){
+  const e=sel&&sel.book===b.id?sel:b.list[0];
+  const also=(INDEX.get(e.w.join(' '))||[]).filter(x=>x.book!==b.id).map(x=>bookOf(x.book).name);
+  const nb=pc(e.q[2])+pc(e.q[3]);
+  document.getElementById('detail').innerHTML=`${glyph(e.q,{book:b.id})}<h3 style="margin:0 0 10px">${esc(e.p)}</h3><dl>
+  <dt>Book</dt><dd>${esc(b.name)}, top-left corner</dd>
+  <dt>Type</dt><dd>${esc(TYPES[e.t].name)}, top-right corner</dd>
+  <dt>Rank</dt><dd>${e.r+1} of ${b.list.filter(x=>x.t===e.t).length} ${esc(TYPES[e.t].name)} entries</dd>
+  <dt>Phrase</dt><dd>${nb} stroke${nb>1?'s':''} in the bottom half</dd>
+  ${also.length?`<dt>Also in</dt><dd>${esc(also.join(', '))}</dd>`:''}</dl>`;
+}
+
+/* ---- practice ---- */
+let qz=null;
+function quiz(b){
+  const pool=TORDER.flatMap(t=>b.list.filter(e=>e.t===t).slice(0,12));
+  const ans=pool[Math.floor(Math.random()*pool.length)];
+  const opts=[ans];while(opts.length<4){const o=pool[Math.floor(Math.random()*pool.length)];if(!opts.includes(o))opts.push(o)}
+  opts.sort(()=>Math.random()-.5);
+  qz=qz||{right:0,tries:0};qz.ans=ans;qz.opts=opts;qz.done=false;drawQuiz(b);
+}
+function drawQuiz(b){const el=document.getElementById('quiz');if(!qz){el.innerHTML='';return}
+  el.innerHTML=`<div class="quiz"><div class="q">${glyph(qz.ans.q,{book:b.id})}<div><h3 style="margin:0">Which phrase is this?</h3><p class="small" style="margin:4px 0 0">Drawn from the most common entries of each type. ${qz.right} right of ${qz.tries}.</p></div></div>
+  <div class="opts">${qz.opts.map((o,i)=>`<button type="button" data-i="${i}" class="${qz.done?(o===qz.ans?'ok':o===qz.pick?'no':''):''}">${esc(o.p)}</button>`).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" type="button" id="qnext">${qz.done?'Next glyph':'Skip'}</button><button class="btn" type="button" id="qend">Stop practising</button></div></div>`;
+}
+
+/* ---- render a volume ---- */
+function show(key,push){
+  cur=VOLS.some(v=>v.key===key)?key:'v0';sel=null;tfilter='all';query='';qz=null;tq=null;open=false;
+  document.querySelectorAll('.spine').forEach(s=>s.setAttribute('aria-pressed',s.dataset.k===cur));
+  const vb=document.getElementById('volbody');
+  if(cur==='v0'){vb.innerHTML=vol0();drawAnat()}else if(cur==='thoughts'){vb.innerHTML=volT();fillT()}else{const b=bookOf(VOLS.find(v=>v.key===cur).id);vb.innerHTML=volN(b);fillGrid(b)}
+  hero();if(push&&location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
+}
+document.getElementById('shelf').onclick=e=>{const s=e.target.closest('.spine');if(s){show(s.dataset.k,true);document.getElementById('vol').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+document.getElementById('volbody').addEventListener('click',e=>{
+  if(cur==='v0')return;if(cur==='thoughts'){onT(e);return}const b=bookOf(VOLS.find(v=>v.key===cur).id);
+  const c=e.target.closest('.card');if(c){sel=BYQ.get(c.dataset.k);document.querySelectorAll('.card').forEach(x=>x.setAttribute('aria-pressed',x===c));detail(b);return}
+  const t=e.target.closest('.chip');if(t){tfilter=t.dataset.t;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===t));fillGrid(b);return}
+  if(e.target.id==='practice'){quiz(b);return}
+  if(e.target.id==='qend'){qz=null;drawQuiz(b);return}
+  if(e.target.id==='qnext'){quiz(b);return}
+  const o=e.target.closest('.opts button');if(o&&qz&&!qz.done){qz.pick=qz.opts[+o.dataset.i];qz.done=true;qz.tries++;if(qz.pick===qz.ans)qz.right++;drawQuiz(b)}
+});
+document.getElementById('volbody').addEventListener('input',e=>{if(e.target.id==='tq'){tQuery=e.target.value;fillT();return}if(e.target.id==='q'){query=e.target.value;fillGrid(bookOf(VOLS.find(v=>v.key===cur).id))}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&k!==cur)show(k,false)});
+const ro=new ResizeObserver(drawAnat);ro.observe(document.getElementById('volbody'));
+
+/* ---- writing pad ---- */
+function pad(){const t=document.getElementById('pad').value,row=encode(t,null),nw=words(t).length;
+  document.getElementById('prow').innerHTML=rowHTML(row);
+  const used=[...new Set(row.filter(g=>g.book).map(g=>bookOf(g.book).name))];const sp=row.filter(g=>!g.book).length;
+  document.getElementById('pstat').innerHTML=`<div><b>${row.length}</b>glyphs</div><div><b>${nw}</b>words</div><div><b>${sp}</b>spelled</div><div><b>${used.length}</b>books used</div>`;
+  document.getElementById('ppara').textContent=row.length?decode(row):'';}
+document.getElementById('pad').addEventListener('input',pad);
+
+document.getElementById('foot').textContent=`Glyphrain dictionary v1.4 · thought map ${TH.version}, 32 families and 192 sub-families · phrase books version ${DATA.version}, ${BOOKS.reduce((a,b)=>a+b.list.length,0)} entries across ${BOOKS.length} books · ${DATA.note}`;
+show(location.hash.slice(1)||'v0',false);pad();
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 """
-Glyphrain v1.3 - live pipeline (reference code skeleton)
+Glyphrain v1.4 - live pipeline (reference code skeleton)
+
+v1.4: unchanged from v1.3 apart from this note. Square phrase glyphs and the
+family map are in phrasebooks/ and thoughts/; see README.md.
 
 v1.3: no scrolling. Glyphs stay where they form. Each column is one chain of
 thought: it starts at the top, and each step adds one glyph below the last,

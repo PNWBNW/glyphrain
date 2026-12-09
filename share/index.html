@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain thesis v1.3</title>
-<meta name="claude:search" content="A one-page thesis that proposes Glyphrain, a way to read an open AI model's internal features live as glyph rain with no written text. It opens with an animated rain on a dark green band where each column is a chain of thought that forms downward in place, one glyph per step, and stops when the thought is done: vertical-heavy glyphs show the model's thinking and horizontal-heavy gold glyphs show the words it is composing, linked by white idea lines and coral and blue push and pull lines, at the model's real pace with speed, column and layer dials. It then explains the idea, the math, the build pipeline, steering gestures, parts list, limits and a five-phase prototype plan, with sources. Also an interpretability explainer, sparse autoencoder visualizer, neuralese reader, Matrix-style rain.">
+<title>Glyphrain thesis v1.4</title>
+<meta name="claude:search" content="A one-page thesis that proposes Glyphrain, a way to read an open AI model's internal features live as glyph rain with no written text. Version 1.4. It opens with an animated rain on a dark green band: each column is a chain of thought that forms downward in place, one upright celadon glyph at a time, and many chains end in a gold square glyph, a word or phrase taken from one of seven phrase books, whose corner colour names the book. Chosen squares land in a written row at the foot that expands into a paragraph. A leftover view adds a haze for what the rain does not show and a strip of the model's 34 layers. Below are sections on the problem, the idea, the glyph, the math, one step of the pipeline, steering, a parts list, what is proven versus new, limits, a five-phase plan and sources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion piece with a technical spine: calm, exact, a little awed
    IDEA a type specimen for a new script, the way a foundry shows off an alphabet
-   PICTURE one live rain at real speed: chains of upright celadon glyphs grow down in place and stop, flat gold glyphs compose at their ends, white lines link ideas, coral and blue lines show which thoughts push which words, chosen words frame and land at the foot; dials slow it to read
+   PICTURE one live rain at real speed: chains of upright celadon glyphs grow down in place and stop, gold square phrase glyphs compose at their ends and write a row that expands into a paragraph, white lines link ideas, coral and blue lines show which thoughts push which words, chosen words frame and land at the foot; dials slow it to read
    COLOUR deep forest night band; celadon thinking, gold words, coral push, blue pull; white or deep green pages below; green marks proven, coral marks new
    TYPE Archivo for display, Inter for text, JetBrains Mono only for code
    LAYOUT laptop: title and figures left third, rain two thirds; phone: title, rain, figures */
@@ -49,6 +49,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset
 .read{font-size:13.5px;color:#8fb3a3;margin:0;font-variant-numeric:tabular-nums}
 .why{font-size:14.5px;color:#cfe6db;margin:0;max-width:none}
 .note{font-size:13px;color:#ffb3a1;margin:0}
+.left{display:flex;flex-direction:column;gap:6px}.left[hidden]{display:none}
+.strip{display:grid;grid-template-columns:repeat(34,minmax(0,1fr));gap:2px;height:14px}
+.strip i{background:#1b3a2f;border-radius:2px}.strip i.rd{background:#3f6b5a}.strip i.on{background:#b9f0d2}
+.wbar{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+#wbook{font-size:13.5px;color:#cfe6db}#wbook i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:2px;vertical-align:baseline}
+.wbar button{min-height:44px;font-size:14px;color:#dff2e8;border:1px solid #24473a;background:#0b2219}
+.wbar button:hover{background:#12342a}
+.wtext{font-size:15.5px;line-height:1.55;color:#fff3d1;background:#0b2219;border-radius:8px;padding:10px 12px;margin:6px 0 0;max-width:none}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:#a9c7b9}
 .key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
 .nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
@@ -104,29 +112,39 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
       <div>
         <h1>Glyphrain: reading neuralese in real time</h1>
         <p class="hook">What if you could watch an AI think in its own language, live, as glyph rain, see its answer take shape among those thoughts, and steer it with a tap instead of a sentence?</p>
-        <div class="ver">Thesis and build guide, v1.3 · December 2026 · Joshua Day</div>
+        <div class="ver">Thesis and build guide, v1.4 · December 2026 · Joshua Day</div>
       </div>
       <div class="figs">
         <div><b>~200</b><span>features active at once, across 4 layers</span></div>
-        <div><b>421,328</b><span>upright glyphs for thinking, and as many flat ones for words</span></div>
+        <div><b>1,048,576</b><span>upright glyphs for thinking, and 40-bit squares for words and phrases</span></div>
         <div><b>~30</b><span>steps a second: the rain's default speed</span></div>
       </div>
     </div>
     <div class="stage">
-      <div class="fig" id="fig" role="img" aria-label="Animated glyph rain at the model's real pace: in each column a chain of upright pale green glyphs forms downward one glyph at a time and stops when the thought is done, while older glyphs at the top fade; flat gold glyphs at the end of a chain are words forming; white lines link ideas across columns, coral and blue lines link thoughts to words; chosen words get a frame and land at the bottom"><canvas id="rain"></canvas></div>
+      <div class="fig" id="fig" role="img" aria-label="Animated glyph rain at the model's real pace: in each column a chain of upright pale green glyphs forms downward one glyph at a time and stops when the thought is done, while older glyphs at the top fade; gold square glyphs at the end of a chain are phrases forming, each with a coloured corner naming its phrase book; white lines link ideas across columns, coral and blue lines link thoughts to phrases; chosen phrases get a frame and land in a written row at the bottom"><canvas id="rain"></canvas></div>
       <div class="ctl">
         <div class="grp" role="group" aria-label="Speed"><span>Speed</span><button type="button" data-g="speed" data-v="30" aria-pressed="true">Real time</button><button type="button" data-g="speed" data-v="10" aria-pressed="false">10/s</button><button type="button" data-g="speed" data-v="3" aria-pressed="false">3/s</button><button type="button" data-g="speed" data-v="1" aria-pressed="false">1/s</button><button type="button" data-g="speed" data-v="pause" aria-pressed="false">Pause</button><button type="button" data-g="speed" data-v="step" aria-pressed="false">Step</button></div>
         <div class="grp" role="group" aria-label="Columns"><span>Columns</span><button type="button" data-g="width" data-v="16" aria-pressed="false">16</button><button type="button" data-g="width" data-v="32" aria-pressed="true">32</button><button type="button" data-g="width" data-v="64" aria-pressed="false">64</button><button type="button" data-g="width" data-v="all" aria-pressed="false">All</button></div>
+        <div class="grp" role="group" aria-label="Leftover"><span>Leftover</span><button type="button" data-g="left" data-v="0" aria-pressed="true">Hide</button><button type="button" data-g="left" data-v="1" aria-pressed="false">Show</button></div>
         <div class="grp" role="group" aria-label="Layers"><span>Layers</span><button type="button" data-g="layer" data-v="-1" aria-pressed="true">All</button><button type="button" data-g="layer" data-v="0" aria-pressed="false">25%</button><button type="button" data-g="layer" data-v="1" aria-pressed="false">50%</button><button type="button" data-g="layer" data-v="2" aria-pressed="false">65%</button><button type="button" data-g="layer" data-v="3" aria-pressed="false">85%</button></div>
       </div>
       <p class="read" id="readout" aria-live="off"></p>
+      <div class="left" id="left" hidden>
+        <div class="strip" id="strip" role="img" aria-label="The model's 34 layers, with the 4 that Glyphrain reads lit"></div>
+        <p class="read" id="leftread"></p>
+      </div>
+      <div class="written">
+        <div class="wbar"><span id="wbook">Writing</span><button type="button" id="expand" aria-expanded="false">Expand into words</button></div>
+        <p class="wtext" id="wtext" hidden></p>
+      </div>
       <p class="note" id="narrow" hidden>Columns this narrow show as short marks. Wider settings suit a big screen.</p>
-      <p class="why">Glyphs never move. Each column is one chain of thought: it starts at the top, and each glyph forms below the one before it, as the idea that glyph fed most in the next step. When the thought is done the column stops, wherever that is, then fades and clears for a new one. Upright glyphs are thoughts; a flat gold glyph at the end of a chain is a word it leads to, which gets a frame when chosen. At real speed chains flicker into place; slow it to 1/s or step to watch each glyph form.</p>
+      <p class="why">Glyphs never move. Each column is one chain of thought: it starts at the top, and each glyph forms below the one before it, as the idea that glyph fed most in the next step. When the thought is done the column stops, wherever that is, then fades and clears for a new one. Upright glyphs are thoughts; a gold square at the end of a chain is a word or phrase it leads to, which gets a frame when chosen and lands in the written row at the foot. Each square stands for a whole phrase from a phrase book, so a row of about 20 squares expands into a paragraph. At real speed chains flicker into place; slow it to 1/s or step to watch each glyph form.</p>
       <div class="key">
         <span><i style="background:#b9f0d2;width:3px;height:14px"></i>upright glyph: a thought (feature)</span>
-        <span><i style="background:#ffd98a"></i>flat gold glyph: a word forming</span>
-        <span><i style="background:transparent;height:9px;width:9px;border:1px solid #fff3d1"></i>framed: the word chosen</span>
-        <span><i style="background:#ff7a5c"></i>solid coral: pushes toward a word</span>
+        <span><i style="background:transparent;height:9px;width:9px;border:1.5px solid #ffd98a"></i>gold square: a phrase forming</span>
+        <span><i style="background:#7fd1ff;width:5px;height:5px"></i>square's top-left corner colour: its phrase book</span>
+        <span><i style="background:transparent;height:11px;width:11px;border:1px solid #fff3d1"></i>framed: the phrase chosen</span>
+        <span><i style="background:#ff7a5c"></i>solid coral: pushes toward a phrase</span>
         <span><i style="background:transparent;width:16px;height:0;border-top:2px dashed #5aa9ff"></i>dashed blue: pushes against it</span>
         <span><i style="background:#eef4ff"></i>white: one idea feeding another</span>
         <span><i style="background:#fff;width:5px;height:5px;border-radius:50%"></i>glint: a glyph forming now</span>
@@ -156,41 +174,42 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <section class="band alt" id="idea"><div class="wrap two">
   <div>
     <h2>The rain is the answer</h2>
-    <p>Interpretability research already splits a model's internal state into a short list of active features, such as "a date" or "the answer is negative", using sparse autoencoders (SAEs). Glyphrain gives each active feature an upright glyph and each word the model is weighing a flat glyph, and lays them out as chains: each glyph is followed by the idea it fed most, until the chain ends or reaches a word. No text is printed: the response forms in the rain, at the ends of the thoughts that shape it.</p>
-    <p>Most of the parts already exist and are free: open models (Gemma 3), feature dictionaries for every layer (Gemma Scope 2, Dec 2025), libraries that read and nudge features (SAELens, nnsight) and tools that trace which feature feeds which (Anthropic's circuit-tracer, Neuronpedia). What is new is the glyph script, the chain rain, the live pacing and the touch steering.</p>
+    <p>Interpretability research already splits a model's internal state into a short list of active features, such as "a date" or "the answer is negative", using sparse autoencoders (SAEs). Glyphrain gives each active feature an upright glyph and each phrase the model is weighing a square glyph from a phrase book, and lays them out as chains: each glyph is followed by the idea it fed most, until the chain ends or reaches a word. No text is printed: the response forms in the rain, at the ends of the thoughts that shape it.</p>
+    <p>Most of the parts already exist and are free: open models (Gemma 3), feature dictionaries for every layer (Gemma Scope 2, Dec 2025), libraries that read and nudge features (SAELens, nnsight) and tools that trace which feature feeds which (Anthropic's circuit-tracer, Neuronpedia). What is new is the glyph script, the phrase books, the chain rain, the live pacing and the touch steering.</p>
   </div>
   <ol class="ideas" id="ideas"></ol>
 </div></section>
 
 <section class="band" id="glyph"><div class="wrap">
-  <h2>Upright glyphs think, flat glyphs speak</h2>
-  <p>Each glyph extends the medieval Cistercian numerals: a stem with four quadrants of 5 stroke slots each, 20 bits in all. Since v1.2 every quadrant has 2 horizontal, 2 vertical and 1 diagonal slot, so the million glyphs split evenly by shape. Glyphs with more vertical strokes name features, the model's thinking. Glyphs with more horizontal strokes name words, the response it is composing. Both fall in the same rain, and the shape alone tells you which is which.</p>
+  <h2>Upright glyphs think, square glyphs speak</h2>
+  <p>Thoughts and words now have different shapes. A thought is an upright glyph that extends the medieval Cistercian numerals: one stem with four quadrants of 5 stroke slots each, 20 bits. Since v1.4 every one of those 1,048,576 shapes can name a feature, because words no longer borrow them. A word or a whole phrase is a square glyph: a centre cross with four quadrants of 10 half-length strokes each, 40 bits. The cross and the faint frame tell you at a glance that it is a square, not a thought.</p>
   <div class="tw"><table>
-    <thead><tr><th>Shape</th><th>Used for</th><th>Glyphs</th></tr></thead>
+    <thead><tr><th>Shape</th><th>Used for</th><th>How many</th></tr></thead>
     <tbody>
-      <tr><td>Vertical-heavy (more upright strokes)</td><td>Features: one per feature in a dictionary up to 256k wide</td><td class="n">421,328</td></tr>
-      <tr><td>Horizontal-heavy (more flat strokes)</td><td>Words: every one of Gemma 3's ~262,000 tokens</td><td class="n">421,328</td></tr>
-      <tr><td>Even</td><td>Held back for links and markers</td><td class="n">205,920</td></tr>
+      <tr><td>Upright, single stem, 20 slots</td><td>Features: one per feature in a dictionary up to 1m wide</td><td class="n">1,048,576</td></tr>
+      <tr><td>Square, centre cross, 40 half-strokes</td><td>Words and phrases from a phrase book, or a spelled-out word</td><td class="n">2<sup>40</sup> shapes</td></tr>
+      <tr><td>Marks outside the square</td><td>Pauses: a tick for a comma, a dot for a full stop, a hook for a question</td><td class="n">3</td></tr>
     </tbody>
   </table></div>
-  <p>Counted over all 1,048,576 glyphs by the reference codebook. Features are sorted by meaning and then spread evenly across the whole upright range, so related ideas share their first quadrant, the way Chinese characters share a radical, and the full range of shapes shows up. A column keeps its glyph for as long as that feature or word stays in play; what changes from row to row are brightness and the marks below.</p>
+  <p>Features are sorted into a map of meaning: 32 families in the top-right quadrant and their sub-families in the top-left, so related ideas share their first quadrant, the way Chinese characters share a radical. The bottom two quadrants number the features inside a sub-family. Volume T of the Glyphrain dictionary teaches the families, with practice quizzes; the map is a draft until it is filled from a model's real feature labels. A column keeps its glyph for as long as that feature stays in play; what changes from row to row are brightness and the marks below.</p>
   <div class="specimen" id="specimen"></div>
   <div class="tw"><table class="stack">
     <thead><tr><th>Part of the glyph</th><th>What it carries</th><th>How</th></tr></thead>
     <tbody>
-      <tr><td>Top-right quadrant</td><td>Feature family</td><td>1st split of the dictionary into 32 groups</td></tr>
-      <tr><td>Top-left quadrant</td><td>Sub-family</td><td>2nd split, 32 groups</td></tr>
-      <tr><td>Bottom-right quadrant</td><td>Group</td><td>3rd split, 32 groups</td></tr>
-      <tr><td>Bottom-left quadrant</td><td>The exact feature</td><td>4th split, up to 32 features</td></tr>
+      <tr><td>Upright, top-right quadrant</td><td>Feature family</td><td>1st split of the dictionary into 32 groups</td></tr>
+      <tr><td>Upright, top-left quadrant</td><td>Sub-family</td><td>2nd split, 32 groups</td></tr>
+      <tr><td>Upright, bottom quadrants</td><td>Group, then the exact feature</td><td>3rd and 4th splits</td></tr>
       <tr><td>Branch at a stroke's midpoint</td><td>Trend</td><td>Up = rising, down = fading, none = steady</td></tr>
       <tr><td>Notch on the stem</td><td>Layer</td><td>One of 4 heights, shallow to deep</td></tr>
       <tr><td>Brightness and line weight</td><td>Strength</td><td>4 levels</td></tr>
-      <tr><td>Overall shape</td><td>Thought or word</td><td>Vertical-heavy = feature, horizontal-heavy = word</td></tr>
-      <tr><td>Gold and faint, then bright</td><td>A word forming</td><td>How strongly the model leans toward it</td></tr>
-      <tr><td>Frame</td><td>The word chosen</td><td>The token the model picked this step</td></tr>
+      <tr><td>Square, top-left corner</td><td>Which phrase book</td><td>A fixed mark per book, drawn in that book's colour</td></tr>
+      <tr><td>Square, top-right corner</td><td>Kind of phrase</td><td>Statement, question, action, link, thing, measure or single word</td></tr>
+      <tr><td>Square, bottom half</td><td>Which phrase</td><td>20 bits; the commonest phrases get the fewest strokes</td></tr>
+      <tr><td>Gold and faint, then bright</td><td>A phrase forming</td><td>How strongly the model leans toward it</td></tr>
+      <tr><td>Frame</td><td>The phrase chosen</td><td>It lands in the written row at the foot</td></tr>
     </tbody>
   </table></div>
-  <p>Splitting every stroke in two (40 slots, about 1.1 trillion glyphs) is held in reserve for dictionaries wider than 421,328, such as Gemma Scope 2's 1m width.</p>
+  <p>Seven starter phrase books ship with v1.4: Everyday, Coding, Health, Construction, Marketing and web design, Aviation, and Business. Each has its own volume in the Glyphrain dictionary, beside Volume T for thoughts: a readable guide to what every mark means, with a search, a full list of the book's phrases and a practice quiz. A word that no book holds is spelled out, five letters to a square, so nothing is ever lost.</p>
 </div></section>
 
 <section class="band alt" id="math"><div class="wrap two">
@@ -201,9 +220,9 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
       <tbody>
         <tr><td>Cistercian numeral (9,999 values)</td><td class="n">13 bits</td></tr>
         <tr><td>Word token (Gemma 3, about 262,000)</td><td class="n">18 bits</td></tr>
-        <tr><td>Glyph, 20 whole-stroke slots</td><td class="n">20 bits</td></tr>
-        <tr><td>One shape class (421,328 glyphs)</td><td class="n">18.7 bits</td></tr>
-        <tr><td>Glyph, every stroke split (40 slots)</td><td class="n">40 bits</td></tr>
+        <tr><td>Upright thought glyph, 20 slots</td><td class="n">20 bits</td></tr>
+        <tr><td>Square phrase glyph, 40 half-strokes</td><td class="n">40 bits</td></tr>
+        <tr><td>Starter sample paragraph, about 45 words</td><td class="n">16 to 22 squares</td></tr>
         <tr><td>Raw state, one layer of Gemma 3 4B</td><td class="n">≈ 41,000 bits</td></tr>
       </tbody>
     </table></div>
@@ -211,13 +230,13 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   <div>
     <p>Squeezing a 41,000-bit state into one mark throws away almost everything. But most of those bits are redundant: Gemma Scope 2's recommended dictionaries leave about 30 to 60 features active per layer per token (<a href="https://huggingface.co/google/gemma-scope-2-4b-it">model card</a>). So one step at one layer carries roughly:</p>
     <div class="math">50 features × (20 bits identity + 2 bits strength) ≈ 1,100 bits</div>
-    <p>That is about 60 words' worth, drawn as about 50 glyphs. Across the 4 layers Glyphrain reads, that is up to about 200 active features at once. A column dial picks how many to show: 16 for learning, 32 by default, 64, or all of them. Even 16 glyphs is about 350 bits, around 20 times one word. Giving thinking and words one shape class each costs only 1.3 bits a glyph, and in return a reader tells them apart at a glance. Three candidate words a step add about 60 bits. The real limit is human reading speed, not the alphabet: at real speed you read patterns, and slowing down lets you read glyphs.</p>
+    <p>That is about 60 words' worth, drawn as about 50 glyphs. Across the 4 layers Glyphrain reads, that is up to about 200 active features at once. A column dial picks how many to show: 16 for learning, 32 by default, 64, or all of them. Even 16 glyphs is about 350 bits, around 20 times one word. Since v1.4 words and phrases have their own square shape, so every upright glyph is free for thinking and a reader still tells the two apart at a glance. Three candidate phrases a step add about 120 bits. On the written side, one square stands for a phrase of up to 8 words, so with the starter books a 45-word paragraph takes 16 to 22 squares, about 2 to 3 words a glyph. Bigger books built from a model's own answers should pack more. The real limit is human reading speed, not the alphabet: at real speed you read patterns, and slowing down lets you read glyphs.</p>
   </div>
 </div></section>
 
 <section class="band" id="step"><div class="wrap">
   <h2>One step, from model to reader and back, in eleven parts</h2>
-  <p>Everything here runs on one desktop GPU, and thinking and composing come out of the same forward pass. Reference code (v1.3) exists for every part: a glyph codebook, the pipeline server, a canvas renderer with a demo feed, and requirements.</p>
+  <p>Everything here runs on one desktop GPU, and thinking and composing come out of the same forward pass. Reference code (v1.4) exists for every part: a glyph codebook, the pipeline server, a canvas renderer with a demo feed, and requirements.</p>
   <ol class="steps" id="steps"></ol>
   <div class="codehead"><h3 style="margin:0">Message the renderer receives each step</h3><button id="copy" type="button">Copy</button></div>
   <pre id="frame">{
@@ -226,12 +245,13 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
             "fed_by": [9, 501], "w": 2.7, "strength": 3, "layer_band": 1}],
   "ended": [12],
   "links": [{"from": [9, 501], "to": [17, 1234], "w": 1.1}],
-  "candidates": [{"token_id": 4521, "glyph": 698114, "col": 9, "row": 6,
-                  "p": 0.61, "strength": 2, "chosen": true}],
+  "candidates": [{"token_id": 4521, "col": 9, "row": 6, "p": 0.61,
+                  "phrase": "the error message says", "book": 2,
+                  "square": [256, 192, 0, 32], "strength": 2, "chosen": true}],
   "word_links": [{"from": [29, 811], "to": 4521, "w": 1.9}],
-  "word": {"glyph": 698114, "token_id": 4521}
+  "written": [{"square": [256, 192, 0, 32], "pause": 0}]
 }</pre>
-  <p style="margin-top:14px">Word links come from direct logit attribution: a feature's strength times the dot product of its decoder direction with the word's row of the output (unembedding) matrix, scaled by the final normalization. Positive pushes toward the word (coral), negative pushes against it (blue). It is a few multiplications per feature, so it keeps up at real time. It measures only a feature's direct effect on the word, not effects that pass through later layers, so it is most telling for the deeper layers.</p>
+  <p style="margin-top:14px">Word links come from direct logit attribution: a feature's strength times the dot product of its decoder direction with the word's row of the output (unembedding) matrix, scaled by the final normalization. Positive pushes toward the word (coral), negative pushes against it (blue). It is a few multiplications per feature, so it keeps up at real time. It measures only a feature's direct effect on the word, not effects that pass through later layers, so it is most telling for the deeper layers. A candidate square shows the phrase that the next word would start or finish; the written row is the plain text run through the phrase-book encoder, which picks the fewest squares, prefers the book the reader chose, and never lets a phrase run across a comma or a full stop.</p>
 </div></section>
 
 <section class="band alt" id="steer"><div class="wrap two">
@@ -288,7 +308,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <section class="band alt" id="plan"><div class="wrap two">
   <div>
     <h2>Five phases, each behind a gate</h2>
-    <p>Phase 1 needs no GPU and can start today with the reference code, which now includes the speed and column dials. Phases 1 to 3 prove people can read the rain. Phases 4 and 5 prove they can talk back, and produce the measurements the thesis needs.</p>
+    <p>Phase 1 needs no GPU and can start today with the reference code, the phrase books and the dictionary. Phases 1 to 3 prove people can read the rain. Phases 4 and 5 prove they can talk back, and produce the measurements the thesis needs.</p>
   </div>
   <div class="phases" id="phases"></div>
 </div></section>
@@ -311,7 +331,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   </ol>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Glyphrain v1.3 · a thesis and build guide, not a finished app. The rain at the top is a simulation with made-up features and words at about 30 steps a second, drawn with the same glyph geometry as the reference renderer. New in v1.3: glyphs stay where they form; each column is a chain of thought that grows down and stops, fades from the top and clears; clearer lines (white idea links, solid coral toward, dashed blue against). v1.2 added flat glyphs for words in the same rain and push and pull links; v1.1 added real-time speed with speed, column and layer dials.</div></footer>
+<footer class="band"><div class="wrap">Glyphrain v1.4 · a thesis and build guide, not a finished app. The rain at the top is a simulation with made-up features at about 30 steps a second; its phrases and written rows come from the seven starter phrase books. New in v1.4: words and phrases get their own square glyphs, so thoughts can use every upright shape; phrase books with a readable dictionary, one volume per book; a written row of squares that expands into words; and a Leftover view of what the rain does not show. v1.3 made glyphs stay where they form, with each column a chain of thought; v1.2 put words in the same rain with push and pull links; v1.1 added real-time speed with speed, column and layer dials.</div></footer>
 
 <script>
 {
@@ -339,34 +359,94 @@ function svgGlyph(id,o){
   return `<svg viewBox="0 0 100 140" aria-hidden="true"><g stroke="${o.col}" stroke-linecap="round" opacity="${AL[o.s]}" fill="none"><g stroke-width="${w}">${st.map(l).join('')}</g><g stroke-width="${w*.6}">${ex.map(l).join('')}</g>${o.word?`<rect x="4" y="2" width="92" height="136" rx="4" stroke-width="${w*.5}"/>`:''}</g></svg>`;
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+// ---------- v1.4 phrase books, square glyphs and the encoder (same code as the dictionary) ----------
+const DATA={"version":"1.4.0","note":"Starter books: phrases hand-picked and ranked by Claude as a stand-in. Rebuild from the model's own answers with build_books.py --generate then --mine.","slots":[[1,0,1,0.5],[1,0.5,1,1],[0,1,0.5,1],[0.5,1,1,1],[0.5,0,0.5,0.5],[0.5,0.5,0.5,1],[0,0.5,0.5,0.5],[0.5,0.5,1,0.5],[0,0,1,1],[1,0,0,1]],"types":{"S":{"name":"statement","mark":[6,7]},"Q":{"name":"question","mark":[9]},"A":{"name":"action","mark":[8]},"L":{"name":"link","mark":[4,5]},"T":{"name":"thing","mark":[0,1,2,3]},"M":{"name":"measure","mark":[4,5,6,7]},"W":{"name":"single word","mark":[0,1]}},"spell_mark":[8,9],"spell_more":[4,8,9],"charset":" abcdefghijklmnopqrstuvwxyz0123456789'-.&/@%$#+:","books":[{"id":1,"key":"everyday","name":"Everyday","mark":[2,3],"blurb":"The shared core: phrases and single words every topic uses.","sample":"Thanks for your question. The short answer is it depends. One thing to keep in mind is the next step, so take a look this week. Let me know if you want to talk about it, and I'll get back to you as soon as possible.","entries":[["W",0,"the"],["W",1,"a"],["W",2,"and"],["W",3,"to"],["W",4,"of"],["W",5,"in"],["W",6,"is"],["W",7,"it"],["W",8,"you"],["W",9,"that"],["W",10,"for"],["W",11,"on"],["W",12,"with"],["W",13,"this"],["W",14,"be"],["W",15,"are"],["W",16,"I"],["W",17,"we"],["W",18,"they"],["W",19,"or"],["W",20,"but"],["W",21,"not"],["W",22,"can"],["W",23,"will"],["W",24,"have"],["W",25,"do"],["W",26,"if"],["W",27,"so"],["W",28,"at"],["W",29,"from"],["W",30,"by"],["W",31,"as"],["W",32,"was"],["W",33,"an"],["W",34,"your"],["W",35,"my"],["W",36,"our"],["W",37,"their"],["W",38,"all"],["W",39,"more"],["W",40,"some"],["W",41,"any"],["W",42,"what"],["W",43,"when"],["W",44,"how"],["W",45,"why"],["W",46,"where"],["W",47,"who"],["W",48,"which"],["W",49,"there"],["W",50,"here"],["W",51,"now"],["W",52,"then"],["W",53,"just"],["W",54,"also"],["W",55,"only"],["W",56,"very"],["W",57,"still"],["W",58,"again"],["W",59,"too"],["W",60,"well"],["W",61,"much"],["W",62,"many"],["W",63,"other"],["W",64,"same"],["W",65,"new"],["W",66,"good"],["W",67,"great"],["W",68,"first"],["W",69,"next"],["W",70,"last"],["W",71,"one"],["W",72,"two"],["W",73,"three"],["W",74,"each"],["W",75,"every"],["W",76,"get"],["W",77,"make"],["W",78,"go"],["W",79,"know"],["W",80,"think"],["W",81,"see"],["W",82,"want"],["W",83,"need"],["W",84,"use"],["W",85,"work"],["W",86,"help"],["W",87,"try"],["W",88,"keep"],["W",89,"start"],["W",90,"stop"],["W",91,"look"],["W",92,"find"],["W",93,"give"],["W",94,"take"],["W",95,"tell"],["W",96,"ask"],["W",97,"show"],["W",98,"call"],["W",99,"let"],["W",100,"put"],["W",101,"set"],["W",102,"run"],["W",103,"move"],["W",104,"change"],["W",105,"feel"],["W",106,"mean"],["W",107,"time"],["W",108,"day"],["W",109,"week"],["W",110,"year"],["W",111,"people"],["W",112,"thing"],["W",113,"way"],["W",114,"part"],["W",115,"place"],["W",116,"today"],["W",117,"tomorrow"],["W",118,"yesterday"],["W",119,"morning"],["W",120,"night"],["W",121,"home"],["W",122,"back"],["W",123,"up"],["W",124,"down"],["W",125,"out"],["W",126,"over"],["W",127,"after"],["W",128,"before"],["W",129,"because"],["W",130,"while"],["W",131,"until"],["W",132,"than"],["W",133,"like"],["W",134,"even"],["W",135,"never"],["W",136,"always"],["W",137,"often"],["W",138,"maybe"],["W",139,"sure"],["W",140,"okay"],["W",141,"thanks"],["W",142,"please"],["W",143,"sorry"],["W",144,"yes"],["W",145,"no"],["W",146,"problem"],["W",147,"question"],["W",148,"answer"],["W",149,"idea"],["W",150,"plan"],["W",151,"team"],["W",152,"project"],["W",153,"number"],["W",154,"name"],["W",155,"list"],["W",156,"note"],["W",157,"end"],["W",158,"kind"],["W",159,"big"],["W",160,"small"],["W",161,"long"],["W",162,"short"],["W",163,"early"],["W",164,"late"],["W",165,"ready"],["W",166,"done"],["W",167,"easy"],["W",168,"hard"],["W",169,"best"],["W",170,"better"],["W",171,"important"],["W",172,"different"],["W",173,"possible"],["W",174,"been"],["W",175,"has"],["W",176,"had"],["W",177,"would"],["W",178,"should"],["W",179,"could"],["W",180,"does"],["W",181,"did"],["W",182,"me"],["W",183,"us"],["W",184,"them"],["W",185,"he"],["W",186,"she"],["W",187,"it's"],["W",188,"I'm"],["W",189,"I'll"],["W",190,"don't"],["W",191,"can't"],["W",192,"that's"],["W",193,"here's"],["W",194,"there's"],["W",195,"let's"],["W",196,"into"],["W",197,"about"],["W",198,"between"],["W",199,"under"],["W",200,"since"],["W",201,"these"],["W",202,"those"],["W",203,"most"],["W",204,"few"],["W",205,"lot"],["W",206,"own"],["W",207,"right"],["W",208,"left"],["W",209,"high"],["W",210,"low"],["W",211,"open"],["W",212,"close"],["W",213,"full"],["W",214,"free"],["S",0,"I think"],["S",1,"let me know"],["S",2,"thank you"],["S",3,"I don't know"],["S",4,"that makes sense"],["S",5,"it depends"],["S",6,"I'm not sure"],["S",7,"the short answer is"],["S",8,"it looks like"],["S",9,"here's what I found"],["S",10,"that sounds good"],["S",11,"the main thing is"],["S",12,"it turns out"],["S",13,"I agree"],["S",14,"you're right"],["S",15,"no problem"],["S",16,"it works"],["S",17,"it doesn't work"],["S",18,"I'll get back to you"],["S",19,"the problem is"],["S",20,"the good news is"],["S",21,"the bad news is"],["S",22,"one thing to keep in mind is"],["S",23,"that's a good question"],["S",24,"I hope"],["S",25,"I want to"],["S",26,"I need to"],["S",27,"we need to"],["S",28,"you can"],["S",29,"you need to"],["S",30,"you might want to"],["S",31,"there is"],["S",32,"there are"],["S",33,"this is"],["S",34,"it is"],["S",35,"it was"],["S",36,"I have"],["S",37,"we have"],["S",38,"it's worth it"],["S",39,"that's it"],["S",40,"good morning"],["S",41,"good night"],["S",42,"see you soon"],["S",43,"talk to you later"],["S",44,"thanks for"],["S",45,"happy to help"],["L",0,"for example"],["L",1,"in other words"],["L",2,"because of"],["L",3,"as well as"],["L",4,"so that"],["L",5,"even though"],["L",6,"as long as"],["L",7,"in order to"],["L",8,"instead of"],["L",9,"rather than"],["L",10,"such as"],["L",11,"on the other hand"],["L",12,"at the same time"],["L",13,"as a result"],["L",14,"in the end"],["L",15,"after that"],["L",16,"and then"],["L",17,"which means"],["L",18,"that said"],["L",19,"on top of that"],["L",20,"if you want"],["L",21,"if you"],["L",22,"when you"],["L",23,"so you can"],["L",24,"and so on"],["L",25,"at least"],["L",26,"at first"],["L",27,"for now"],["L",28,"right now"],["L",29,"in case"],["T",0,"the next step"],["T",1,"a good idea"],["T",2,"the best way"],["T",3,"the whole thing"],["T",4,"the big picture"],["T",5,"the first step"],["T",6,"the right way"],["T",7,"the main idea"],["T",8,"a quick note"],["T",9,"your question"],["T",10,"the rest of"],["T",11,"part of the"],["T",12,"one of the"],["T",13,"some of the"],["T",14,"all of the"],["T",15,"the end of"],["T",16,"the same way"],["T",17,"the first time"],["T",18,"the other day"],["T",19,"a long time"],["T",20,"this week"],["T",21,"next week"],["T",22,"last week"],["T",23,"this morning"],["T",24,"step by step"],["Q",0,"how do I"],["Q",1,"what is"],["Q",2,"what do you think"],["Q",3,"can you"],["Q",4,"could you"],["Q",5,"do you want to"],["Q",6,"would you like"],["Q",7,"is it possible to"],["Q",8,"how long does it take"],["Q",9,"how much does it cost"],["Q",10,"what does it mean"],["Q",11,"is there a way to"],["Q",12,"does that make sense"],["Q",13,"what happened"],["Q",14,"what's next"],["Q",15,"how are you"],["Q",16,"are you sure"],["A",0,"take a look"],["A",1,"make sure"],["A",2,"go ahead"],["A",3,"find out"],["A",4,"figure out"],["A",5,"set up"],["A",6,"get started"],["A",7,"keep going"],["A",8,"follow up"],["A",9,"check out"],["A",10,"look into"],["A",11,"write down"],["A",12,"come back"],["A",13,"try again"],["A",14,"start with"],["A",15,"think about"],["A",16,"talk about"],["A",17,"work on"],["A",18,"wait for"],["A",19,"give it a try"],["A",20,"make a list"],["A",21,"sign up"],["A",22,"log in"],["A",23,"fill out"],["A",24,"pick up"],["M",0,"a lot of"],["M",1,"a few"],["M",2,"a little bit"],["M",3,"a couple of"],["M",4,"as soon as possible"],["M",5,"most of the time"],["M",6,"more or less"],["M",7,"one or two"],["M",8,"a few minutes"],["M",9,"a day or two"],["M",10,"more than"],["M",11,"less than"],["M",12,"up to"],["M",13,"every day"],["M",14,"once a week"],["M",15,"most people"]]},{"id":2,"key":"coding","name":"Coding","mark":[8],"blurb":"Software, tests, errors, the command line and shipping code.","sample":"The tests fail in production. The error message says this is undefined, and the root cause is the config file. Check the logs, fix the bug and run the tests. Then open a pull request, review the code and merge the branch.","entries":[["T",0,"the function"],["T",1,"the error message"],["T",2,"a bug"],["T",3,"the tests"],["T",4,"the code"],["T",5,"a pull request"],["T",6,"the main branch"],["T",7,"the API"],["T",8,"the database"],["T",9,"the config file"],["T",10,"environment variables"],["T",11,"the command line"],["T",12,"the terminal"],["T",13,"a script"],["T",14,"the server"],["T",15,"the front end"],["T",16,"the back end"],["T",17,"a feature"],["T",18,"the user interface"],["T",19,"the source code"],["T",20,"a library"],["T",21,"a dependency"],["T",22,"the package manager"],["T",23,"the log file"],["T",24,"the stack trace"],["T",25,"the return value"],["T",26,"a variable"],["T",27,"a JSON object"],["T",28,"an array"],["T",29,"a string"],["T",30,"a loop"],["T",31,"an if statement"],["T",32,"a class"],["T",33,"a method"],["T",34,"the input"],["T",35,"the output"],["T",36,"the request"],["T",37,"the response"],["T",38,"the endpoint"],["T",39,"a query"],["T",40,"the schema"],["T",41,"the cache"],["T",42,"the repo"],["T",43,"a commit"],["T",44,"the README"],["T",45,"edge cases"],["T",46,"the docs"],["T",47,"a breaking change"],["T",48,"the latest version"],["T",49,"this file"],["T",50,"that line"],["T",51,"unit tests"],["T",52,"a test case"],["T",53,"type errors"],["A",0,"run the tests"],["A",1,"fix the bug"],["A",2,"check the logs"],["A",3,"read the docs"],["A",4,"write a function"],["A",5,"add a test"],["A",6,"install the package"],["A",7,"update the dependencies"],["A",8,"open a pull request"],["A",9,"merge the branch"],["A",10,"push to the branch"],["A",11,"make a commit"],["A",12,"review the code"],["A",13,"refactor the code"],["A",14,"debug the issue"],["A",15,"reproduce the bug"],["A",16,"handle the error"],["A",17,"call the API"],["A",18,"parse the input"],["A",19,"return early"],["A",20,"log the output"],["A",21,"restart the server"],["A",22,"clear the cache"],["A",23,"roll back"],["A",24,"deploy to production"],["A",25,"rename the variable"],["A",26,"add a comment"],["A",27,"set a breakpoint"],["A",28,"step through it"],["A",29,"run it locally"],["S",0,"the tests pass"],["S",1,"the tests fail"],["S",2,"it throws an error"],["S",3,"it returns null"],["S",4,"this is undefined"],["S",5,"the build is broken"],["S",6,"it works on my machine"],["S",7,"this is a known issue"],["S",8,"it is deprecated"],["S",9,"the root cause is"],["S",10,"the fix is"],["S",11,"it times out"],["S",12,"this should work"],["S",13,"this will break"],["S",14,"it compiles"],["S",15,"the error message says"],["Q",0,"why is this failing"],["Q",1,"what does this function do"],["Q",2,"how do I fix"],["Q",3,"where is this defined"],["Q",4,"what does the error say"],["Q",5,"what version are you using"],["Q",6,"is this a bug"],["Q",7,"did you run the tests"],["L",0,"by default"],["L",1,"in production"],["L",2,"at runtime"],["L",3,"under the hood"],["L",4,"on every request"],["L",5,"for each item"],["L",6,"in the background"],["L",7,"in parallel"],["L",8,"at compile time"],["L",9,"in the test environment"],["M",0,"one at a time"],["M",1,"in milliseconds"],["M",2,"per second"],["M",3,"out of memory"],["M",4,"zero or more"]]},{"id":3,"key":"health","name":"Medicine and health","mark":[4,5,6,7],"blurb":"Symptoms, care, the body and everyday health. For learning words, not medical advice.","sample":"A fever, a cough and a headache are common symptoms of a virus. Most people recover in a week or two. Get plenty of rest and drink plenty of water. If symptoms get worse, or you have chest pain or shortness of breath, seek medical attention.","entries":[["T",0,"the symptoms"],["T",1,"blood pressure"],["T",2,"heart rate"],["T",3,"a side effect"],["T",4,"the treatment"],["T",5,"a diagnosis"],["T",6,"a fever"],["T",7,"a headache"],["T",8,"a cough"],["T",9,"the immune system"],["T",10,"a prescription"],["T",11,"over the counter"],["T",12,"a blood test"],["T",13,"an X-ray"],["T",14,"the emergency room"],["T",15,"urgent care"],["T",16,"a primary care doctor"],["T",17,"a specialist"],["T",18,"the pharmacist"],["T",19,"a physical exam"],["T",20,"medical history"],["T",21,"a chronic condition"],["T",22,"an infection"],["T",23,"a virus"],["T",24,"bacteria"],["T",25,"antibiotics"],["T",26,"a vaccine"],["T",27,"pain relief"],["T",28,"inflammation"],["T",29,"body temperature"],["T",30,"the heart"],["T",31,"the lungs"],["T",32,"the brain"],["T",33,"blood sugar"],["T",34,"cholesterol"],["T",35,"a healthy diet"],["T",36,"regular exercise"],["T",37,"a good night's sleep"],["T",38,"mental health"],["T",39,"stress"],["T",40,"nausea"],["T",41,"shortness of breath"],["T",42,"chest pain"],["T",43,"an allergic reaction"],["T",44,"the label"],["T",45,"test results"],["T",46,"a follow-up appointment"],["T",47,"health insurance"],["T",48,"a care plan"],["T",49,"common symptoms"],["A",0,"see a doctor"],["A",1,"talk to your doctor"],["A",2,"call 911"],["A",3,"seek medical attention"],["A",4,"take as directed"],["A",5,"read the label"],["A",6,"ask your pharmacist"],["A",7,"get plenty of rest"],["A",8,"drink plenty of water"],["A",9,"stay hydrated"],["A",10,"wash your hands"],["A",11,"keep track of"],["A",12,"monitor your symptoms"],["A",13,"schedule an appointment"],["A",14,"get a second opinion"],["A",15,"eat a balanced diet"],["A",16,"get vaccinated"],["S",0,"symptoms include"],["S",1,"it can cause"],["S",2,"it is caused by"],["S",3,"it may help"],["S",4,"this is common"],["S",5,"it usually goes away"],["S",6,"most people recover"],["S",7,"risk factors include"],["S",8,"it can be treated"],["S",9,"it is contagious"],["S",10,"it is not contagious"],["S",11,"there is no cure"],["S",12,"this is not medical advice"],["Q",0,"what are the symptoms"],["Q",1,"is it serious"],["Q",2,"how is it treated"],["Q",3,"how long does it last"],["Q",4,"when should I see a doctor"],["Q",5,"is it safe"],["Q",6,"what causes it"],["L",0,"in some cases"],["L",1,"in rare cases"],["L",2,"over time"],["L",3,"if symptoms get worse"],["L",4,"as needed"],["L",5,"with or without"],["M",0,"once a day"],["M",1,"twice a day"],["M",2,"a few days"],["M",3,"a week or two"],["M",4,"beats per minute"],["M",5,"degrees Fahrenheit"]]},{"id":4,"key":"construction","name":"Construction","mark":[0,1,2,3],"blurb":"Framing, concrete, permits, crews and the job site.","sample":"We need to pull a permit before we pour the concrete. The crew will set the forms, and the materials are on site. Schedule the inspection by the end of the day. If it passed inspection, we can frame the walls and we are on schedule.","entries":[["T",0,"the foundation"],["T",1,"the framing"],["T",2,"the job site"],["T",3,"the crew"],["T",4,"the materials"],["T",5,"the inspection"],["T",6,"a building permit"],["T",7,"the building code"],["T",8,"the plans"],["T",9,"the estimate"],["T",10,"the scope of work"],["T",11,"a change order"],["T",12,"the contract"],["T",13,"the general contractor"],["T",14,"a subcontractor"],["T",15,"a load bearing wall"],["T",16,"the roof"],["T",17,"the rafters"],["T",18,"the trusses"],["T",19,"floor joists"],["T",20,"a header"],["T",21,"the studs"],["T",22,"the sheathing"],["T",23,"the siding"],["T",24,"the drywall"],["T",25,"insulation"],["T",26,"the subfloor"],["T",27,"concrete"],["T",28,"rebar"],["T",29,"the footings"],["T",30,"the slab"],["T",31,"a retaining wall"],["T",32,"the plumbing"],["T",33,"the electrical"],["T",34,"the HVAC system"],["T",35,"the inspector"],["T",36,"the site plan"],["T",37,"the lumber"],["T",38,"a nail gun"],["T",39,"a circular saw"],["T",40,"a level"],["T",41,"a tape measure"],["T",42,"safety glasses"],["T",43,"a hard hat"],["T",44,"the punch list"],["T",45,"the final walkthrough"],["T",46,"a moisture barrier"],["T",47,"the drainage"],["T",48,"the excavation"],["T",49,"the windows"],["T",50,"the doors"],["T",51,"the trim"],["T",52,"the cabinets"],["T",53,"the flooring"],["A",0,"pull a permit"],["A",1,"pour the concrete"],["A",2,"frame the walls"],["A",3,"schedule the inspection"],["A",4,"order the materials"],["A",5,"check for level"],["A",6,"measure twice and cut once"],["A",7,"square it up"],["A",8,"set the forms"],["A",9,"strip the forms"],["A",10,"hang drywall"],["A",11,"tape and mud"],["A",12,"run the wire"],["A",13,"rough in"],["A",14,"finish out"],["A",15,"clean up the site"],["A",16,"wear your PPE"],["A",17,"call before you dig"],["A",18,"get a quote"],["A",19,"sign the change order"],["S",0,"it passed inspection"],["S",1,"it failed inspection"],["S",2,"it is not to code"],["S",3,"it is out of plumb"],["S",4,"it is out of square"],["S",5,"the materials are on site"],["S",6,"we are on schedule"],["S",7,"we are behind schedule"],["S",8,"it needs to cure"],["S",9,"the weather delayed us"],["S",10,"it is structurally sound"],["Q",0,"what is the timeline"],["Q",1,"how much will it cost"],["Q",2,"do we need a permit"],["Q",3,"when can we start"],["Q",4,"who is the inspector"],["L",0,"on center"],["L",1,"on site"],["L",2,"per the plans"],["L",3,"before the inspection"],["L",4,"after the pour"],["L",5,"by the end of the day"],["M",0,"square feet"],["M",1,"linear feet"],["M",2,"cubic yards"],["M",3,"board feet"],["M",4,"per square foot"],["M",5,"two by four"]]},{"id":5,"key":"marketing","name":"Marketing and web design","mark":[9],"blurb":"Pages, brands, audiences, campaigns and the numbers behind them.","sample":"Know your audience and keep it simple. The landing page needs a clear headline, a value proposition and a call to action above the fold. Test the headline, optimize for mobile and track the results. In the long run, testimonials build trust and drive traffic.","entries":[["T",0,"the landing page"],["T",1,"the home page"],["T",2,"a call to action"],["T",3,"the target audience"],["T",4,"the brand"],["T",5,"the logo"],["T",6,"the color palette"],["T",7,"the font"],["T",8,"the layout"],["T",9,"the header"],["T",10,"the footer"],["T",11,"the navigation"],["T",12,"a button"],["T",13,"the hero section"],["T",14,"a contact form"],["T",15,"the user experience"],["T",16,"a wireframe"],["T",17,"a mockup"],["T",18,"the style guide"],["T",19,"mobile friendly"],["T",20,"responsive design"],["T",21,"page speed"],["T",22,"search engine optimization"],["T",23,"keywords"],["T",24,"the conversion rate"],["T",25,"the click through rate"],["T",26,"an email list"],["T",27,"a newsletter"],["T",28,"social media"],["T",29,"a content calendar"],["T",30,"a blog post"],["T",31,"the headline"],["T",32,"the copy"],["T",33,"an A/B test"],["T",34,"analytics"],["T",35,"website traffic"],["T",36,"a marketing campaign"],["T",37,"the budget"],["T",38,"the funnel"],["T",39,"leads"],["T",40,"a value proposition"],["T",41,"testimonials"],["T",42,"a case study"],["T",43,"a product launch"],["T",44,"brand awareness"],["T",45,"engagement"],["T",46,"paid ads"],["T",47,"organic reach"],["T",48,"a domain name"],["T",49,"web hosting"],["T",50,"a clear headline"],["W",0,"needs"],["A",0,"know your audience"],["A",1,"keep it simple"],["A",2,"drive traffic"],["A",3,"build trust"],["A",4,"grab attention"],["A",5,"tell a story"],["A",6,"test the headline"],["A",7,"track the results"],["A",8,"grow your list"],["A",9,"post consistently"],["A",10,"optimize for mobile"],["A",11,"add a call to action"],["A",12,"update the copy"],["A",13,"launch the campaign"],["A",14,"learn more"],["A",15,"get in touch"],["A",16,"book a call"],["A",17,"sign up now"],["A",18,"shop now"],["A",19,"start your free trial"],["S",0,"less is more"],["S",1,"it converts well"],["S",2,"the bounce rate is high"],["S",3,"it ranks on the first page"],["S",4,"the numbers are up"],["S",5,"the numbers are down"],["Q",0,"who is the target audience"],["Q",1,"what is the goal"],["Q",2,"what makes you different"],["Q",3,"how do we measure success"],["L",0,"above the fold"],["L",1,"on mobile"],["L",2,"on desktop"],["L",3,"across all channels"],["L",4,"in the long run"],["M",0,"per month"],["M",1,"per click"],["M",2,"return on investment"],["M",3,"cost per lead"],["M",4,"percent increase"]]},{"id":6,"key":"aviation","name":"Aviation","mark":[6,7],"blurb":"The ramp, fuel, weather, crews and getting aircraft in and out.","sample":"The aircraft is on final. Clear the ramp and guide it in, then chock the wheels and plug in ground power. It is a quick turn, so fuel the aircraft, check the fuel for water and brief the crew before departure.","entries":[["T",0,"the aircraft"],["T",1,"the pilot"],["T",2,"the ramp"],["T",3,"the runway"],["T",4,"the taxiway"],["T",5,"the hangar"],["T",6,"the control tower"],["T",7,"air traffic control"],["T",8,"the flight crew"],["T",9,"the passengers"],["T",10,"the tail number"],["T",11,"the flight plan"],["T",12,"the weather briefing"],["T",13,"visibility"],["T",14,"the ceiling"],["T",15,"wind speed"],["T",16,"the altimeter setting"],["T",17,"jet fuel"],["T",18,"avgas"],["T",19,"the fuel truck"],["T",20,"a fuel order"],["T",21,"deicing fluid"],["T",22,"a tug"],["T",23,"a tow bar"],["T",24,"chocks"],["T",25,"the wing tips"],["T",26,"the propeller"],["T",27,"the engines"],["T",28,"the landing gear"],["T",29,"a preflight inspection"],["T",30,"the checklist"],["T",31,"ground power"],["T",32,"the departure time"],["T",33,"the arrival time"],["T",34,"a quick turn"],["T",35,"an overnight"],["T",36,"a transient aircraft"],["T",37,"the FBO"],["T",38,"the terminal"],["T",39,"a NOTAM"],["T",40,"the FAA"],["T",41,"a safety briefing"],["T",42,"foreign object debris"],["T",43,"hand signals"],["T",44,"hearing protection"],["A",0,"chock the wheels"],["A",1,"fuel the aircraft"],["A",2,"top off the tanks"],["A",3,"check the fuel for water"],["A",4,"tow the aircraft"],["A",5,"guide it in"],["A",6,"clear the ramp"],["A",7,"call the tower"],["A",8,"file a flight plan"],["A",9,"check the weather"],["A",10,"brief the crew"],["A",11,"walk the wing"],["A",12,"deice the aircraft"],["A",13,"plug in ground power"],["A",14,"load the bags"],["A",15,"do a FOD walk"],["S",0,"the aircraft is fueled"],["S",1,"cleared for takeoff"],["S",2,"cleared to land"],["S",3,"we are delayed"],["S",4,"weather is below minimums"],["S",5,"the ramp is clear"],["S",6,"the fuel is clean"],["S",7,"it is on time"],["S",8,"the crew is on board"],["Q",0,"how much fuel do you need"],["Q",1,"what time is departure"],["Q",2,"is it a quick turn"],["Q",3,"do you need ground power"],["Q",4,"are you staying overnight"],["L",0,"on final"],["L",1,"on the ramp"],["L",2,"wheels up"],["L",3,"after landing"],["L",4,"before departure"],["M",0,"gallons of jet fuel"],["M",1,"knots"],["M",2,"nautical miles"],["M",3,"feet above ground level"],["M",4,"degrees Celsius"]]},{"id":7,"key":"business","name":"Money and business","mark":[0,1],"blurb":"Invoices, budgets, payroll, clients and the bottom line.","sample":"Send the invoice to the client on time. The due date is net 30, and half up front is the deposit. Track expenses and review the numbers each quarter, because cash flow is the bottom line. If it is past due, send a reminder.","entries":[["T",0,"the invoice"],["T",1,"the budget"],["T",2,"the client"],["T",3,"the customer"],["T",4,"the price"],["T",5,"the cost"],["T",6,"the deadline"],["T",7,"the due date"],["T",8,"a payment"],["T",9,"a deposit"],["T",10,"a refund"],["T",11,"the receipt"],["T",12,"the balance"],["T",13,"cash flow"],["T",14,"revenue"],["T",15,"profit"],["T",16,"expenses"],["T",17,"the bottom line"],["T",18,"a discount"],["T",19,"the bank account"],["T",20,"a credit card"],["T",21,"the interest rate"],["T",22,"a loan"],["T",23,"taxes"],["T",24,"payroll"],["T",25,"the paycheck"],["T",26,"a pay stub"],["T",27,"gross pay"],["T",28,"net pay"],["T",29,"overtime"],["T",30,"the balance sheet"],["T",31,"the income statement"],["T",32,"the quarter"],["T",33,"the fiscal year"],["T",34,"a business plan"],["T",35,"the vendor"],["T",36,"a contract"],["T",37,"the terms"],["T",38,"a quote"],["T",39,"a purchase order"],["T",40,"inventory"],["T",41,"small business"],["T",42,"the market"],["T",43,"the competition"],["T",44,"a spreadsheet"],["T",45,"the report"],["T",46,"a meeting"],["T",47,"the agenda"],["T",48,"the action items"],["T",49,"the deposit"],["A",0,"send the invoice"],["A",1,"pay the invoice"],["A",2,"follow up on"],["A",3,"set a budget"],["A",4,"track expenses"],["A",5,"review the numbers"],["A",6,"cut costs"],["A",7,"raise prices"],["A",8,"file taxes"],["A",9,"balance the books"],["A",10,"sign the contract"],["A",11,"close the deal"],["A",12,"schedule a meeting"],["A",13,"send a reminder"],["A",14,"make a payment"],["S",0,"it is past due"],["S",1,"it is paid in full"],["S",2,"we are over budget"],["S",3,"we are under budget"],["S",4,"sales are up"],["S",5,"sales are down"],["S",6,"the payment went through"],["S",7,"the payment failed"],["Q",0,"when is it due"],["Q",1,"what is the total"],["Q",2,"how much do I owe"],["Q",3,"can we afford it"],["Q",4,"what is the return"],["L",0,"on time"],["L",1,"in advance"],["L",2,"year over year"],["L",3,"after taxes"],["L",4,"before taxes"],["M",0,"per hour"],["M",1,"per year"],["M",2,"the total amount"],["M",3,"half up front"],["M",4,"net 30"],["M",5,"each quarter"]]}]};
+const BCOL={1:'#f2c14e',2:'#7fd1ff',3:'#ff8f8f',4:'#ffb35c',5:'#d7a2ff',6:'#8fe3c0',7:'#e8e07a'};
+const TCOL='#e9f5ef',SQGOLD='#f2c14e';
+const SLOTS=DATA.slots,QS=[[-1,-1],[1,-1],[-1,1],[1,1]];
+const pc=m=>{let n=0;while(m){n+=m&1;m>>>=1}return n};
+const RANK=[];for(let m=1;m<1<<20;m++)if(pc(m)<=3)RANK.push(m);RANK.sort((a,b)=>pc(a)-pc(b)||a-b);
+const mk=a=>a.reduce((m,s)=>m|1<<s,0);
+const SPELL=mk(DATA.spell_mark),MORE=mk(DATA.spell_more),CS=DATA.charset,TYPES=DATA.types;
+function wordsOf(s){return(s.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*/g)||[]).map(w=>w.toLowerCase().replace('’',"'"))}
+const BOOKS=DATA.books.map(b=>({...b,list:b.entries.map(([t,r,p])=>{const low=RANK[r];return{t,r,p,book:b.id,q:[mk(b.mark),mk(TYPES[t].mark),low&1023,low>>>10],w:wordsOf(p)}})}));
+const INDEX=new Map(),BYQ=new Map();let MAXL=1;
+for(const b of BOOKS)for(const e of b.list){const k=e.w.join(' ');if(!INDEX.has(k))INDEX.set(k,[]);INDEX.get(k).push(e);BYQ.set(e.q.join('.'),e);MAXL=Math.max(MAXL,e.w.length)}
+function svgSquare(q,o={}){
+  const H=40,c=50,sw=o.sw||5,pause=o.pause||0,gc=o.chosen?'#fff3d1':SQGOLD,bc=BCOL[o.book]||'#cfe6db',colors=[bc,TCOL,gc,gc];
+  let s=`<svg viewBox="0 0 100 118" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="square" stroke-width="${sw}" aria-hidden="true"><g opacity="${o.op||1}">`;
+  s+=`<rect x="${c-H}" y="${c-H}" width="${2*H}" height="${2*H}" stroke="${gc}" stroke-opacity=".22" stroke-width="2"/>`;
+  s+=`<path d="M${c-H} ${c}H${c+H}M${c} ${c-H}V${c+H}" stroke="#cfe6db" stroke-opacity=".75"/>`;
+  q.forEach((m,qi)=>{const[sx,sy]=QS[qi];let d='';SLOTS.forEach((sl,i)=>{if(m>>i&1)d+=`M${c+sx*sl[0]*H} ${c+sy*sl[1]*H}L${c+sx*sl[2]*H} ${c+sy*sl[3]*H}`});if(d)s+=`<path d="${d}" stroke="${colors[qi]}"/>`});
+  const y=c+H+9;
+  if(pause===1)s+=`<path d="M${c+H} ${y-2}l-6 8" stroke="${gc}"/>`;
+  if(pause===2)s+=`<rect x="${c-3}" y="${y-1}" width="6" height="6" fill="${gc}" stroke="none"/>`;
+  if(pause===3)s+=`<path d="M${c-6} ${y-5}q6-6 12 0q0 4-6 6" stroke="${gc}" stroke-width="3"/><rect x="${c-3}" y="${y+5}" width="6" height="5" fill="${gc}" stroke="none"/>`;
+  if(o.frame)s+=`<rect x="4" y="4" width="92" height="92" rx="3" stroke="#fff3d1" stroke-width="2.5"/>`;
+  return s+'</g></svg>';
+}
+function spell(w){const out=[];for(let i=0;i<w.length;i+=5){let v=0;[...w.slice(i,i+5)].forEach((ch,k)=>{let x=CS.indexOf(ch);if(x<=0)x=CS.indexOf('-');v+=x*2**(6*k)});out.push([i?MORE:SPELL,v%1024,Math.floor(v/1024)%1024,Math.floor(v/1048576)])}return out}
+function unspell(q){const v=q[1]+q[2]*1024+q[3]*1048576;let s='';for(let k=0;k<5;k++)s+=CS[Math.floor(v/2**(6*k))%64];return s.replace(/ +$/,'')}
+// fewest squares wins; ties prefer the chosen book, then Everyday; a phrase never runs across a pause
+function encode(text,prefer){
+  const toks=text.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*|[.,?!;:]/g)||[];
+  const w=[],pz={};const P={',':1,';':1,':':1,'.':2,'!':2,'?':3};
+  for(const t of toks){if(P[t]){if(w.length)pz[w.length-1]=P[t]}else w.push(t.toLowerCase().replace('’',"'"))}
+  const n=w.length,best=Array(n+1).fill(null);best[0]={g:0,p:0};
+  const better=(a,b)=>!b||a.g<b.g||(a.g===b.g&&a.p<b.p);
+  for(let i=0;i<n;i++){if(!best[i])continue;
+    for(let j=i+1;j<=Math.min(n,i+MAXL);j++){
+      let cross=false;for(let k=i;k<j-1;k++)if(pz[k]){cross=true;break}if(cross)break;
+      const c=INDEX.get(w.slice(i,j).join(' '));
+      if(c){const e=[...c].sort((a,b)=>(a.book!==prefer)-(b.book!==prefer)||(a.book!==1)-(b.book!==1)||a.book-b.book)[0];
+        const pref=(e.book===prefer?1:e.book===1?.5:0)+.01*(j-i);const v={g:best[i].g+1,p:best[i].p-pref,k:'e',e,i,j};if(better(v,best[j]))best[j]=v}
+      else if(j===i+1){const sp=spell(w[i]);const v={g:best[i].g+sp.length,p:best[i].p+1,k:'s',sp,i,j,word:w[i]};if(better(v,best[j]))best[j]=v}
+    }}
+  const out=[];let j=n;
+  while(j>0){const b=best[j],pause=pz[b.j-1]||0;
+    if(b.k==='e')out.push({q:b.e.q,pause,label:b.e.p,book:b.e.book});
+    else{const gs=b.sp.map((q,x)=>({q,pause:x===b.sp.length-1?pause:0,label:x?'…':b.word,book:0}));out.push(...gs.reverse())}
+    j=b.i}
+  return out.reverse();
+}
+function decode(row){const parts=[];for(const g of row){const q=g.q;
+  if(q[0]===MORE&&parts.length)parts[parts.length-1]+=unspell(q);
+  else if(q[0]===SPELL)parts.push(unspell(q));
+  else{const e=BYQ.get(q.join('.'));parts.push(e?e.p:'(?)')}
+  if(g.pause)parts[parts.length-1]+=[,',','.','?'][g.pause]}
+  return parts.join(' ').replace(/(^|[.?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase())}
 
 // five ideas
 const ideas=[
   [0b10000110001100111,'One column per chain of thought','A chain starts at the top and stops when the thought is done, after 4 glyphs or 20. Older glyphs fade as new ones form, and a finished column clears for a new thought.'],
   [0b11010111101111,'Down is the next step','Glyphs never move. Each glyph below is the next step\'s idea that the one above fed most, so reading down a column follows one line of thought.'],
-  [0b11010110011001000101,'Words form at the end of a thought','A chain that leads to a word ends in a flat gold glyph. It starts faint, firms up as more thoughts push it, and gets a frame when chosen.'],
-  [0b11101000101010000101,'Lines show what feeds what','White lines link an idea to ideas it feeds in nearby columns. Solid coral lines push toward a word, dashed blue lines push against it.'],
+  [{sq:[256,192,0,32],book:2},'Phrases form at the end of a thought','A chain that leads to words ends in a gold square that stands for a whole phrase. It starts faint, firms up as more thoughts push it, gets a frame when chosen and lands in the written row, which expands into a paragraph.'],
+  [0b11101000101010000101,'Lines show what feeds what','White lines link an idea to ideas it feeds in nearby columns. Solid coral lines push toward a phrase, dashed blue lines push against it.'],
   [0b10001000110011000010,'Real time by default, slow down to read','The rain runs at the model\'s own pace. A speed dial, pause and step slow it to reading speed, a tap boosts a thread, a swipe dampens it, and a prompt box is always there.']
 ];
-document.getElementById('ideas').innerHTML=ideas.map((d,i)=>`<li>${svgGlyph(d[0],{s:3,t:glyphClass(d[0])==='v'?i%3-1:0,b:i%4,word:false,col:'currentColor'})}<div><b>${esc(d[1])}</b>${esc(d[2])}</div></li>`).join('');
+document.getElementById('ideas').innerHTML=ideas.map((d,i)=>`<li>${d[0].sq?svgSquare(d[0].sq,{book:d[0].book,sw:6}):svgGlyph(d[0],{s:3,t:i%3-1,b:i%4,word:false,col:'currentColor'})}<div><b>${esc(d[1])}</b>${esc(d[2])}</div></li>`).join('');
 
-// specimen: one feature in several states, plus a family
-const F=0b00100001011000110110,Wd0=0b10010100101100101011;
+// specimen: one feature in several states, a family, then phrase squares
+const F=0b00100001011000110110;
+const ex=(key,p,t)=>{const b=BOOKS.find(x=>x.key===key);return b.list.find(e=>p?e.p===p:e.t===t)||b.list[0]};
+const E1=ex('coding','the error message says'),E2=ex('health',null,'S'),E3=ex('everyday',null,'S');
 const spec=[
-  [F,{s:0},'Thought, faint: weak'],[F,{s:3},'Thought, bright: strong'],
-  [F,{s:3,t:1},'Rising'],[F,{s:3,t:-1},'Fading'],[F,{s:3,b:3},'Notch low: deep layer'],
-  [0b00100100110101001101,{s:3,col:'#ff9d84'},'Same family'],[0b00100011110010101101,{s:3,col:'#ff9d84'},'Same family'],
-  [Wd0,{s:0,col:'#ffd98a'},'Word, faint: leaning'],[Wd0,{s:2,col:'#ffd98a'},'Word, firming up'],[Wd0,{s:3,word:true,col:'#fff3d1'},'Word, framed: chosen']
+  ['u',F,{s:0},'Thought, faint: weak'],['u',F,{s:3},'Thought, bright: strong'],
+  ['u',F,{s:3,t:1},'Rising'],['u',F,{s:3,t:-1},'Fading'],['u',F,{s:3,b:3},'Notch low: deep layer'],
+  ['u',0b00100100110101001101,{s:3,col:'#ff9d84'},'Same family'],['u',0b00100011110010101101,{s:3,col:'#ff9d84'},'Same family'],
+  ['s',E1.q,{book:2,op:.45},'Phrase forming, faint'],['s',E1.q,{book:2,chosen:true,frame:true},`Chosen: \u201c${E1.p}\u201d (Coding)`],
+  ['s',E2.q,{book:3},`Health, same kind: \u201c${E2.p}\u201d`],['s',E3.q,{book:1,pause:2},`Everyday, full stop: \u201c${E3.p}.\u201d`],
+  ['s',spell('glyph')[0],{book:0},'Spelled word: \u201cglyph\u201d']
 ];
-document.getElementById('specimen').innerHTML=spec.map(d=>`<figure>${svgGlyph(d[0],d[1])}<figcaption>${esc(d[2])}</figcaption></figure>`).join('');
+document.getElementById('specimen').innerHTML=spec.map(d=>`<figure>${d[0]==='u'?svgGlyph(d[1],d[2]):svgSquare(d[1],d[2])}<figcaption>${esc(d[3])}</figcaption></figure>`).join('');
 
 // ten steps
 const steps=[
   ['Run one step of the model with a cache, word kept hidden','p'],['Capture the state after 4 layers (25, 50, 65, 85% depth)','p'],
   ['Encode each capture with its SAE into feature strengths','p'],['Keep the strongest features: 16, 32 (default), 64 or all','p'],
   ['Grow chains: each next glyph is the idea the last one fed most','x'],['Estimate links between layers with a quick score (approximate)','x'],
-  ['Score how hard each feature pushes the top 3 candidate words (direct logit attribution)','b'],
-  ['Map features to upright glyphs and candidate words to flat glyphs','x'],['Send one JSON frame over a WebSocket','p'],
+  ['Score how hard each feature pushes the top 3 candidate next words (direct logit attribution)','b'],
+  ['Map features to upright glyphs, and turn the text into square phrase glyphs with the phrase books','x'],['Send one JSON frame over a WebSocket','p'],
   ['Draw the frame and send gestures back as steering','x'],['In replay, run circuit-tracer for the full trace','b']
 ];
 const tag=k=>k==='p'?'<span class="tag p">Proven</span>':k==='x'?'<span class="tag x">New</span>':'<span class="tag p">Proven tool, new use</span>';
@@ -374,7 +454,7 @@ document.getElementById('steps').innerHTML=steps.map(s=>`<li><span>${esc(s[0])}<
 
 const status=[
   ['Open model, hooks, SAE encoding, top-k','p'],['Feature steering by adding directions','p'],['Full traces of which feature feeds which (too slow for live)','p'],
-  ['Chain tracking: next glyph = the idea the last one fed most','x'],['Quick live link estimate (approximate)','x'],['Live push and pull from features to candidate words (direct logit attribution)','b'],['One rain for thinking and composing: upright and flat glyph classes','x'],['Split-and-branch alphabet and meaning-sorted codebook','x'],
+  ['Chain tracking: next glyph = the idea the last one fed most','x'],['Quick live link estimate (approximate)','x'],['Live push and pull from features to candidate words (direct logit attribution)','b'],['One rain for thinking and composing: upright thought glyphs and square phrase glyphs','x'],['Seven starter phrase books and an encoder that packs text into the fewest squares','x'],['A readable dictionary, one volume per book, with a practice quiz','x'],['Leftover view: a haze and a layer strip for what the rain leaves out','x'],['Split-and-branch alphabet and meaning-sorted codebook','x'],
   ['Text-free reading at real speed, with a speed dial to slow down','x'],['Column and layer dials (16 to all, one layer or four)','x'],['Gesture steering and Direct mode','x'],['Training mode that fades labels','x']
 ];
 document.getElementById('status-rows').innerHTML=status.map(s=>`<tr><td data-l="Block">${esc(s[0])}</td><td data-l="Status">${tag(s[1])}</td></tr>`).join('');
@@ -382,18 +462,20 @@ document.getElementById('status-rows').innerHTML=status.map(s=>`<tr><td data-l="
 const limits=[
   ['Features are imperfect','An SAE rebuilds the state only approximately; what it misses has no glyph, and some labels are wrong.'],
   ['Live links and chains are estimates','A full trace takes far longer than one step, so links between ideas, and so which idea comes next in a chain, are quick estimates. The full trace waits for replay. Links to words are exact for the direct path only.'],
-  ['Plans show mostly one or two words ahead','The candidates are the model\'s next-word options, so a word forming is usually the next word or the one after. Longer plans show up only in some cases: Anthropic found a model picking a rhyme word before writing the line that ends in it.'],
+  ['Plans show mostly one or two words ahead','The candidates are the model\'s next-word options, so a phrase square forming is usually the phrase that the next word starts or finishes. Longer plans show up only in some cases: Anthropic found a model picking a rhyme word before writing the line that ends in it.'],
   ['Faithful, or just plausible?','A feature that looks meaningful may not be what caused the output. Steering a thread and watching the result is the honest test.'],
   ['Pure latent reasoning is not ready','Coconut runs at GPT-2 scale, and a Dec 2025 study found its latent steps rarely change the output (Zhang et al.). Glyphrain starts with an ordinary model whose text is hidden.'],
   ['Reading speed','At real speed a reader follows patterns, not single glyphs. Reading glyphs one by one needs the slow settings or replay, and a hosted model can\'t be slowed this way.'],
-  ['Open weights only','Glyphrain needs the internal state, so closed models are out of reach.']
+  ['Open weights only','Glyphrain needs the internal state, so closed models are out of reach.'],
+  ['The phrase books are a starter set','The 7 books hold 964 phrases that I picked and ranked by hand as a stand-in. Their sample paragraphs take 16 to 22 squares for about 45 words. Books mined from a model\'s own answers should do better, but that is untested.'],
+  ['The rain shows a small part','It draws the strongest features in 4 of Gemma 3 4B\'s 34 layers. Weaker features, the other 30 layers and whatever the dictionaries can\'t rebuild are not drawn. The Leftover view shows how much that is.']
 ];
 document.getElementById('limit-cards').innerHTML=limits.map(l=>`<div><b>${esc(l[0])}</b>${esc(l[1])}</div>`).join('');
 
 const phases=[
-  ['Glyphs on screen, no GPU','Build codebooks and sample sheets; tune the renderer on its demo feed.','Glyphs are easy to tell apart at rain size'],
+  ['Glyphs on screen, no GPU','Build codebooks, phrase books and the dictionary; tune the renderer on its demo feed.','Glyphs are easy to tell apart at rain size'],
   ['First real rain','Gemma 3 1B, one 16k SAE, tap-to-advance, chain tracker on. 8 GB GPU.','Chains read as one line of thought'],
-  ['Full reading','Gemma 3 4B, four 64k SAEs, quick links, candidate word glyphs with push and pull links, training labels. 24 GB GPU.','A reader can name 20 glyph families and call the next word before it is framed'],
+  ['Full reading','Gemma 3 4B, four 64k SAEs, quick links, candidate phrase squares with push and pull links, the written row, training labels. 24 GB GPU.','A reader can name 20 glyph families and read a written row of squares back as text'],
   ['Talking back','Tap, swipe and hold steering plus the prompt box; log what each gesture changed.','Steering changes the output as intended'],
   ['Replay and study','circuit-tracer traces over replayed rain; reading-speed and steering tests for the thesis.','']
 ];
@@ -404,22 +486,24 @@ document.getElementById('copy').addEventListener('click',e=>{
   navigator.clipboard.writeText(document.getElementById('frame').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';});
 });
 
-// ---------- rain v1.3: thoughts form downward in place, stop when done, and words lock in ----------
+// ---------- rain v1.4: thoughts form downward in place; phrases form as squares and write a paragraph ----------
 const cv=document.getElementById('rain'),fig=document.getElementById('fig'),cx=cv.getContext('2d');
 const readout=document.getElementById('readout'),narrow=document.getElementById('narrow');
+const leftBox=document.getElementById('left'),leftRead=document.getElementById('leftread'),strip=document.getElementById('strip');
+const wbook=document.getElementById('wbook'),wtext=document.getElementById('wtext'),exb=document.getElementById('expand');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const LAYERS=4,PER=50,REAL=30,NCAND=3,HOLD=3,OUT=6;
-let rate=reduce?0:REAL,lastRate=REAL,width=32,layerSel=-1;
+const LAYERS=4,PER=50,REAL=30,NCAND=3,HOLD=3,OUT=6,NLAYER=34,READ=[9,17,22,29];
+let rate=reduce?0:REAL,lastRate=REAL,width=32,layerSel=-1,leftOn=false;
 let Wd=0,Hd=0,colW=0,scale=.3,rowH=20,rows=0,footY=0,nCols=32,streak=false,gH=42;
-let cols=[],words=[],acc=0,last=0,stepNo=0,nextKey=1,dirty=true,lastRead=0;
-// the full alphabet: any 20-bit glyph of the right class, so every stroke density shows up
-function draw20(kind){for(;;){const id=Math.floor(rnd()*1048576);if(glyphClass(id)===kind)return id}}
+let cols=[],acc=0,last=0,stepNo=0,nextKey=1,dirty=true,lastRead=0,wChanged=true;
+// the written side: each book's sample paragraph, packed into squares by the encoder, written one square at a time
+const PARAS=BOOKS.map(b=>({b,row:encode(b.sample,b.id)}));
+let pi=1,wn=0,hold=0,written=[];
+// thoughts use the whole upright alphabet, since words have their own square shape
+function draw20(){return 1+Math.floor(rnd()*1048575)}
 // the next idea in a chain: often from the same family as the one above it (shares its first quadrant)
-function nextId(prev){
-  if(prev!=null&&rnd()<.55)for(let i=0;i<40;i++){const id=(prev&0xF8000)|Math.floor(rnd()*32768);if(glyphClass(id)==='v')return id}
-  return draw20('v');
-}
+function nextId(prev){if(prev!=null&&rnd()<.55)return((prev&0xF8000)|Math.floor(rnd()*32768))||1;return draw20()}
 function chainLen(){const r=rnd();return r<.35?3+Math.floor(rnd()*4):r<.8?6+Math.floor(rnd()*7):12+Math.floor(rnd()*11)}
 function newChain(boost){
   return {key:nextKey++,state:'grow',cells:[],target:Math.max(2,Math.min(rows-2,chainLen())),
@@ -439,14 +523,17 @@ function grow(c,ch,tails){
   const s=Math.min(3,Math.floor(v)),t=prev?(s>prev.s?1:s<prev.s?-1:0):1;
   let b=prev?prev.b:ch.layer;if(layerSel<0&&prev&&rnd()<.15)b=Math.min(3,b+1);
   const cell={ch,c,r:n,id:nextId(prev?prev.id:null),s,t,b,born:stepNo,links:[],hot:ch.boost>0};
-  // another thought feeds this one too: the horizontal link (the quick estimate)
   if(rnd()<.35){const src=pickOther(tails,c,n);if(src)cell.links.push({src:src.cell,k:0,w:.7+rnd()*.8,born:stepNo})}
   ch.cells.push(cell);if(ch.boost>0)ch.boost--;
 }
+const nextG=()=>hold||wn>=PARAS[pi].row.length?null:PARAS[pi].row[wn];
+// a rival phrase the model weighs and drops: mostly from the same book
+function rival(){const b=rnd()<.75?PARAS[pi].b:BOOKS[Math.floor(rnd()*BOOKS.length)],e=b.list[Math.floor(rnd()*Math.min(b.list.length,120))];return{q:e.q,book:b.id,label:e.p,pause:0,next:false}}
 function makeWord(c,ch,tails){
-  // the chain ends in a word the model leans toward: its own last thought pushes it, so do a few others
-  const cell={ch,c,r:ch.cells.length,id:draw20('h'),w:true,wv:.1+rnd()*.3,s:0,born:stepNo,links:[],age:0,boost:0};
-  const r=ch.cells.length;
+  // the chain ends in a phrase the model leans toward: its own last thought pushes it, so do a few others
+  const ng=nextG(),taken=cols.some(col=>col.ch&&col.ch.state==='word'&&col.ch.word.next);
+  const g=ng&&!taken?{q:ng.q,book:ng.book,label:ng.label,pause:ng.pause,next:true}:rival();
+  const r=ch.cells.length,cell={ch,c,r,...g,w:true,wv:.1+rnd()*.3,s:0,born:stepNo,links:[],age:0,boost:0};
   if(r)cell.links.push({src:ch.cells.at(-1),k:1,w:1.3+rnd()*.6,born:stepNo});
   for(let i=0;i<2;i++){const src=pickOther(tails,c,r);if(src)cell.links.push({src:src.cell,k:1,w:.9+rnd()*1,born:stepNo})}
   if(rnd()<.7){const src=pickOther(tails,c,r);if(src)cell.links.push({src:src.cell,k:-1,w:.9+rnd()*.7,born:stepNo})}
@@ -463,7 +550,7 @@ function stepModel(){
     const ch=col.ch;
     if(ch.state==='grow'){
       const n=ch.cells.length;
-      if((n>=ch.target&&!ch.boost)||n>=rows-1){ // the thought is complete: it stops where it is, or ends in a word
+      if((n>=ch.target&&!ch.boost)||n>=rows-1){
         if(n<rows&&nCand<NCAND&&rnd()<.6){makeWord(c,ch,tails);nCand++}else finish(ch);
       }else grow(c,ch,tails);
     }else if(ch.state==='done'){
@@ -476,11 +563,17 @@ function stepModel(){
     w.age++;if(w.age>1&&tl.length&&rnd()<.35){const src=pickOther(tl,w.c,w.r);if(src)w.links.push({src:src.cell,k:rnd()<.8?1:-1,w:.8+rnd()*.9,born:stepNo})}
     w.wv+=.22+rnd()*.25+(w.boost>0?.6:0);if(w.boost>0)w.boost--;w.s=wLevel(w.wv);
   }
-  // the model picks one word every step; when the thoughts behind it are on screen, it locks in there
-  let win=null;for(const w of cands)if(w.age>=2&&(!win||w.wv>win.wv))win=w;
-  if(win&&(win.age>=5||win.boost>0||rnd()<.55)){win.lock=stepNo;win.s=3;finish(win.ch)}else win=null;
-  for(const w of cands)if(w!==win&&w.age>4&&rnd()<.3){w.drop=true;finish(w.ch)} // a rival loses out
-  words.unshift(win?win.id:draw20('h'));if(words.length>60)words.length=60;
+  // the phrase that comes next in the text locks in; a phrase you tapped can win instead and change the text
+  let win=null;for(const w of cands)if(w.age>=2&&(w.next||w.steered)&&(!win||w.wv>win.wv||w.steered&&!win.steered))win=w;
+  if(win&&(win.age>=5||win.boost>0||rnd()<.55)){
+    win.lock=stepNo;win.s=3;finish(win.ch);
+    written.push({q:win.q,book:win.book,label:win.label,pause:win.next?win.pause:0,steered:!win.next,born:stepNo});
+    if(win.next){win.next=false;wn++;if(wn>=PARAS[pi].row.length)hold=1}
+    wChanged=true;
+  }else win=null;
+  for(const w of cands)if(w!==win&&!w.next&&w.age>4&&rnd()<.3){w.drop=true;finish(w.ch)} // a rival loses out
+  // a finished paragraph stays up for a while, then the next book starts writing
+  if(hold&&++hold>(rate>=10?90:8)){pi=(pi+1)%PARAS.length;written=[];wn=0;hold=0;for(const col of cols)if(col.ch&&col.ch.word)col.ch.word.next=false;wChanged=true}
   dirty=true;
 }
 function size(){
@@ -497,32 +590,44 @@ const segCache=new Map();
 function gsegs(id,t,b){
   const k=id*16+(t+1)*4+b;let v=segCache.get(k);if(v)return v;
   if(segCache.size>8000)segCache.clear();v=segs(id,t,b);
-  // split by direction so each class can carry stress: thinking leans on its uprights, words on their bars
-  v.sh=v.st.filter(g=>g[1]===g[3]);v.sv=v.st.filter(g=>g[1]!==g[3]);v.wv=v.sv.slice(1);
+  v.sh=v.st.filter(g=>g[1]===g[3]);v.sv=v.st.filter(g=>g[1]!==g[3]);
   segCache.set(k,v);return v;
 }
 const LW=[.8,1.4,2.1,2.9],AL2=[.35,.55,.8,1],WAL=[.55,.7,.85,1],GOLD='#ffd98a',CHOSEN='#fff3d1',THINK='#b9f0d2',NIGHT='#06140f';
-const STEM=[[SX,ST,SX,SB]];
 const xOf=c=>8+c*colW+colW/2,yOf=r=>6+r*rowH;
 function addLines(list,ox,oy){for(const g of list){cx.moveTo(ox+(g[0]-50)*scale,oy+g[1]*scale);cx.lineTo(ox+(g[2]-50)*scale,oy+g[3]*scale)}}
+// square glyphs on the canvas: unit strokes per quadrant, cached by glyph
+const sqCache=new Map();
+function sqParts(q){const k=q.join('.');let v=sqCache.get(k);if(v)return v;
+  v=q.map((m,qi)=>{const[sx,sy]=QS[qi],out=[];SLOTS.forEach((sl,i)=>{if(m>>i&1)out.push([sx*sl[0],sy*sl[1],sx*sl[2],sy*sl[3]])});return out});
+  if(sqCache.size>4000)sqCache.clear();sqCache.set(k,v);return v}
+function drawSq(q,book,x,y,H,lw,a,o={}){
+  const P=sqParts(q),gc=o.chosen?CHOSEN:o.gc||SQGOLD,cs=[BCOL[book]||'#cfe6db',TCOL,gc,gc];
+  cx.lineCap='square';cx.setLineDash([]);
+  cx.globalAlpha=a*.3;cx.strokeStyle=gc;cx.lineWidth=Math.max(.6,lw*.35);cx.strokeRect(x-H,y-H,2*H,2*H);
+  cx.globalAlpha=a*.75;cx.strokeStyle='#cfe6db';cx.lineWidth=lw;cx.beginPath();cx.moveTo(x-H,y);cx.lineTo(x+H,y);cx.moveTo(x,y-H);cx.lineTo(x,y+H);cx.stroke();
+  cx.globalAlpha=a;
+  for(let qi=0;qi<4;qi++){if(!P[qi].length)continue;cx.strokeStyle=cs[qi];cx.beginPath();for(const g of P[qi]){cx.moveTo(x+g[0]*H,y+g[1]*H);cx.lineTo(x+g[2]*H,y+g[3]*H)}cx.stroke()}
+  if(o.pause){const py=y+H+Math.max(3,H*.3);cx.strokeStyle=cx.fillStyle=gc;cx.lineWidth=Math.max(1,lw*.8);
+    if(o.pause===1){cx.beginPath();cx.moveTo(x+H,py-2);cx.lineTo(x+H-H*.18,py+H*.25);cx.stroke()}
+    else{const z=Math.max(2,H*.18);cx.fillRect(x-z/2,py,z,z);if(o.pause===3){cx.beginPath();cx.moveTo(x-z,py-z*.6);cx.quadraticCurveTo(x,py-z*2,x+z,py-z*.6);cx.stroke()}}}
+  cx.lineCap='round';
+}
 let ph=0;
-// older glyphs at the top of a chain fade as new ones form below; a finished chain fades out whole
 function alphaOf(cell){
   const ch=cell.ch;let a=Math.max(.16,1-(ch.cells.length-1-cell.r)*.085);
   if(cell.w&&!cell.lock)a=1;
   if(ch.state==='done'&&ch.hold>=HOLD)a*=Math.max(0,1-(ch.out+(rate>0?ph:0))/OUT);
   if(cell.drop)a*=.55;
-  if(cell.born===stepNo&&rate>0)a*=Math.min(1,.2+ph*1.6); // the newest glyph draws in during its step
+  if(cell.born===stepNo&&rate>0)a*=Math.min(1,.2+ph*1.6);
   return a;
 }
 function bucket(map,key,v){let a=map.get(key);if(!a)map.set(key,a=[]);a.push(v)}
 function drawLinks(all){
-  // links first, with a dark edge, so they stand clear of the green glyphs and the glyphs sit on top
   const kk=streak?.55:Math.max(.7,Math.min(1.3,scale*3.2)),half=streak?1:Math.max(3,colW*.3);
   const L=[];
   for(const cell of all)for(const l of cell.links){
     const s=l.src;if(s.gone)continue;
-    // a link between ideas shows for a few steps after it forms; links to a word stay while the word is in play
     const age=stepNo-l.born+(rate>0?ph:0),life=l.k===0?Math.max(0,1-age/10):1;
     const a=Math.min(alphaOf(s),alphaOf(cell))*life;if(a<.04)continue;
     const flare=cell.lock&&stepNo-cell.lock<3;
@@ -531,13 +636,11 @@ function drawLinks(all){
   const path=l=>{
     const xs=xOf(l.s.c),xd=xOf(l.d.c),ys=yOf(l.s.r)+(streak?rowH*.4:gH*.5),yd=yOf(l.d.r)+(streak?rowH*.4:gH*.5);
     cx.beginPath();
-    if(l.s.c===l.d.c){cx.moveTo(xs,yOf(l.s.r)+(streak?rowH*.8:gH));cx.lineTo(xd,yOf(l.d.r)+1);return}
-    const dir=xd>xs?1:-1,x1=xs+dir*half,x2=xd-dir*half,m=(x1+x2)/2;
+    if(l.s.c===l.d.c){cx.moveTo(xs,yOf(l.s.r)+(streak?rowH*.8:gH));cx.lineTo(xd,yOf(l.d.r)+(l.d.w&&!streak?gH*.5-42*scale:1));return}
+    const dir=xd>xs?1:-1,x1=xs+dir*half,x2=xd-dir*(l.d.w&&!streak?Math.max(half,42*scale):half),m=(x1+x2)/2;
     cx.moveTo(x1,ys);cx.bezierCurveTo(m,ys,m,yd,x2,yd);
   };
-  for(const l of L){ // dark edge
-    cx.globalAlpha=Math.min(1,l.a*1.1);cx.strokeStyle=NIGHT;cx.lineWidth=l.w+3;cx.setLineDash([]);path(l);cx.stroke();
-  }
+  for(const l of L){cx.globalAlpha=Math.min(1,l.a*1.1);cx.strokeStyle=NIGHT;cx.lineWidth=l.w+3;cx.setLineDash([]);path(l);cx.stroke()}
   for(const l of L){
     cx.globalAlpha=l.a;
     if(l.k===0){cx.strokeStyle='#eef4ff';cx.setLineDash([])}
@@ -547,68 +650,82 @@ function drawLinks(all){
   }
   cx.setLineDash([]);
 }
+// what the rain leaves out: a haze over everything, redrawn each step
+function haze(){
+  let h=(Math.imul(stepNo+1,2654435761)>>>0)||1;const r2=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
+  cx.globalAlpha=1;cx.fillStyle='rgba(170,200,185,.07)';cx.fillRect(0,0,Wd,footY);cx.fillStyle='#cfe6db';
+  const n=Math.round(Wd*footY/1400);for(let i=0;i<n;i++){cx.globalAlpha=.05+r2()*.16;const z=.8+r2()*1.8;cx.fillRect(r2()*Wd,r2()*footY,z,z)}
+}
 function draw(){
   dirty=false;cx.clearRect(0,0,Wd,Hd);cx.lineCap='round';
   const k=Math.max(.6,Math.min(1.5,scale*4)),all=[];
   for(const col of cols)if(col.ch)for(const cell of col.ch.cells)all.push(cell);
+  if(leftOn)haze();
   drawLinks(all);
   if(streak){
     for(const cell of all){
       const a=alphaOf(cell);if(a<.03)continue;const x=xOf(cell.c),y=yOf(cell.r);
       cx.globalAlpha=a*(cell.w?(cell.lock?1:WAL[cell.s]):AL2[cell.s]);
-      if(cell.w){cx.fillStyle=cell.lock?CHOSEN:GOLD;const w=Math.max(3,colW*(cell.lock?1.7:1.2));cx.fillRect(x-w/2,y+rowH*.25,w,rowH*.45)}
+      if(cell.w){const w=Math.max(4,colW*(cell.lock?1.7:1.3));cx.fillStyle=cell.lock?CHOSEN:GOLD;cx.fillRect(x-w/2,y+rowH*.4-w/2,w,w);cx.fillStyle=BCOL[cell.book]||THINK;cx.fillRect(x-w/2,y+rowH*.4-w/2,w/2,w/2)}
       else{cx.fillStyle=cell.hot?'#ff9d84':THINK;const w=Math.max(1,colW*.45)*(.6+cell.s*.25);cx.fillRect(x-w/2,y,w,rowH*.8)}
     }
   }else{
-    // thinking glyphs, batched by strength and fade so a full screen stays cheap on a phone
     const B=new Map();
     for(const cell of all){if(cell.w)continue;const a=alphaOf(cell);if(a<.03)continue;bucket(B,cell.s*100+(cell.hot?50:0)+Math.round(a*12),cell)}
     for(const [key,list] of B){
       const s=Math.floor(key/100),hot=key%100>=50,a=(key%50)/12;
       cx.globalAlpha=a*AL2[s];cx.strokeStyle=hot?'#ff9d84':THINK;cx.lineWidth=LW[s]*k;cx.beginPath();
       for(const c of list)addLines(gsegs(c.id,c.t,c.b).sv,xOf(c.c),yOf(c.r));
-      cx.stroke();cx.lineWidth=LW[s]*k*.5;cx.beginPath();
+      cx.stroke();cx.lineWidth=LW[s]*k*.75;cx.beginPath();
       for(const c of list)addLines(gsegs(c.id,c.t,c.b).sh,xOf(c.c),yOf(c.r));
       cx.stroke();
-      cx.globalAlpha=a*.9;cx.strokeStyle='#f2fff8';cx.lineWidth=LW[2]*k*.8;cx.beginPath(); // rising or fading branch, layer notch
+      cx.globalAlpha=a*.9;cx.strokeStyle='#f2fff8';cx.lineWidth=LW[2]*k*.8;cx.beginPath();
       for(const c of list)addLines(gsegs(c.id,c.t,c.b).ex,xOf(c.c),yOf(c.r));
       cx.stroke();
     }
-    // words: flat gold glyphs, faint while the model only leans toward them; the chosen one locks in, framed
+    // phrases: gold squares, faint while the model only leans toward them; the chosen one locks in, framed
     for(const cell of all){
-      if(!cell.w)continue;const a=alphaOf(cell);if(a<.03)continue;const x=xOf(cell.c),y=yOf(cell.r),g=gsegs(cell.id,0,0);
-      cx.globalAlpha=a*(cell.lock?1:WAL[cell.s]);cx.strokeStyle=cell.lock?CHOSEN:GOLD;
-      cx.lineWidth=(cell.lock?LW[3]*1.3:Math.max(LW[2],LW[cell.s])*1.3)*k;cx.beginPath();addLines(g.sh,x,y);cx.stroke();
-      cx.lineWidth=Math.max(.7,LW[cell.lock?1:0]*k);cx.beginPath();addLines(g.wv,x,y);addLines(STEM,x,y);cx.stroke();
+      if(!cell.w)continue;const a=alphaOf(cell);if(a<.03)continue;
+      const x=xOf(cell.c),y=yOf(cell.r)+gH*.5,H=42*scale,lw=(cell.lock?LW[3]:Math.max(LW[1],LW[cell.s]))*k*.9;
+      drawSq(cell.q,cell.book,x,y,H,lw,a*(cell.lock?1:WAL[cell.s]),{chosen:!!cell.lock,gc:GOLD});
       if(cell.lock){
-        cx.lineWidth=Math.max(1,k);cx.strokeRect(x-48*scale,y+2*scale,96*scale,136*scale);
+        cx.globalAlpha=a;cx.strokeStyle=CHOSEN;cx.lineWidth=Math.max(1,k);const F=H+6*scale;cx.strokeRect(x-F,y-F,2*F,2*F);
         const age=stepNo-cell.lock+(rate>0?ph:1);
-        if(age<3){cx.globalAlpha=a*(1-age/3)*.8;const p=4+age*4;cx.strokeRect(x-48*scale-p,y+2*scale-p,96*scale+2*p,136*scale+2*p)}
+        if(age<3){cx.globalAlpha=a*(1-age/3)*.8;const p=F+4+age*4;cx.strokeRect(x-p,y-p,2*p,2*p)}
       }
     }
   }
-  // the newest glyph in each chain glints white as it forms
   if(rate>0&&!streak){
     cx.strokeStyle='#ffffff';cx.lineWidth=LW[3]*k;cx.beginPath();let any=false;
     for(const cell of all)if(cell.born===stepNo&&!cell.w){addLines(gsegs(cell.id,cell.t,cell.b).st,xOf(cell.c),yOf(cell.r));any=true}
     cx.globalAlpha=Math.max(0,.85-ph);if(any)cx.stroke();
   }
-  cx.globalAlpha=1;
-  cx.fillStyle=NIGHT;cx.fillRect(0,footY,Wd,Hd-footY);
+  // the written row: chosen squares in reading order; dots mark the squares still to come
+  cx.globalAlpha=1;cx.fillStyle=NIGHT;cx.fillRect(0,footY,Wd,Hd-footY);
   cx.strokeStyle='#1f3b31';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,footY+.5);cx.lineTo(Wd,footY+.5);cx.stroke();
-  const s0=scale;scale=.3;const step=100*scale+8;
-  for(let i=0;i<words.length;i++){
-    const x=Wd-20-i*step;if(x<10)break;const g=gsegs(words[i],0,0);
-    cx.globalAlpha=Math.max(.15,1-i*.1);cx.strokeStyle=CHOSEN;cx.lineWidth=1.6;cx.beginPath();
-    addLines(g.st.slice(1),x,footY+8);cx.stroke();cx.lineWidth=.7;cx.beginPath();addLines(STEM,x,footY+8);cx.stroke();
-    cx.lineWidth=1;cx.strokeRect(x-48*scale,footY+8,96*scale,140*scale);
+  const row=PARAS[pi].row,n=Math.max(row.length,written.length),stp=Math.min(40,(Wd-20)/Math.max(1,n)),H=Math.min(14,stp*.36),fy=footY+8+H;
+  for(let i=0;i<n;i++){
+    const x=10+stp*(i+.5),g=written[i];
+    if(!g){cx.globalAlpha=.3;cx.fillStyle='#4c7262';cx.fillRect(x-1.5,fy-1.5,3,3);continue}
+    drawSq(g.q,g.book,x,fy,H,Math.max(1,H*.14),1,{pause:g.pause,gc:g.steered?'#ffb3a1':SQGOLD});
+    const age=stepNo-g.born+(rate>0?ph:1);
+    if(age<3){cx.globalAlpha=(1-age/3)*.8;cx.strokeStyle=CHOSEN;cx.lineWidth=1;cx.strokeRect(x-H-3,fy-H-3,2*H+6,2*H+6)}
   }
-  scale=s0;cx.globalAlpha=1;
+  cx.globalAlpha=1;
 }
 function setRead(force){
   const now=performance.now();if(!force&&now-lastRead<250)return;lastRead=now;
-  let th=0,wd=0;for(const col of cols)if(col.ch){if(col.ch.state==='grow')th++;else if(col.ch.state==='word')wd++}
-  readout.textContent=`Step ${stepNo.toLocaleString()} · ${rate?(rate===REAL?'real time, about 30 steps a second':rate+(rate===1?' step':' steps')+' a second'):'paused'} · ${th} ${th===1?'thought':'thoughts'} forming, ${wd} ${wd===1?'word':'words'} forming, 1 word chosen each step`;
+  let th=0,wd=0,live=0;for(const col of cols)if(col.ch){live++;if(col.ch.state==='grow')th++;else if(col.ch.state==='word')wd++}
+  readout.textContent=`Step ${stepNo.toLocaleString()} · ${rate?(rate===REAL?'real time, about 30 steps a second':rate+(rate===1?' step':' steps')+' a second'):'paused'} · ${th} ${th===1?'thought':'thoughts'} forming, ${wd} ${wd===1?'phrase':'phrases'} forming, ${written.length} ${written.length===1?'square':'squares'} written`;
+  if(leftOn){
+    const nr=layerSel<0?LAYERS:1,hid=Math.max(0,nr*PER-live),other=(NLAYER-nr)*PER;
+    leftRead.textContent=`Drawn now: ${live} thoughts. Not drawn: about ${hid.toLocaleString()} weaker features in the ${nr===1?'layer':nr+' layers'} shown, about ${other.toLocaleString()} in the other ${NLAYER-nr} layers, and whatever the dictionaries can't rebuild, shown as haze. Counts assume about 50 active features a layer, so they are rough.`;
+  }
+  if(wChanged){
+    wChanged=false;const P=PARAS[pi],txt=decode(written),nw=wordsOf(txt).length,st=written.filter(g=>g.steered).length;
+    wbook.innerHTML=`<i style="background:${BCOL[P.b.id]}"></i>${esc(P.b.name)} book · ${written.length} of ${P.row.length} squares · ${nw} words${hold?' · done':''}`;
+    if(!wtext.hidden)wtext.textContent=(txt||'Nothing written yet.')+(st?` (Your taps changed ${st} ${st===1?'phrase':'phrases'}.)`:'');
+  }
 }
 function loop(ts){
   const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
@@ -623,20 +740,22 @@ for(const b of document.querySelectorAll('[data-g="speed"]'))b.addEventListener(
   else{rate=+v;lastRate=rate}
   press('speed',v==='step'?document.querySelector('[data-g="speed"][data-v="pause"]'):b);acc=0;ph=0;dirty=true;setRead(true);
 });
-// start mid-flow, with chains at different depths, as if the model had already been thinking
-function refill(){cols=[];words=[];for(let i=0;i<nCols;i++)cols.push({ch:null,wait:1+Math.floor(rnd()*rows)});for(let i=0;i<rows*2;i++)stepModel()}
+function refill(){cols=[];for(let i=0;i<nCols;i++)cols.push({ch:null,wait:1+Math.floor(rnd()*rows)});for(let i=0;i<rows*2;i++)stepModel()}
+function paintStrip(){strip.innerHTML=Array.from({length:NLAYER},(_,i)=>{const n=i+1,k=READ.indexOf(n),on=k>=0&&(layerSel<0||layerSel===k);return `<i class="${on?'on':k>=0?'rd':''}" title="Layer ${n}${k>=0?', read by Glyphrain':''}"></i>`}).join('')}
 for(const b of document.querySelectorAll('[data-g="width"]'))b.addEventListener('click',()=>{width=b.dataset.v==='all'?'all':+b.dataset.v;press('width',b);size();refill();setRead(true)});
-for(const b of document.querySelectorAll('[data-g="layer"]'))b.addEventListener('click',()=>{layerSel=+b.dataset.v;press('layer',b);size();refill();setRead(true)});
+for(const b of document.querySelectorAll('[data-g="layer"]'))b.addEventListener('click',()=>{layerSel=+b.dataset.v;press('layer',b);paintStrip();size();refill();setRead(true)});
+for(const b of document.querySelectorAll('[data-g="left"]'))b.addEventListener('click',()=>{leftOn=b.dataset.v==='1';press('left',b);leftBox.hidden=!leftOn;dirty=true;setRead(true)});
+exb.addEventListener('click',()=>{const on=exb.getAttribute('aria-expanded')!=='true';exb.setAttribute('aria-expanded',String(on));exb.textContent=on?'Show squares only':'Expand into words';wtext.hidden=!on;wChanged=true;setRead(true)});
 fig.addEventListener('click',e=>{
   const r=fig.getBoundingClientRect(),c=Math.max(0,Math.min(nCols-1,Math.floor((e.clientX-r.left-8)/colW))),col=cols[c];
   if(!col)return;const ch=col.ch;
   if(!ch||ch.state==='done'){clearCol(col);col.ch=newChain(4);col.ch.target=Math.min(rows-2,col.ch.target+4)}
-  else if(ch.state==='word'){ch.word.boost=3}
+  else if(ch.state==='word'){ch.word.boost=3;if(!ch.word.next)ch.word.steered=true}
   else{ch.boost=4;ch.target=Math.min(rows-2,ch.target+4)}
   if(!rate)stepModel();dirty=true;
 });
 const ro=new ResizeObserver(()=>{const n=nCols,rw=rows;size();if(n!==nCols||rw!==rows)refill();draw()});ro.observe(fig);
-size();refill();if(reduce)press('speed',document.querySelector('[data-g="speed"][data-v="pause"]'));
+paintStrip();size();refill();if(reduce)press('speed',document.querySelector('[data-g="speed"][data-v="pause"]'));
 setRead(true);requestAnimationFrame(loop);
 }
 </script>

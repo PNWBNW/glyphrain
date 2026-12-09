@@ -1,4 +1,17 @@
-# Glyphrain v1.3 reference code
+# Glyphrain v1.4 reference code
+
+## What changed in v1.4
+
+- Two glyph kinds. Upright glyphs (a vertical stem) are features, and all 1,048,576 of their shapes are now used for thinking. Square glyphs (a centre cross in a faint frame, 40 half-stroke slots) are words and short phrases.
+- Phrase books (`phrasebooks/`). Seven starter books, 964 phrases: Everyday, Coding, Medicine and health, Construction, Marketing and web design, Aviation, Money and business. A square's top-left quadrant names the book, the top-right the kind of entry (statement, question, action, link, thing, measure, single word), and the bottom half a 20-bit rank where the most common phrases get the fewest strokes. Unknown words are spelled out, 5 letters per square, with an X in the book corner. The encoder keeps the fewest squares; ties go to the topic book, then Everyday. Starter phrases were hand-picked and ranked as stand-ins: rebuild real books from the model's own answers with `build_books.py --generate` then `--mine`. Books are frozen and versioned.
+- Thought map (`thoughts/`). An upright glyph's quadrants are a path into the feature dictionary: top-right = family (32), top-left = sub-family, bottom-right = group, bottom-left = exact feature. Index i maps to the i-th 5-bit value sorted by stroke count, so the commonest families get the simplest shapes. The family and sub-family names are a draft taxonomy (`families_src.txt`), not yet filled from real feature labels.
+- Glyph dictionary (`dictionary/`). Volume 0 (the parts of both glyph kinds), Volume T (reading upright thought glyphs, the 32 families, quizzes, a random reader) and Volumes 1 to 7 (one per phrase book, searchable, with quizzes).
+- Share page (`share/`). Candidates are gold squares; chosen ones join a written row that expands into words; tapping a rival before it locks steers to it (shown in coral). A Leftover view shades what the rain does not show and gives rough counts per layer.
+- `glyphrain_pipeline.py` and `rain.html` are unchanged from v1.3 apart from their header notes; the v1.4 rain lives in the share page for now. Wiring squares into the live pipeline means encoding each chosen token run with the `Codec` in `build_books.py`.
+
+### Rebuilding the pages
+
+`dictionary/index.html` and `share/index.html` are built from their `index.template.html`: replace `/*__BOOKS__*/null` with the contents of `phrasebooks/books.json` and, in the dictionary, `/*__THOUGHTS__*/null` with `thoughts/families.json` (escape `</` as `<\/`).
 
 ## What changed in v1.3
 
@@ -38,6 +51,11 @@ This is a skeleton to build from, not a finished app. Parts are marked
 | glyphrain_pipeline.py | Model + SAEs + hooks + top-k + word attribution + chain tracking + quick links + steering + pacing + WebSocket server. | No |
 | rain.html | Canvas renderer: chains that grow down in place. Connects to the server; falls back to a demo feed of made-up chain frames if none is running. | Yes (any browser) |
 | requirements.txt | Python packages. | n/a |
+| phrasebooks/build_books.py | [NEW v1.4] Phrase books and square glyphs: build `books.json`, encode and decode text, mine phrases from a corpus. | Yes (standard library) |
+| phrasebooks/books_src.txt, books.json | The 7 starter books (source and frozen build). | n/a |
+| thoughts/families_src.txt, families.json | [NEW v1.4] Draft family map for upright thought glyphs. | n/a |
+| dictionary/ | [NEW v1.4] Glyph dictionary page and template. | Yes (any browser) |
+| share/ | Shareable thesis page with the v1.4 demo rain, and its template. | Yes (any browser) |
 
 ## Pipeline per token step
 

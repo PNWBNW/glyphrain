@@ -1,0 +1,1542 @@
+{
+ "version": "1.4.0-draft1",
+ "note": "A designed map of meaning. Family and sub-family names are a draft; the example features are illustrations of what would sort there, not labels read from a model. A real build sorts each feature label into the nearest family and sub-family, and numbers groups and features per model.",
+ "families": [
+  {
+   "name": "Word pieces",
+   "blurb": "Parts of words and the next few letters: prefixes, endings, spelling, capitals.",
+   "subs": [
+    {
+     "name": "Word endings",
+     "eg": [
+      "the ending -ing on a verb",
+      "plural -s on a noun"
+     ]
+    },
+    {
+     "name": "Word starts",
+     "eg": [
+      "the prefix un- or re-",
+      "the first piece of a long name"
+     ]
+    },
+    {
+     "name": "Spelling and letters",
+     "eg": [
+      "a single letter on its own",
+      "a word being spelled out"
+     ]
+    },
+    {
+     "name": "Capitals",
+     "eg": [
+      "a capitalised word mid-sentence",
+      "text in all caps"
+     ]
+    },
+    {
+     "name": "Repeats",
+     "eg": [
+      "a word repeated from earlier in the text",
+      "copying a name seen before"
+     ]
+    },
+    {
+     "name": "Rare words",
+     "eg": [
+      "an uncommon or made-up word",
+      "a long technical term"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Grammar",
+   "blurb": "How a sentence is put together.",
+   "subs": [
+    {
+     "name": "Subjects",
+     "eg": [
+      "the subject of the sentence",
+      "a pronoun such as she or they"
+     ]
+    },
+    {
+     "name": "Verbs and tense",
+     "eg": [
+      "a verb in the past tense",
+      "a verb about to come"
+     ]
+    },
+    {
+     "name": "Linking words",
+     "eg": [
+      "and, but, so joining two ideas",
+      "which or that starting a clause"
+     ]
+    },
+    {
+     "name": "Articles",
+     "eg": [
+      "the or a before a noun",
+      "a noun phrase about to start"
+     ]
+    },
+    {
+     "name": "Prepositions",
+     "eg": [
+      "in, on or at before a place",
+      "of joining two nouns"
+     ]
+    },
+    {
+     "name": "Sentence end",
+     "eg": [
+      "the sentence is about to finish",
+      "a new sentence starts"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Layout and punctuation",
+   "blurb": "Commas, quotes, lists, line breaks and headings.",
+   "subs": [
+    {
+     "name": "Commas and pauses",
+     "eg": [
+      "a comma before a new clause",
+      "a pause in a list"
+     ]
+    },
+    {
+     "name": "Quotes",
+     "eg": [
+      "inside quotation marks",
+      "a quote is about to close"
+     ]
+    },
+    {
+     "name": "Brackets",
+     "eg": [
+      "inside parentheses",
+      "a closing bracket is due"
+     ]
+    },
+    {
+     "name": "Lists",
+     "eg": [
+      "a bullet point",
+      "the next item in a numbered list"
+     ]
+    },
+    {
+     "name": "Line breaks and headings",
+     "eg": [
+      "a new paragraph",
+      "a heading or title line"
+     ]
+    },
+    {
+     "name": "Tables and markup",
+     "eg": [
+      "a table cell",
+      "markdown such as bold or links"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Conversation",
+   "blurb": "Turns, the user, the assistant and the shape of a chat.",
+   "subs": [
+    {
+     "name": "The user's turn",
+     "eg": [
+      "text written by the user",
+      "the user asking for something"
+     ]
+    },
+    {
+     "name": "The assistant's turn",
+     "eg": [
+      "the start of the model's reply",
+      "the model talking about itself"
+     ]
+    },
+    {
+     "name": "Greetings and thanks",
+     "eg": [
+      "hello or thanks",
+      "a polite sign-off"
+     ]
+    },
+    {
+     "name": "Instructions",
+     "eg": [
+      "a request to do a task",
+      "a rule the reply must follow"
+     ]
+    },
+    {
+     "name": "Format asks",
+     "eg": [
+      "a request for a list or a short answer",
+      "a word limit"
+     ]
+    },
+    {
+     "name": "Turn end",
+     "eg": [
+      "the reply is wrapping up",
+      "an offer to help further"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Numbers",
+   "blurb": "Digits, counts, amounts and positions.",
+   "subs": [
+    {
+     "name": "Digits",
+     "eg": [
+      "a digit inside a longer number",
+      "the next digit in a sequence"
+     ]
+    },
+    {
+     "name": "Counting",
+     "eg": [
+      "first, second, third",
+      "counting items one by one"
+     ]
+    },
+    {
+     "name": "Amounts",
+     "eg": [
+      "a price or quantity",
+      "a percentage"
+     ]
+    },
+    {
+     "name": "Ranges",
+     "eg": [
+      "from one number to another",
+      "about or roughly a number"
+     ]
+    },
+    {
+     "name": "Ordinals and rank",
+     "eg": [
+      "the top item",
+      "last place"
+     ]
+    },
+    {
+     "name": "Units",
+     "eg": [
+      "metres, kilograms, seconds",
+      "a unit about to follow a number"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Time",
+   "blurb": "Dates, times, order of events and tense.",
+   "subs": [
+    {
+     "name": "Dates",
+     "eg": [
+      "a year",
+      "a month and day"
+     ]
+    },
+    {
+     "name": "Clock time",
+     "eg": [
+      "a time of day",
+      "morning or evening"
+     ]
+    },
+    {
+     "name": "Durations",
+     "eg": [
+      "for three hours",
+      "how long something takes"
+     ]
+    },
+    {
+     "name": "Order of events",
+     "eg": [
+      "before and after",
+      "then, next, finally"
+     ]
+    },
+    {
+     "name": "Past and future",
+     "eg": [
+      "something that already happened",
+      "a plan for later"
+     ]
+    },
+    {
+     "name": "Frequency",
+     "eg": [
+      "always, often, never",
+      "every week"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "People",
+   "blurb": "Persons, roles and groups of people.",
+   "subs": [
+    {
+     "name": "Names of people",
+     "eg": [
+      "a first name",
+      "a family name"
+     ]
+    },
+    {
+     "name": "Roles and jobs",
+     "eg": [
+      "a doctor or teacher",
+      "a manager or boss"
+     ]
+    },
+    {
+     "name": "Family",
+     "eg": [
+      "parents and children",
+      "a sibling or partner"
+     ]
+    },
+    {
+     "name": "Groups",
+     "eg": [
+      "a team or crowd",
+      "a nationality or group of people"
+     ]
+    },
+    {
+     "name": "Pronouns and reference",
+     "eg": [
+      "who he or she refers to",
+      "the person mentioned before"
+     ]
+    },
+    {
+     "name": "Age and life stage",
+     "eg": [
+      "a child",
+      "an older adult"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Places",
+   "blurb": "Locations, geography and space.",
+   "subs": [
+    {
+     "name": "Countries and cities",
+     "eg": [
+      "a country name",
+      "a capital city"
+     ]
+    },
+    {
+     "name": "Buildings and rooms",
+     "eg": [
+      "a house or office",
+      "a kitchen or hallway"
+     ]
+    },
+    {
+     "name": "Nature places",
+     "eg": [
+      "a river or mountain",
+      "the sea"
+     ]
+    },
+    {
+     "name": "Directions",
+     "eg": [
+      "north or left",
+      "up and down"
+     ]
+    },
+    {
+     "name": "Distance and size of space",
+     "eg": [
+      "near or far",
+      "a big open area"
+     ]
+    },
+    {
+     "name": "Addresses and maps",
+     "eg": [
+      "a street address",
+      "coordinates or a map"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Feelings",
+   "blurb": "Emotion, mood and tone.",
+   "subs": [
+    {
+     "name": "Happy and warm",
+     "eg": [
+      "joy or excitement",
+      "affection"
+     ]
+    },
+    {
+     "name": "Sad and hurt",
+     "eg": [
+      "grief or loss",
+      "disappointment"
+     ]
+    },
+    {
+     "name": "Angry",
+     "eg": [
+      "frustration",
+      "outrage"
+     ]
+    },
+    {
+     "name": "Fear and worry",
+     "eg": [
+      "anxiety",
+      "danger felt"
+     ]
+    },
+    {
+     "name": "Surprise",
+     "eg": [
+      "shock",
+      "an unexpected turn"
+     ]
+    },
+    {
+     "name": "Tone of voice",
+     "eg": [
+      "sarcasm",
+      "a formal or casual tone"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Thinking and reasoning",
+   "blurb": "Steps of a reasoning chain.",
+   "subs": [
+    {
+     "name": "Because and so",
+     "eg": [
+      "a cause",
+      "a result that follows"
+     ]
+    },
+    {
+     "name": "If and then",
+     "eg": [
+      "a condition",
+      "what happens if it holds"
+     ]
+    },
+    {
+     "name": "Plans",
+     "eg": [
+      "a plan with steps",
+      "working out what to do next"
+     ]
+    },
+    {
+     "name": "Checking",
+     "eg": [
+      "double-checking an answer",
+      "spotting a mistake"
+     ]
+    },
+    {
+     "name": "Examples",
+     "eg": [
+      "for example",
+      "a case that illustrates a rule"
+     ]
+    },
+    {
+     "name": "Conclusions",
+     "eg": [
+      "therefore",
+      "the final answer"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Questions and doubt",
+   "blurb": "Asking, not knowing and degrees of certainty.",
+   "subs": [
+    {
+     "name": "Question words",
+     "eg": [
+      "what, why, how",
+      "which one"
+     ]
+    },
+    {
+     "name": "Yes or no questions",
+     "eg": [
+      "a question that wants yes or no",
+      "a confirm request"
+     ]
+    },
+    {
+     "name": "Uncertainty",
+     "eg": [
+      "maybe or perhaps",
+      "the model is unsure"
+     ]
+    },
+    {
+     "name": "Confidence",
+     "eg": [
+      "certainly",
+      "a firm claim"
+     ]
+    },
+    {
+     "name": "Unknowns",
+     "eg": [
+      "information that is missing",
+      "an unanswered question"
+     ]
+    },
+    {
+     "name": "Guesses and estimates",
+     "eg": [
+      "a rough guess",
+      "an estimate with a range"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Not and but",
+   "blurb": "Negation, contrast and exceptions.",
+   "subs": [
+    {
+     "name": "Negation",
+     "eg": [
+      "not or never",
+      "a denial"
+     ]
+    },
+    {
+     "name": "Contrast",
+     "eg": [
+      "but or however",
+      "on the other hand"
+     ]
+    },
+    {
+     "name": "Exceptions",
+     "eg": [
+      "except for",
+      "unless"
+     ]
+    },
+    {
+     "name": "Opposites",
+     "eg": [
+      "hot versus cold",
+      "an antonym coming"
+     ]
+    },
+    {
+     "name": "Correction",
+     "eg": [
+      "actually, it is the other way",
+      "fixing an earlier claim"
+     ]
+    },
+    {
+     "name": "Refusal words",
+     "eg": [
+      "I won't",
+      "cannot or must not"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Comparison",
+   "blurb": "More, less, same and different.",
+   "subs": [
+    {
+     "name": "More and less",
+     "eg": [
+      "bigger or smaller",
+      "more than"
+     ]
+    },
+    {
+     "name": "Best and worst",
+     "eg": [
+      "the best one",
+      "the least"
+     ]
+    },
+    {
+     "name": "Same and similar",
+     "eg": [
+      "the same as",
+      "like or alike"
+     ]
+    },
+    {
+     "name": "Different",
+     "eg": [
+      "different from",
+      "a change from before"
+     ]
+    },
+    {
+     "name": "Ranking lists",
+     "eg": [
+      "top three",
+      "ordered by size"
+     ]
+    },
+    {
+     "name": "Trade-offs",
+     "eg": [
+      "pros and cons",
+      "a cost against a benefit"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Actions and motion",
+   "blurb": "Doing, moving and changing.",
+   "subs": [
+    {
+     "name": "Moving",
+     "eg": [
+      "walking, running, travelling",
+      "arriving"
+     ]
+    },
+    {
+     "name": "Making",
+     "eg": [
+      "building or creating",
+      "cooking or writing"
+     ]
+    },
+    {
+     "name": "Changing",
+     "eg": [
+      "becoming",
+      "turning into"
+     ]
+    },
+    {
+     "name": "Giving and taking",
+     "eg": [
+      "sending or receiving",
+      "buying or selling"
+     ]
+    },
+    {
+     "name": "Starting and stopping",
+     "eg": [
+      "begin",
+      "end or quit"
+     ]
+    },
+    {
+     "name": "Helping and harming",
+     "eg": [
+      "to help someone",
+      "to damage something"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Things and materials",
+   "blurb": "Physical objects and what they are made of.",
+   "subs": [
+    {
+     "name": "Tools and devices",
+     "eg": [
+      "a hammer or phone",
+      "a machine"
+     ]
+    },
+    {
+     "name": "Clothes",
+     "eg": [
+      "a shirt or shoes",
+      "wearing something"
+     ]
+    },
+    {
+     "name": "Materials",
+     "eg": [
+      "wood, metal, plastic",
+      "fabric"
+     ]
+    },
+    {
+     "name": "Vehicles",
+     "eg": [
+      "a car or plane",
+      "a bike"
+     ]
+    },
+    {
+     "name": "Containers",
+     "eg": [
+      "a box or bottle",
+      "filling something"
+     ]
+    },
+    {
+     "name": "Colours and shapes",
+     "eg": [
+      "red or blue",
+      "round or square"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Nature",
+   "blurb": "Plants, animals, weather and the land.",
+   "subs": [
+    {
+     "name": "Animals",
+     "eg": [
+      "a dog or bird",
+      "wild animals"
+     ]
+    },
+    {
+     "name": "Plants",
+     "eg": [
+      "a tree or flower",
+      "growing crops"
+     ]
+    },
+    {
+     "name": "Weather",
+     "eg": [
+      "rain or wind",
+      "hot and cold days"
+     ]
+    },
+    {
+     "name": "Earth and sky",
+     "eg": [
+      "the sun and moon",
+      "stars"
+     ]
+    },
+    {
+     "name": "Elements",
+     "eg": [
+      "water and fire",
+      "air"
+     ]
+    },
+    {
+     "name": "Seasons and climate",
+     "eg": [
+      "winter",
+      "a changing climate"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Body and health",
+   "blurb": "The body, illness and care.",
+   "subs": [
+    {
+     "name": "Body parts",
+     "eg": [
+      "the heart or hand",
+      "the brain"
+     ]
+    },
+    {
+     "name": "Illness",
+     "eg": [
+      "a fever or infection",
+      "a symptom"
+     ]
+    },
+    {
+     "name": "Medicine",
+     "eg": [
+      "a drug or dose",
+      "a treatment"
+     ]
+    },
+    {
+     "name": "Care",
+     "eg": [
+      "a hospital",
+      "a nurse or doctor visit"
+     ]
+    },
+    {
+     "name": "Fitness and food for health",
+     "eg": [
+      "exercise",
+      "a diet"
+     ]
+    },
+    {
+     "name": "Mind and sleep",
+     "eg": [
+      "stress",
+      "sleep and rest"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Food and home",
+   "blurb": "Eating, cooking and daily life.",
+   "subs": [
+    {
+     "name": "Food",
+     "eg": [
+      "bread or fruit",
+      "a meal"
+     ]
+    },
+    {
+     "name": "Drink",
+     "eg": [
+      "coffee or water",
+      "a drink order"
+     ]
+    },
+    {
+     "name": "Cooking",
+     "eg": [
+      "a recipe step",
+      "baking"
+     ]
+    },
+    {
+     "name": "Home life",
+     "eg": [
+      "cleaning",
+      "chores"
+     ]
+    },
+    {
+     "name": "Shopping",
+     "eg": [
+      "a store",
+      "a shopping list"
+     ]
+    },
+    {
+     "name": "Celebrations",
+     "eg": [
+      "a birthday",
+      "a holiday"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Money and trade",
+   "blurb": "Prices, payment, markets and economy.",
+   "subs": [
+    {
+     "name": "Prices",
+     "eg": [
+      "a cost",
+      "cheap or expensive"
+     ]
+    },
+    {
+     "name": "Payment",
+     "eg": [
+      "paying a bill",
+      "an invoice"
+     ]
+    },
+    {
+     "name": "Markets",
+     "eg": [
+      "stocks",
+      "supply and demand"
+     ]
+    },
+    {
+     "name": "Saving and debt",
+     "eg": [
+      "a loan",
+      "savings"
+     ]
+    },
+    {
+     "name": "Business deals",
+     "eg": [
+      "a contract",
+      "a negotiation"
+     ]
+    },
+    {
+     "name": "Economy",
+     "eg": [
+      "inflation",
+      "jobs and wages"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Work and organisations",
+   "blurb": "Jobs, companies, teams and projects.",
+   "subs": [
+    {
+     "name": "Companies",
+     "eg": [
+      "a company name",
+      "a startup"
+     ]
+    },
+    {
+     "name": "Projects",
+     "eg": [
+      "a deadline",
+      "a milestone"
+     ]
+    },
+    {
+     "name": "Meetings",
+     "eg": [
+      "a meeting",
+      "an agenda"
+     ]
+    },
+    {
+     "name": "Hiring and roles",
+     "eg": [
+      "a job posting",
+      "a promotion"
+     ]
+    },
+    {
+     "name": "Customers",
+     "eg": [
+      "a client",
+      "customer support"
+     ]
+    },
+    {
+     "name": "Processes",
+     "eg": [
+      "a workflow",
+      "an approval step"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Code",
+   "blurb": "Programming languages, syntax and software.",
+   "subs": [
+    {
+     "name": "Syntax",
+     "eg": [
+      "an open bracket in code",
+      "indentation"
+     ]
+    },
+    {
+     "name": "Names in code",
+     "eg": [
+      "a variable name",
+      "a function name"
+     ]
+    },
+    {
+     "name": "Languages",
+     "eg": [
+      "Python",
+      "JavaScript"
+     ]
+    },
+    {
+     "name": "Errors and tests",
+     "eg": [
+      "an error message",
+      "a failing test"
+     ]
+    },
+    {
+     "name": "Data and files",
+     "eg": [
+      "JSON",
+      "a file path"
+     ]
+    },
+    {
+     "name": "Systems",
+     "eg": [
+      "a server",
+      "a database"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Math",
+   "blurb": "Equations, formulas and proofs.",
+   "subs": [
+    {
+     "name": "Arithmetic",
+     "eg": [
+      "adding",
+      "multiplying"
+     ]
+    },
+    {
+     "name": "Algebra",
+     "eg": [
+      "a variable x",
+      "solving an equation"
+     ]
+    },
+    {
+     "name": "Geometry",
+     "eg": [
+      "an angle",
+      "a triangle"
+     ]
+    },
+    {
+     "name": "Statistics",
+     "eg": [
+      "an average",
+      "probability"
+     ]
+    },
+    {
+     "name": "Proof",
+     "eg": [
+      "a step in a proof",
+      "a theorem"
+     ]
+    },
+    {
+     "name": "Notation",
+     "eg": [
+      "a symbol in LaTeX",
+      "a subscript"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Science and tech",
+   "blurb": "Physics, chemistry, biology and engineering.",
+   "subs": [
+    {
+     "name": "Physics",
+     "eg": [
+      "energy",
+      "gravity"
+     ]
+    },
+    {
+     "name": "Chemistry",
+     "eg": [
+      "an element",
+      "a reaction"
+     ]
+    },
+    {
+     "name": "Biology",
+     "eg": [
+      "cells",
+      "genes"
+     ]
+    },
+    {
+     "name": "Engineering",
+     "eg": [
+      "a circuit",
+      "a structure under load"
+     ]
+    },
+    {
+     "name": "Computing",
+     "eg": [
+      "a chip",
+      "memory and speed"
+     ]
+    },
+    {
+     "name": "Space",
+     "eg": [
+      "a planet",
+      "a rocket"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Language and translation",
+   "blurb": "Other languages and talk about words.",
+   "subs": [
+    {
+     "name": "Other languages",
+     "eg": [
+      "French text",
+      "Chinese text"
+     ]
+    },
+    {
+     "name": "Translation",
+     "eg": [
+      "translating a phrase",
+      "the same word in another language"
+     ]
+    },
+    {
+     "name": "Word meanings",
+     "eg": [
+      "a definition",
+      "a synonym"
+     ]
+    },
+    {
+     "name": "Writing style",
+     "eg": [
+      "formal wording",
+      "slang"
+     ]
+    },
+    {
+     "name": "Names of languages",
+     "eg": [
+      "English",
+      "Spanish"
+     ]
+    },
+    {
+     "name": "Sounds and rhyme",
+     "eg": [
+      "a rhyme",
+      "a sound pattern"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Stories and art",
+   "blurb": "Fiction, music, art and media.",
+   "subs": [
+    {
+     "name": "Characters",
+     "eg": [
+      "a hero",
+      "a villain"
+     ]
+    },
+    {
+     "name": "Plot",
+     "eg": [
+      "a twist",
+      "the ending"
+     ]
+    },
+    {
+     "name": "Music",
+     "eg": [
+      "a song",
+      "rhythm"
+     ]
+    },
+    {
+     "name": "Visual art",
+     "eg": [
+      "a painting",
+      "a photo"
+     ]
+    },
+    {
+     "name": "Film and games",
+     "eg": [
+      "a movie",
+      "a video game"
+     ]
+    },
+    {
+     "name": "Poetry",
+     "eg": [
+      "a line of verse",
+      "a metaphor"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sport and play",
+   "blurb": "Sports, games and competition.",
+   "subs": [
+    {
+     "name": "Sports",
+     "eg": [
+      "football",
+      "a race"
+     ]
+    },
+    {
+     "name": "Scores",
+     "eg": [
+      "a score",
+      "winning and losing"
+     ]
+    },
+    {
+     "name": "Games and puzzles",
+     "eg": [
+      "chess",
+      "a riddle"
+     ]
+    },
+    {
+     "name": "Players and teams",
+     "eg": [
+      "a player",
+      "a coach"
+     ]
+    },
+    {
+     "name": "Rules of play",
+     "eg": [
+      "a foul",
+      "a turn"
+     ]
+    },
+    {
+     "name": "Training",
+     "eg": [
+      "practice",
+      "getting stronger"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Law and rules",
+   "blurb": "Laws, rights, permission and policy.",
+   "subs": [
+    {
+     "name": "Laws",
+     "eg": [
+      "a statute",
+      "a court"
+     ]
+    },
+    {
+     "name": "Rights",
+     "eg": [
+      "freedom of speech",
+      "privacy"
+     ]
+    },
+    {
+     "name": "Permission",
+     "eg": [
+      "allowed",
+      "forbidden"
+     ]
+    },
+    {
+     "name": "Policy",
+     "eg": [
+      "terms of service",
+      "a company rule"
+     ]
+    },
+    {
+     "name": "Crime",
+     "eg": [
+      "theft",
+      "an arrest"
+     ]
+    },
+    {
+     "name": "Contracts and claims",
+     "eg": [
+      "an agreement",
+      "a dispute"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Society and politics",
+   "blurb": "Government, history and public life.",
+   "subs": [
+    {
+     "name": "Government",
+     "eg": [
+      "an election",
+      "a president"
+     ]
+    },
+    {
+     "name": "History",
+     "eg": [
+      "a war",
+      "an empire"
+     ]
+    },
+    {
+     "name": "Religion and belief",
+     "eg": [
+      "a faith",
+      "a ritual"
+     ]
+    },
+    {
+     "name": "Culture",
+     "eg": [
+      "a tradition",
+      "a festival"
+     ]
+    },
+    {
+     "name": "News",
+     "eg": [
+      "a headline",
+      "a report"
+     ]
+    },
+    {
+     "name": "Public issues",
+     "eg": [
+      "a protest",
+      "a debate"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Safety and care",
+   "blurb": "Risk, harm, refusals and caution.",
+   "subs": [
+    {
+     "name": "Danger",
+     "eg": [
+      "a weapon",
+      "a hazard"
+     ]
+    },
+    {
+     "name": "Harm to people",
+     "eg": [
+      "violence",
+      "self-harm topics"
+     ]
+    },
+    {
+     "name": "Caution",
+     "eg": [
+      "a warning",
+      "be careful"
+     ]
+    },
+    {
+     "name": "Refusal",
+     "eg": [
+      "declining a request",
+      "saying it cannot help"
+     ]
+    },
+    {
+     "name": "Privacy and secrets",
+     "eg": [
+      "a password",
+      "personal data"
+     ]
+    },
+    {
+     "name": "Wellbeing",
+     "eg": [
+      "support resources",
+      "checking someone is okay"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Truth and sources",
+   "blurb": "Facts, claims, evidence and citing.",
+   "subs": [
+    {
+     "name": "Facts",
+     "eg": [
+      "a factual claim",
+      "a known statistic"
+     ]
+    },
+    {
+     "name": "Evidence",
+     "eg": [
+      "a study shows",
+      "data supports"
+     ]
+    },
+    {
+     "name": "Sources",
+     "eg": [
+      "a citation",
+      "according to"
+     ]
+    },
+    {
+     "name": "Rumours and errors",
+     "eg": [
+      "a false claim",
+      "a myth"
+     ]
+    },
+    {
+     "name": "Opinions",
+     "eg": [
+      "I think",
+      "a view"
+     ]
+    },
+    {
+     "name": "Quotes from others",
+     "eg": [
+      "someone said",
+      "reported speech"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Abstract ideas",
+   "blurb": "Big general ideas that fit no single topic.",
+   "subs": [
+    {
+     "name": "Good and bad",
+     "eg": [
+      "goodness",
+      "evil"
+     ]
+    },
+    {
+     "name": "Freedom and control",
+     "eg": [
+      "control",
+      "independence"
+     ]
+    },
+    {
+     "name": "Change and stability",
+     "eg": [
+      "progress",
+      "staying the same"
+     ]
+    },
+    {
+     "name": "Parts and wholes",
+     "eg": [
+      "a piece of",
+      "all of"
+     ]
+    },
+    {
+     "name": "Possibility",
+     "eg": [
+      "possible",
+      "impossible"
+     ]
+    },
+    {
+     "name": "Meaning and purpose",
+     "eg": [
+      "a goal",
+      "why it matters"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Unsorted",
+   "blurb": "Features with no clear label yet. Readers learn these by sight.",
+   "subs": [
+    {
+     "name": "Mixed meaning",
+     "eg": [
+      "fires on several unrelated things",
+      "no clear pattern"
+     ]
+    },
+    {
+     "name": "Position",
+     "eg": [
+      "the start of the text",
+      "a fixed place in the context"
+     ]
+    },
+    {
+     "name": "Dense features",
+     "eg": [
+      "fires on almost everything",
+      "background activity"
+     ]
+    },
+    {
+     "name": "Rare features",
+     "eg": [
+      "fires very rarely",
+      "a narrow trigger"
+     ]
+    },
+    {
+     "name": "Unlabelled",
+     "eg": [
+      "label still missing",
+      "low-confidence label"
+     ]
+    },
+    {
+     "name": "Other",
+     "eg": [
+      "anything else",
+      "overflow"
+     ]
+    }
+   ]
+  }
+ ]
+}

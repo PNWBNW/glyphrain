@@ -1,0 +1,992 @@
+# Glyphrain starter phrase books, v1.4.0
+# Format:  @book <id> <key> | <name> | <mark slots> | <blurb>
+#          <type>|<phrase>          (listed most common first, within each type)
+#          !sample|<paragraph>
+# Types: S statement, Q question, A action, L link, T thing, M measure, W single word
+# Starter books: phrases hand-picked and ranked by Claude as a stand-in.
+# build_books.py --mine rebuilds a book by counting phrases in the model's own answers.
+
+@book 1 everyday | Everyday | 2,3 | The shared core: phrases and single words every topic uses.
+W|the
+W|a
+W|and
+W|to
+W|of
+W|in
+W|is
+W|it
+W|you
+W|that
+W|for
+W|on
+W|with
+W|this
+W|be
+W|are
+W|I
+W|we
+W|they
+W|or
+W|but
+W|not
+W|can
+W|will
+W|have
+W|do
+W|if
+W|so
+W|at
+W|from
+W|by
+W|as
+W|was
+W|an
+W|your
+W|my
+W|our
+W|their
+W|all
+W|more
+W|some
+W|any
+W|what
+W|when
+W|how
+W|why
+W|where
+W|who
+W|which
+W|there
+W|here
+W|now
+W|then
+W|just
+W|also
+W|only
+W|very
+W|still
+W|again
+W|too
+W|well
+W|much
+W|many
+W|other
+W|same
+W|new
+W|good
+W|great
+W|first
+W|next
+W|last
+W|one
+W|two
+W|three
+W|each
+W|every
+W|get
+W|make
+W|go
+W|know
+W|think
+W|see
+W|want
+W|need
+W|use
+W|work
+W|help
+W|try
+W|keep
+W|start
+W|stop
+W|look
+W|find
+W|give
+W|take
+W|tell
+W|ask
+W|show
+W|call
+W|let
+W|put
+W|set
+W|run
+W|move
+W|change
+W|feel
+W|mean
+W|time
+W|day
+W|week
+W|year
+W|people
+W|thing
+W|way
+W|part
+W|place
+W|today
+W|tomorrow
+W|yesterday
+W|morning
+W|night
+W|home
+W|back
+W|up
+W|down
+W|out
+W|over
+W|after
+W|before
+W|because
+W|while
+W|until
+W|than
+W|like
+W|even
+W|never
+W|always
+W|often
+W|maybe
+W|sure
+W|okay
+W|thanks
+W|please
+W|sorry
+W|yes
+W|no
+W|problem
+W|question
+W|answer
+W|idea
+W|plan
+W|team
+W|project
+W|number
+W|name
+W|list
+W|note
+W|end
+W|kind
+W|big
+W|small
+W|long
+W|short
+W|early
+W|late
+W|ready
+W|done
+W|easy
+W|hard
+W|best
+W|better
+W|important
+W|different
+W|possible
+W|been
+W|has
+W|had
+W|would
+W|should
+W|could
+W|does
+W|did
+W|me
+W|us
+W|them
+W|he
+W|she
+W|it's
+W|I'm
+W|I'll
+W|don't
+W|can't
+W|that's
+W|here's
+W|there's
+W|let's
+W|into
+W|about
+W|between
+W|under
+W|since
+W|these
+W|those
+W|most
+W|few
+W|lot
+W|own
+W|right
+W|left
+W|high
+W|low
+W|open
+W|close
+W|full
+W|free
+S|I think
+S|let me know
+S|thank you
+S|I don't know
+S|that makes sense
+S|it depends
+S|I'm not sure
+S|the short answer is
+S|it looks like
+S|here's what I found
+S|that sounds good
+S|the main thing is
+S|it turns out
+S|I agree
+S|you're right
+S|no problem
+S|it works
+S|it doesn't work
+S|I'll get back to you
+S|the problem is
+S|the good news is
+S|the bad news is
+S|one thing to keep in mind is
+S|that's a good question
+S|I hope
+S|I want to
+S|I need to
+S|we need to
+S|you can
+S|you need to
+S|you might want to
+S|there is
+S|there are
+S|this is
+S|it is
+S|it was
+S|I have
+S|we have
+S|it's worth it
+S|that's it
+S|good morning
+S|good night
+S|see you soon
+S|talk to you later
+S|thanks for
+S|happy to help
+L|for example
+L|in other words
+L|because of
+L|as well as
+L|so that
+L|even though
+L|as long as
+L|in order to
+L|instead of
+L|rather than
+L|such as
+L|on the other hand
+L|at the same time
+L|as a result
+L|in the end
+L|after that
+L|and then
+L|which means
+L|that said
+L|on top of that
+L|if you want
+L|if you
+L|when you
+L|so you can
+L|and so on
+L|at least
+L|at first
+L|for now
+L|right now
+L|in case
+T|the next step
+T|a good idea
+T|the best way
+T|the whole thing
+T|the big picture
+T|the first step
+T|the right way
+T|the main idea
+T|a quick note
+T|your question
+T|the rest of
+T|part of the
+T|one of the
+T|some of the
+T|all of the
+T|the end of
+T|the same way
+T|the first time
+T|the other day
+T|a long time
+T|this week
+T|next week
+T|last week
+T|this morning
+T|step by step
+Q|how do I
+Q|what is
+Q|what do you think
+Q|can you
+Q|could you
+Q|do you want to
+Q|would you like
+Q|is it possible to
+Q|how long does it take
+Q|how much does it cost
+Q|what does it mean
+Q|is there a way to
+Q|does that make sense
+Q|what happened
+Q|what's next
+Q|how are you
+Q|are you sure
+A|take a look
+A|make sure
+A|go ahead
+A|find out
+A|figure out
+A|set up
+A|get started
+A|keep going
+A|follow up
+A|check out
+A|look into
+A|write down
+A|come back
+A|try again
+A|start with
+A|think about
+A|talk about
+A|work on
+A|wait for
+A|give it a try
+A|make a list
+A|sign up
+A|log in
+A|fill out
+A|pick up
+M|a lot of
+M|a few
+M|a little bit
+M|a couple of
+M|as soon as possible
+M|most of the time
+M|more or less
+M|one or two
+M|a few minutes
+M|a day or two
+M|more than
+M|less than
+M|up to
+M|every day
+M|once a week
+M|most people
+!sample|Thanks for your question. The short answer is it depends. One thing to keep in mind is the next step, so take a look this week. Let me know if you want to talk about it, and I'll get back to you as soon as possible.
+
+@book 2 coding | Coding | 8 | Software, tests, errors, the command line and shipping code.
+T|the function
+T|the error message
+T|a bug
+T|the tests
+T|the code
+T|a pull request
+T|the main branch
+T|the API
+T|the database
+T|the config file
+T|environment variables
+T|the command line
+T|the terminal
+T|a script
+T|the server
+T|the front end
+T|the back end
+T|a feature
+T|the user interface
+T|the source code
+T|a library
+T|a dependency
+T|the package manager
+T|the log file
+T|the stack trace
+T|the return value
+T|a variable
+T|a JSON object
+T|an array
+T|a string
+T|a loop
+T|an if statement
+T|a class
+T|a method
+T|the input
+T|the output
+T|the request
+T|the response
+T|the endpoint
+T|a query
+T|the schema
+T|the cache
+T|the repo
+T|a commit
+T|the README
+T|edge cases
+T|the docs
+T|a breaking change
+T|the latest version
+T|this file
+T|that line
+T|unit tests
+T|a test case
+T|type errors
+A|run the tests
+A|fix the bug
+A|check the logs
+A|read the docs
+A|write a function
+A|add a test
+A|install the package
+A|update the dependencies
+A|open a pull request
+A|merge the branch
+A|push to the branch
+A|make a commit
+A|review the code
+A|refactor the code
+A|debug the issue
+A|reproduce the bug
+A|handle the error
+A|call the API
+A|parse the input
+A|return early
+A|log the output
+A|restart the server
+A|clear the cache
+A|roll back
+A|deploy to production
+A|rename the variable
+A|add a comment
+A|set a breakpoint
+A|step through it
+A|run it locally
+S|the tests pass
+S|the tests fail
+S|it throws an error
+S|it returns null
+S|this is undefined
+S|the build is broken
+S|it works on my machine
+S|this is a known issue
+S|it is deprecated
+S|the root cause is
+S|the fix is
+S|it times out
+S|this should work
+S|this will break
+S|it compiles
+S|the error message says
+Q|why is this failing
+Q|what does this function do
+Q|how do I fix
+Q|where is this defined
+Q|what does the error say
+Q|what version are you using
+Q|is this a bug
+Q|did you run the tests
+L|by default
+L|in production
+L|at runtime
+L|under the hood
+L|on every request
+L|for each item
+L|in the background
+L|in parallel
+L|at compile time
+L|in the test environment
+M|one at a time
+M|in milliseconds
+M|per second
+M|out of memory
+M|zero or more
+!sample|The tests fail in production. The error message says this is undefined, and the root cause is the config file. Check the logs, fix the bug and run the tests. Then open a pull request, review the code and merge the branch.
+
+@book 3 health | Medicine and health | 4,5,6,7 | Symptoms, care, the body and everyday health. For learning words, not medical advice.
+T|the symptoms
+T|blood pressure
+T|heart rate
+T|a side effect
+T|the treatment
+T|a diagnosis
+T|a fever
+T|a headache
+T|a cough
+T|the immune system
+T|a prescription
+T|over the counter
+T|a blood test
+T|an X-ray
+T|the emergency room
+T|urgent care
+T|a primary care doctor
+T|a specialist
+T|the pharmacist
+T|a physical exam
+T|medical history
+T|a chronic condition
+T|an infection
+T|a virus
+T|bacteria
+T|antibiotics
+T|a vaccine
+T|pain relief
+T|inflammation
+T|body temperature
+T|the heart
+T|the lungs
+T|the brain
+T|blood sugar
+T|cholesterol
+T|a healthy diet
+T|regular exercise
+T|a good night's sleep
+T|mental health
+T|stress
+T|nausea
+T|shortness of breath
+T|chest pain
+T|an allergic reaction
+T|the label
+T|test results
+T|a follow-up appointment
+T|health insurance
+T|a care plan
+T|common symptoms
+A|see a doctor
+A|talk to your doctor
+A|call 911
+A|seek medical attention
+A|take as directed
+A|read the label
+A|ask your pharmacist
+A|get plenty of rest
+A|drink plenty of water
+A|stay hydrated
+A|wash your hands
+A|keep track of
+A|monitor your symptoms
+A|schedule an appointment
+A|get a second opinion
+A|eat a balanced diet
+A|get vaccinated
+S|symptoms include
+S|it can cause
+S|it is caused by
+S|it may help
+S|this is common
+S|it usually goes away
+S|most people recover
+S|risk factors include
+S|it can be treated
+S|it is contagious
+S|it is not contagious
+S|there is no cure
+S|this is not medical advice
+Q|what are the symptoms
+Q|is it serious
+Q|how is it treated
+Q|how long does it last
+Q|when should I see a doctor
+Q|is it safe
+Q|what causes it
+L|in some cases
+L|in rare cases
+L|over time
+L|if symptoms get worse
+L|as needed
+L|with or without
+M|once a day
+M|twice a day
+M|a few days
+M|a week or two
+M|beats per minute
+M|degrees Fahrenheit
+!sample|A fever, a cough and a headache are common symptoms of a virus. Most people recover in a week or two. Get plenty of rest and drink plenty of water. If symptoms get worse, or you have chest pain or shortness of breath, seek medical attention.
+
+@book 4 construction | Construction | 0,1,2,3 | Framing, concrete, permits, crews and the job site.
+T|the foundation
+T|the framing
+T|the job site
+T|the crew
+T|the materials
+T|the inspection
+T|a building permit
+T|the building code
+T|the plans
+T|the estimate
+T|the scope of work
+T|a change order
+T|the contract
+T|the general contractor
+T|a subcontractor
+T|a load bearing wall
+T|the roof
+T|the rafters
+T|the trusses
+T|floor joists
+T|a header
+T|the studs
+T|the sheathing
+T|the siding
+T|the drywall
+T|insulation
+T|the subfloor
+T|concrete
+T|rebar
+T|the footings
+T|the slab
+T|a retaining wall
+T|the plumbing
+T|the electrical
+T|the HVAC system
+T|the inspector
+T|the site plan
+T|the lumber
+T|a nail gun
+T|a circular saw
+T|a level
+T|a tape measure
+T|safety glasses
+T|a hard hat
+T|the punch list
+T|the final walkthrough
+T|a moisture barrier
+T|the drainage
+T|the excavation
+T|the windows
+T|the doors
+T|the trim
+T|the cabinets
+T|the flooring
+A|pull a permit
+A|pour the concrete
+A|frame the walls
+A|schedule the inspection
+A|order the materials
+A|check for level
+A|measure twice and cut once
+A|square it up
+A|set the forms
+A|strip the forms
+A|hang drywall
+A|tape and mud
+A|run the wire
+A|rough in
+A|finish out
+A|clean up the site
+A|wear your PPE
+A|call before you dig
+A|get a quote
+A|sign the change order
+S|it passed inspection
+S|it failed inspection
+S|it is not to code
+S|it is out of plumb
+S|it is out of square
+S|the materials are on site
+S|we are on schedule
+S|we are behind schedule
+S|it needs to cure
+S|the weather delayed us
+S|it is structurally sound
+Q|what is the timeline
+Q|how much will it cost
+Q|do we need a permit
+Q|when can we start
+Q|who is the inspector
+L|on center
+L|on site
+L|per the plans
+L|before the inspection
+L|after the pour
+L|by the end of the day
+M|square feet
+M|linear feet
+M|cubic yards
+M|board feet
+M|per square foot
+M|two by four
+!sample|We need to pull a permit before we pour the concrete. The crew will set the forms, and the materials are on site. Schedule the inspection by the end of the day. If it passed inspection, we can frame the walls and we are on schedule.
+
+@book 5 marketing | Marketing and web design | 9 | Pages, brands, audiences, campaigns and the numbers behind them.
+T|the landing page
+T|the home page
+T|a call to action
+T|the target audience
+T|the brand
+T|the logo
+T|the color palette
+T|the font
+T|the layout
+T|the header
+T|the footer
+T|the navigation
+T|a button
+T|the hero section
+T|a contact form
+T|the user experience
+T|a wireframe
+T|a mockup
+T|the style guide
+T|mobile friendly
+T|responsive design
+T|page speed
+T|search engine optimization
+T|keywords
+T|the conversion rate
+T|the click through rate
+T|an email list
+T|a newsletter
+T|social media
+T|a content calendar
+T|a blog post
+T|the headline
+T|the copy
+T|an A/B test
+T|analytics
+T|website traffic
+T|a marketing campaign
+T|the budget
+T|the funnel
+T|leads
+T|a value proposition
+T|testimonials
+T|a case study
+T|a product launch
+T|brand awareness
+T|engagement
+T|paid ads
+T|organic reach
+T|a domain name
+T|web hosting
+T|a clear headline
+W|needs
+A|know your audience
+A|keep it simple
+A|drive traffic
+A|build trust
+A|grab attention
+A|tell a story
+A|test the headline
+A|track the results
+A|grow your list
+A|post consistently
+A|optimize for mobile
+A|add a call to action
+A|update the copy
+A|launch the campaign
+A|learn more
+A|get in touch
+A|book a call
+A|sign up now
+A|shop now
+A|start your free trial
+S|less is more
+S|it converts well
+S|the bounce rate is high
+S|it ranks on the first page
+S|the numbers are up
+S|the numbers are down
+Q|who is the target audience
+Q|what is the goal
+Q|what makes you different
+Q|how do we measure success
+L|above the fold
+L|on mobile
+L|on desktop
+L|across all channels
+L|in the long run
+M|per month
+M|per click
+M|return on investment
+M|cost per lead
+M|percent increase
+!sample|Know your audience and keep it simple. The landing page needs a clear headline, a value proposition and a call to action above the fold. Test the headline, optimize for mobile and track the results. In the long run, testimonials build trust and drive traffic.
+
+@book 6 aviation | Aviation | 6,7 | The ramp, fuel, weather, crews and getting aircraft in and out.
+T|the aircraft
+T|the pilot
+T|the ramp
+T|the runway
+T|the taxiway
+T|the hangar
+T|the control tower
+T|air traffic control
+T|the flight crew
+T|the passengers
+T|the tail number
+T|the flight plan
+T|the weather briefing
+T|visibility
+T|the ceiling
+T|wind speed
+T|the altimeter setting
+T|jet fuel
+T|avgas
+T|the fuel truck
+T|a fuel order
+T|deicing fluid
+T|a tug
+T|a tow bar
+T|chocks
+T|the wing tips
+T|the propeller
+T|the engines
+T|the landing gear
+T|a preflight inspection
+T|the checklist
+T|ground power
+T|the departure time
+T|the arrival time
+T|a quick turn
+T|an overnight
+T|a transient aircraft
+T|the FBO
+T|the terminal
+T|a NOTAM
+T|the FAA
+T|a safety briefing
+T|foreign object debris
+T|hand signals
+T|hearing protection
+A|chock the wheels
+A|fuel the aircraft
+A|top off the tanks
+A|check the fuel for water
+A|tow the aircraft
+A|guide it in
+A|clear the ramp
+A|call the tower
+A|file a flight plan
+A|check the weather
+A|brief the crew
+A|walk the wing
+A|deice the aircraft
+A|plug in ground power
+A|load the bags
+A|do a FOD walk
+S|the aircraft is fueled
+S|cleared for takeoff
+S|cleared to land
+S|we are delayed
+S|weather is below minimums
+S|the ramp is clear
+S|the fuel is clean
+S|it is on time
+S|the crew is on board
+Q|how much fuel do you need
+Q|what time is departure
+Q|is it a quick turn
+Q|do you need ground power
+Q|are you staying overnight
+L|on final
+L|on the ramp
+L|wheels up
+L|after landing
+L|before departure
+M|gallons of jet fuel
+M|knots
+M|nautical miles
+M|feet above ground level
+M|degrees Celsius
+!sample|The aircraft is on final. Clear the ramp and guide it in, then chock the wheels and plug in ground power. It is a quick turn, so fuel the aircraft, check the fuel for water and brief the crew before departure.
+
+@book 7 business | Money and business | 0,1 | Invoices, budgets, payroll, clients and the bottom line.
+T|the invoice
+T|the budget
+T|the client
+T|the customer
+T|the price
+T|the cost
+T|the deadline
+T|the due date
+T|a payment
+T|a deposit
+T|a refund
+T|the receipt
+T|the balance
+T|cash flow
+T|revenue
+T|profit
+T|expenses
+T|the bottom line
+T|a discount
+T|the bank account
+T|a credit card
+T|the interest rate
+T|a loan
+T|taxes
+T|payroll
+T|the paycheck
+T|a pay stub
+T|gross pay
+T|net pay
+T|overtime
+T|the balance sheet
+T|the income statement
+T|the quarter
+T|the fiscal year
+T|a business plan
+T|the vendor
+T|a contract
+T|the terms
+T|a quote
+T|a purchase order
+T|inventory
+T|small business
+T|the market
+T|the competition
+T|a spreadsheet
+T|the report
+T|a meeting
+T|the agenda
+T|the action items
+T|the deposit
+A|send the invoice
+A|pay the invoice
+A|follow up on
+A|set a budget
+A|track expenses
+A|review the numbers
+A|cut costs
+A|raise prices
+A|file taxes
+A|balance the books
+A|sign the contract
+A|close the deal
+A|schedule a meeting
+A|send a reminder
+A|make a payment
+S|it is past due
+S|it is paid in full
+S|we are over budget
+S|we are under budget
+S|sales are up
+S|sales are down
+S|the payment went through
+S|the payment failed
+Q|when is it due
+Q|what is the total
+Q|how much do I owe
+Q|can we afford it
+Q|what is the return
+L|on time
+L|in advance
+L|year over year
+L|after taxes
+L|before taxes
+M|per hour
+M|per year
+M|the total amount
+M|half up front
+M|net 30
+M|each quarter
+!sample|Send the invoice to the client on time. The due date is net 30, and half up front is the deposit. Track expenses and review the numbers each quarter, because cash flow is the bottom line. If it is past due, send a reminder.

@@ -1,0 +1,230 @@
+# Glyphrain thought families, draft 1 (v1.4).
+# A designed map of meaning: 32 families, each with sub-families. Family order = how common such
+# features are expected to be (my estimate), so the commonest families get the fewest strokes.
+# A real build sorts every feature label (from Neuronpedia) into the nearest family and sub-family;
+# the bottom two quadrants (group, exact feature) are numbered per model and learned in training mode.
+# Format: @family <name> | <blurb>   then   <sub-family> | <example feature> ; <example feature>
+@family Word pieces | Parts of words and the next few letters: prefixes, endings, spelling, capitals.
+Word endings | the ending -ing on a verb ; plural -s on a noun
+Word starts | the prefix un- or re- ; the first piece of a long name
+Spelling and letters | a single letter on its own ; a word being spelled out
+Capitals | a capitalised word mid-sentence ; text in all caps
+Repeats | a word repeated from earlier in the text ; copying a name seen before
+Rare words | an uncommon or made-up word ; a long technical term
+@family Grammar | How a sentence is put together.
+Subjects | the subject of the sentence ; a pronoun such as she or they
+Verbs and tense | a verb in the past tense ; a verb about to come
+Linking words | and, but, so joining two ideas ; which or that starting a clause
+Articles | the or a before a noun ; a noun phrase about to start
+Prepositions | in, on or at before a place ; of joining two nouns
+Sentence end | the sentence is about to finish ; a new sentence starts
+@family Layout and punctuation | Commas, quotes, lists, line breaks and headings.
+Commas and pauses | a comma before a new clause ; a pause in a list
+Quotes | inside quotation marks ; a quote is about to close
+Brackets | inside parentheses ; a closing bracket is due
+Lists | a bullet point ; the next item in a numbered list
+Line breaks and headings | a new paragraph ; a heading or title line
+Tables and markup | a table cell ; markdown such as bold or links
+@family Conversation | Turns, the user, the assistant and the shape of a chat.
+The user's turn | text written by the user ; the user asking for something
+The assistant's turn | the start of the model's reply ; the model talking about itself
+Greetings and thanks | hello or thanks ; a polite sign-off
+Instructions | a request to do a task ; a rule the reply must follow
+Format asks | a request for a list or a short answer ; a word limit
+Turn end | the reply is wrapping up ; an offer to help further
+@family Numbers | Digits, counts, amounts and positions.
+Digits | a digit inside a longer number ; the next digit in a sequence
+Counting | first, second, third ; counting items one by one
+Amounts | a price or quantity ; a percentage
+Ranges | from one number to another ; about or roughly a number
+Ordinals and rank | the top item ; last place
+Units | metres, kilograms, seconds ; a unit about to follow a number
+@family Time | Dates, times, order of events and tense.
+Dates | a year ; a month and day
+Clock time | a time of day ; morning or evening
+Durations | for three hours ; how long something takes
+Order of events | before and after ; then, next, finally
+Past and future | something that already happened ; a plan for later
+Frequency | always, often, never ; every week
+@family People | Persons, roles and groups of people.
+Names of people | a first name ; a family name
+Roles and jobs | a doctor or teacher ; a manager or boss
+Family | parents and children ; a sibling or partner
+Groups | a team or crowd ; a nationality or group of people
+Pronouns and reference | who he or she refers to ; the person mentioned before
+Age and life stage | a child ; an older adult
+@family Places | Locations, geography and space.
+Countries and cities | a country name ; a capital city
+Buildings and rooms | a house or office ; a kitchen or hallway
+Nature places | a river or mountain ; the sea
+Directions | north or left ; up and down
+Distance and size of space | near or far ; a big open area
+Addresses and maps | a street address ; coordinates or a map
+@family Feelings | Emotion, mood and tone.
+Happy and warm | joy or excitement ; affection
+Sad and hurt | grief or loss ; disappointment
+Angry | frustration ; outrage
+Fear and worry | anxiety ; danger felt
+Surprise | shock ; an unexpected turn
+Tone of voice | sarcasm ; a formal or casual tone
+@family Thinking and reasoning | Steps of a reasoning chain.
+Because and so | a cause ; a result that follows
+If and then | a condition ; what happens if it holds
+Plans | a plan with steps ; working out what to do next
+Checking | double-checking an answer ; spotting a mistake
+Examples | for example ; a case that illustrates a rule
+Conclusions | therefore ; the final answer
+@family Questions and doubt | Asking, not knowing and degrees of certainty.
+Question words | what, why, how ; which one
+Yes or no questions | a question that wants yes or no ; a confirm request
+Uncertainty | maybe or perhaps ; the model is unsure
+Confidence | certainly ; a firm claim
+Unknowns | information that is missing ; an unanswered question
+Guesses and estimates | a rough guess ; an estimate with a range
+@family Not and but | Negation, contrast and exceptions.
+Negation | not or never ; a denial
+Contrast | but or however ; on the other hand
+Exceptions | except for ; unless
+Opposites | hot versus cold ; an antonym coming
+Correction | actually, it is the other way ; fixing an earlier claim
+Refusal words | I won't ; cannot or must not
+@family Comparison | More, less, same and different.
+More and less | bigger or smaller ; more than
+Best and worst | the best one ; the least
+Same and similar | the same as ; like or alike
+Different | different from ; a change from before
+Ranking lists | top three ; ordered by size
+Trade-offs | pros and cons ; a cost against a benefit
+@family Actions and motion | Doing, moving and changing.
+Moving | walking, running, travelling ; arriving
+Making | building or creating ; cooking or writing
+Changing | becoming ; turning into
+Giving and taking | sending or receiving ; buying or selling
+Starting and stopping | begin ; end or quit
+Helping and harming | to help someone ; to damage something
+@family Things and materials | Physical objects and what they are made of.
+Tools and devices | a hammer or phone ; a machine
+Clothes | a shirt or shoes ; wearing something
+Materials | wood, metal, plastic ; fabric
+Vehicles | a car or plane ; a bike
+Containers | a box or bottle ; filling something
+Colours and shapes | red or blue ; round or square
+@family Nature | Plants, animals, weather and the land.
+Animals | a dog or bird ; wild animals
+Plants | a tree or flower ; growing crops
+Weather | rain or wind ; hot and cold days
+Earth and sky | the sun and moon ; stars
+Elements | water and fire ; air
+Seasons and climate | winter ; a changing climate
+@family Body and health | The body, illness and care.
+Body parts | the heart or hand ; the brain
+Illness | a fever or infection ; a symptom
+Medicine | a drug or dose ; a treatment
+Care | a hospital ; a nurse or doctor visit
+Fitness and food for health | exercise ; a diet
+Mind and sleep | stress ; sleep and rest
+@family Food and home | Eating, cooking and daily life.
+Food | bread or fruit ; a meal
+Drink | coffee or water ; a drink order
+Cooking | a recipe step ; baking
+Home life | cleaning ; chores
+Shopping | a store ; a shopping list
+Celebrations | a birthday ; a holiday
+@family Money and trade | Prices, payment, markets and economy.
+Prices | a cost ; cheap or expensive
+Payment | paying a bill ; an invoice
+Markets | stocks ; supply and demand
+Saving and debt | a loan ; savings
+Business deals | a contract ; a negotiation
+Economy | inflation ; jobs and wages
+@family Work and organisations | Jobs, companies, teams and projects.
+Companies | a company name ; a startup
+Projects | a deadline ; a milestone
+Meetings | a meeting ; an agenda
+Hiring and roles | a job posting ; a promotion
+Customers | a client ; customer support
+Processes | a workflow ; an approval step
+@family Code | Programming languages, syntax and software.
+Syntax | an open bracket in code ; indentation
+Names in code | a variable name ; a function name
+Languages | Python ; JavaScript
+Errors and tests | an error message ; a failing test
+Data and files | JSON ; a file path
+Systems | a server ; a database
+@family Math | Equations, formulas and proofs.
+Arithmetic | adding ; multiplying
+Algebra | a variable x ; solving an equation
+Geometry | an angle ; a triangle
+Statistics | an average ; probability
+Proof | a step in a proof ; a theorem
+Notation | a symbol in LaTeX ; a subscript
+@family Science and tech | Physics, chemistry, biology and engineering.
+Physics | energy ; gravity
+Chemistry | an element ; a reaction
+Biology | cells ; genes
+Engineering | a circuit ; a structure under load
+Computing | a chip ; memory and speed
+Space | a planet ; a rocket
+@family Language and translation | Other languages and talk about words.
+Other languages | French text ; Chinese text
+Translation | translating a phrase ; the same word in another language
+Word meanings | a definition ; a synonym
+Writing style | formal wording ; slang
+Names of languages | English ; Spanish
+Sounds and rhyme | a rhyme ; a sound pattern
+@family Stories and art | Fiction, music, art and media.
+Characters | a hero ; a villain
+Plot | a twist ; the ending
+Music | a song ; rhythm
+Visual art | a painting ; a photo
+Film and games | a movie ; a video game
+Poetry | a line of verse ; a metaphor
+@family Sport and play | Sports, games and competition.
+Sports | football ; a race
+Scores | a score ; winning and losing
+Games and puzzles | chess ; a riddle
+Players and teams | a player ; a coach
+Rules of play | a foul ; a turn
+Training | practice ; getting stronger
+@family Law and rules | Laws, rights, permission and policy.
+Laws | a statute ; a court
+Rights | freedom of speech ; privacy
+Permission | allowed ; forbidden
+Policy | terms of service ; a company rule
+Crime | theft ; an arrest
+Contracts and claims | an agreement ; a dispute
+@family Society and politics | Government, history and public life.
+Government | an election ; a president
+History | a war ; an empire
+Religion and belief | a faith ; a ritual
+Culture | a tradition ; a festival
+News | a headline ; a report
+Public issues | a protest ; a debate
+@family Safety and care | Risk, harm, refusals and caution.
+Danger | a weapon ; a hazard
+Harm to people | violence ; self-harm topics
+Caution | a warning ; be careful
+Refusal | declining a request ; saying it cannot help
+Privacy and secrets | a password ; personal data
+Wellbeing | support resources ; checking someone is okay
+@family Truth and sources | Facts, claims, evidence and citing.
+Facts | a factual claim ; a known statistic
+Evidence | a study shows ; data supports
+Sources | a citation ; according to
+Rumours and errors | a false claim ; a myth
+Opinions | I think ; a view
+Quotes from others | someone said ; reported speech
+@family Abstract ideas | Big general ideas that fit no single topic.
+Good and bad | goodness ; evil
+Freedom and control | control ; independence
+Change and stability | progress ; staying the same
+Parts and wholes | a piece of ; all of
+Possibility | possible ; impossible
+Meaning and purpose | a goal ; why it matters
+@family Unsorted | Features with no clear label yet. Readers learn these by sight.
+Mixed meaning | fires on several unrelated things ; no clear pattern
+Position | the start of the text ; a fixed place in the context
+Dense features | fires on almost everything ; background activity
+Rare features | fires very rarely ; a narrow trigger
+Unlabelled | label still missing ; low-confidence label
+Other | anything else ; overflow

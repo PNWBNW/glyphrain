@@ -1,5 +1,13 @@
 """
-Glyphrain v1.2 - glyph codebook (reference code)
+Glyphrain v1.4 - glyph codebook (reference code)
+
+v1.4: words moved to their own square glyphs (see phrasebooks/build_books.py),
+so the whole 20-bit upright alphabet is free for features. The class split
+below is kept for reference; a v1.4 feature id is read as a path:
+    family = top-right (Q0), sub-family = top-left (Q1),
+    group = bottom-right (Q2), feature = bottom-left (Q3),
+each index i stored as the i-th 5-bit value sorted by (stroke count, value).
+See thoughts/families.json for the draft family names.
 
 v1.2: the stroke slots are rebalanced to 2 horizontal, 2 vertical and
 1 diagonal per quadrant, so the alphabet splits evenly:

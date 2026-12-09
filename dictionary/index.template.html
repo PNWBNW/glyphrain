@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphrain dictionary v1.4</title>
+<meta name="claude:search" content="A dictionary series for Glyphrain. Volume 0 explains how the gold square word glyphs are built; Volume T teaches the thin upright thought glyphs, with an anatomy diagram, a table of the marks that change from row to row, an atlas of 32 thought families and 192 sub-families with practice quizzes and a random glyph reader; and seven volumes (Everyday, Coding, Medicine and health, Construction, Marketing and web design, Aviation, Money and business) list every phrase glyph in that book with search, a detail panel and a practice quiz. The top band shows a row of squares that expands into a paragraph, and a writing pad at the foot turns any text into squares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a primer: patient, exact, a little proud of the script
+   IDEA a boxed set of pocket dictionaries on a shelf; each spine opens one volume
+   PICTURE a row of gold square glyphs that opens into the paragraph it stands for
+   COLOUR the Glyphrain forest night band, gold words, each book its own corner colour; white or deep green pages below
+   TYPE Archivo for display, Inter for text
+   LAYOUT shelf and row in the band, then the open volume, then a writing pad */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1714);--ink:light-dark(#0c231d,#e4efe9);--mut:light-dark(#4a5e57,#a3b6ae);--rule:light-dark(#d4e0da,#22362f);--panel:light-dark(#eef5f1,#10221d);--acc:light-dark(#9a6a00,#f2c14e);--night:#06140f;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+button,input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--night);color:#e9f5ef}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.hero h1{font-size:clamp(34px,4.4vw,52px);font-weight:800}
+.hero p{color:#cfe6db}
+.shelf{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.spine{min-height:44px;width:58px;height:150px;border:0;border-radius:5px 5px 2px 2px;cursor:pointer;color:#06140f;font:600 13px/1.1 Inter,sans-serif;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;text-align:left;box-shadow:inset -6px 0 0 rgba(0,0,0,.18),inset 0 -10px 0 rgba(255,255,255,.18);transition:transform .2s}
+.spine b{font-family:Archivo,sans-serif;font-size:15px}
+.spine[aria-pressed=true]{transform:rotate(180deg) translateY(16px);outline:2px solid #fff;outline-offset:2px}
+.stage{background:radial-gradient(120% 90% at 50% 0%,#0d2a20,#06140f 70%);border:1px solid #173328;border-radius:12px;padding:clamp(14px,2.4vw,26px)}
+.row{display:flex;flex-wrap:wrap;gap:6px;min-height:80px}
+.row svg{width:clamp(46px,5.6vw,64px);height:auto}
+.row .g{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:92px;text-align:center}
+.row .g span{font-size:11.5px;line-height:1.2;color:#cfe6db;opacity:0;transition:opacity .25s}
+.row.open .g span{opacity:1}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 6px;color:#a9c7b9;font-size:14px}
+.stat b{display:block;font-family:Archivo,sans-serif;font-size:28px;color:#fff;line-height:1.1}
+.para{font-size:18px;line-height:1.5;color:#fff;margin:12px 0 0;max-width:none;min-height:3em}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.hero .btn{background:var(--gold);color:#06140f;border-color:var(--gold)}
+.hero .btn.ghost{background:transparent;color:#dff2e8;border-color:#24473a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vol-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
+.mark{width:84px;height:100px;background:var(--night);border-radius:10px;padding:8px}
+.kicker{font-size:14px;color:var(--mut);margin:0 0 2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.tools input{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.chip{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.card{background:var(--night);color:#e9f5ef;border:2px solid transparent;border-radius:9px;padding:8px 6px 8px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.card svg{width:54px;height:auto}
+.card span{font-size:12.5px;line-height:1.25}
+.card[aria-pressed=true]{border-color:var(--gold)}
+.detail{background:var(--panel);border-radius:12px;padding:18px;position:sticky;top:16px}
+.detail svg{width:120px;height:auto;background:var(--night);border-radius:10px;padding:10px;display:block;margin-bottom:12px}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:14.5px}
+.detail dt{color:var(--mut)}.detail dd{margin:0}
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;background:var(--night);border-radius:12px;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:middle}
+td svg{width:44px;height:auto;background:var(--night);border-radius:6px;padding:4px;display:block}
+.tw{overflow-x:auto;margin:10px 0 18px}
+.quiz{background:var(--panel);border-radius:12px;padding:18px;margin-top:16px}
+.quiz .q{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.quiz .q svg{width:110px;height:auto;background:var(--night);border-radius:10px;padding:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px}
+.opts button{min-height:48px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;padding:8px 12px}
+.opts button.ok{background:#1f7a52;color:#fff;border-color:#1f7a52}.opts button.no{background:#b3402a;color:#fff;border-color:#b3402a}
+textarea{width:100%;min-height:110px;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.pad .stage{margin-top:12px}
+.tfig{min-height:300px}.tfig>svg{position:static;width:100%;height:auto;max-height:420px}
+.subs{display:grid;gap:8px;margin-top:8px}
+.sub{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:8px}
+.sub.hit{outline:2px solid var(--acc)}
+.sub svg{width:40px;height:56px;background:var(--night);border-radius:6px;padding:3px;margin:0}
+.sub b{display:block;font-size:14.5px}.sub span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
+.card svg[viewBox="0 0 100 140"]{width:40px}
+.small{font-size:13.5px;color:var(--mut)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
+@media(max-width:860px){.hero .wrap,.split,.anat{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media(max-width:600px){.spine{width:40px;height:118px;font-size:12px}.spine b{font-size:13px}.vol-head{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.spine,.row .g span{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>The Glyphrain dictionary</h1>
+    <p>Each gold square stands for a whole phrase from one book, and a short row of them opens into a paragraph. The thin upright glyphs are the model's thoughts. Start with Volume 0 for how the squares are built, Volume T to read the thoughts, or pick a phrase book from the shelf.</p>
+    <div class="shelf" id="shelf" role="group" aria-label="Volumes"></div>
+  </div>
+  <div class="stage">
+    <div class="row" id="hrow" aria-live="polite"></div>
+    <div class="stat" id="hstat"></div>
+    <div class="bar"><button class="btn" id="expand" type="button" aria-pressed="false">Expand into words</button><button class="btn ghost" id="labels" type="button" aria-pressed="false">Show each glyph's phrase</button></div>
+    <p class="para" id="hpara"></p>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="vol"><div class="wrap" id="volbody"></div></section>
+<section class="band pad" id="write" style="background:var(--panel)"><div class="wrap">
+  <h2>Write with all seven books</h2>
+  <p>Type anything. Each sentence is written with the fewest glyphs it can find across every book, and a word that no book has is spelled out five letters to a glyph.</p>
+  <textarea id="pad" spellcheck="false" aria-label="Text to write in glyphs">The tests fail in production, so check the logs. Then take a look at the landing page and send the invoice to the client on time.</textarea>
+  <div class="stage"><div class="row open" id="prow"></div><div class="stat" id="pstat"></div><p class="para" id="ppara"></p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const DATA=/*__BOOKS__*/null;
+const COL={1:'#f2c14e',2:'#7fd1ff',3:'#ff8f8f',4:'#ffb35c',5:'#d7a2ff',6:'#8fe3c0',7:'#e8e07a'};
+const TCOL='#e9f5ef',GOLD='#f2c14e';
+const SLOTS=DATA.slots,QS=[[-1,-1],[1,-1],[-1,1],[1,1]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=m=>{let n=0;while(m){n+=m&1;m>>>=1}return n};
+const RANK=[];for(let m=1;m<1<<20;m++)if(pc(m)<=3)RANK.push(m);RANK.sort((a,b)=>pc(a)-pc(b)||a-b);
+const mk=a=>a.reduce((m,s)=>m|1<<s,0);
+const SPELL=mk(DATA.spell_mark),MORE=mk(DATA.spell_more),CS=DATA.charset;
+const TYPES=DATA.types,TORDER=['S','Q','A','L','T','M','W'];
+const BOOKS=DATA.books.map(b=>({...b,m:mk(b.mark),list:b.entries.map(([t,r,p])=>{const low=RANK[r];return{t,r,p,book:b.id,q:[mk(b.mark),mk(TYPES[t].mark),low&1023,low>>>10],w:words(p)}})}));
+function words(s){return(s.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*/g)||[]).map(w=>w.toLowerCase().replace('’',"'"))}
+const INDEX=new Map(),BYQ=new Map();let MAXL=1;
+for(const b of BOOKS)for(const e of b.list){const k=e.w.join(' ');if(!INDEX.has(k))INDEX.set(k,[]);INDEX.get(k).push(e);BYQ.set(e.q.join('.'),e);MAXL=Math.max(MAXL,e.w.length)}
+const bookOf=id=>BOOKS.find(b=>b.id===id);
+
+/* ---- drawing ---- */
+function glyph(q,o={}){
+  const S=100,H=40,c=50,sw=o.sw||5,pause=o.pause||0,bc=o.mono||COL[o.book]||GOLD,tc=o.mono||TCOL,gc=o.mono||GOLD;
+  const colors=[bc,tc,gc,gc];
+  let s=`<svg viewBox="0 0 100 118" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="square" stroke-width="${sw}" aria-hidden="true">`;
+  s+=`<rect x="${c-H}" y="${c-H}" width="${2*H}" height="${2*H}" stroke="${gc}" stroke-opacity=".22" stroke-width="2"/>`;
+  s+=`<path d="M${c-H} ${c}H${c+H}M${c} ${c-H}V${c+H}" stroke="${o.mono||'#cfe6db'}" stroke-opacity=".75"/>`;
+  q.forEach((m,qi)=>{const[sx,sy]=QS[qi];let d='';SLOTS.forEach((sl,i)=>{if(m>>i&1)d+=`M${c+sx*sl[0]*H} ${c+sy*sl[1]*H}L${c+sx*sl[2]*H} ${c+sy*sl[3]*H}`});if(d)s+=`<path d="${d}" stroke="${o.hi===qi?'#fff':colors[qi]}"/>`});
+  const y=c+H+9;
+  if(pause===1)s+=`<path d="M${c+H} ${y-2}l-6 8" stroke="${gc}"/>`;
+  if(pause===2)s+=`<rect x="${c-3}" y="${y-1}" width="6" height="6" fill="${gc}" stroke="none"/>`;
+  if(pause===3)s+=`<path d="M${c-6} ${y-5}q6-6 12 0q0 4-6 6" stroke="${gc}" stroke-width="3"/><rect x="${c-3}" y="${y+5}" width="6" height="5" fill="${gc}" stroke="none"/>`;
+  return s+'</svg>';
+}
+
+/* ---- encode and decode ---- */
+function spell(w){const out=[];for(let i=0;i<w.length;i+=5){let v=0;[...w.slice(i,i+5)].forEach((ch,k)=>{let x=CS.indexOf(ch);if(x<=0)x=CS.indexOf('-');v+=x*2**(6*k)});out.push([i?MORE:SPELL,v%1024,Math.floor(v/1024)%1024,Math.floor(v/1048576)])}return out}
+function unspell(q){const v=q[1]+q[2]*1024+q[3]*1048576;let s='';for(let k=0;k<5;k++)s+=CS[Math.floor(v/2**(6*k))%64];return s.replace(/ +$/,'')}
+function encode(text,prefer){
+  const toks=text.match(/[A-Za-z0-9]+(?:['’/\-][A-Za-z0-9]+)*|[.,?!;:]/g)||[];
+  const w=[],pz={};const P={',':1,';':1,':':1,'.':2,'!':2,'?':3};
+  for(const t of toks){if(P[t]){if(w.length)pz[w.length-1]=P[t]}else w.push(t.toLowerCase().replace('’',"'"))}
+  const n=w.length,best=Array(n+1).fill(null);best[0]={g:0,p:0};
+  const better=(a,b)=>!b||a.g<b.g||(a.g===b.g&&a.p<b.p);
+  for(let i=0;i<n;i++){if(!best[i])continue;
+    for(let j=i+1;j<=Math.min(n,i+MAXL);j++){
+      let cross=false;for(let k=i;k<j-1;k++)if(pz[k]){cross=true;break}if(cross)break;
+      const c=INDEX.get(w.slice(i,j).join(' '));
+      if(c){const e=[...c].sort((a,b)=>(a.book!==prefer)-(b.book!==prefer)||(a.book!==1)-(b.book!==1)||a.book-b.book)[0];
+        const pref=(e.book===prefer?1:e.book===1?.5:0)+.01*(j-i);const v={g:best[i].g+1,p:best[i].p-pref,k:'e',e,i,j};if(better(v,best[j]))best[j]=v}
+      else if(j===i+1){const sp=spell(w[i]);const v={g:best[i].g+sp.length,p:best[i].p+1,k:'s',sp,i,j,word:w[i]};if(better(v,best[j]))best[j]=v}
+    }}
+  const out=[];let j=n;
+  while(j>0){const b=best[j],pause=pz[b.j-1]||0;
+    if(b.k==='e')out.push({q:b.e.q,pause,e:b.e,label:b.e.p,book:b.e.book});
+    else{const gs=b.sp.map((q,x)=>({q,pause:x===b.sp.length-1?pause:0,label:x?'…':b.word,book:0}));out.push(...gs.reverse())}
+    j=b.i}
+  return out.reverse();
+}
+function decode(row){const parts=[];for(const g of row){const q=g.q;
+  if(q[0]===MORE&&parts.length)parts[parts.length-1]+=unspell(q);
+  else if(q[0]===SPELL)parts.push(unspell(q));
+  else{const e=BYQ.get(q.join('.'));parts.push(e?e.p:'(?)')}
+  if(g.pause)parts[parts.length-1]+=[,',','.','?'][g.pause]}
+  return parts.join(' ').replace(/(^|[.?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase())}
+function rowHTML(row){return row.map(g=>`<div class="g">${glyph(g.q,{book:g.book,pause:g.pause,mono:g.book?null:'#cfe6db'})}<span>${esc(g.label)}</span></div>`).join('')}
+
+
+/* ---- Volume T: thought glyphs ---- */
+const TH=/*__THOUGHTS__*/null,FAMS=TH.families;
+const ORD32=[...Array(32).keys()].sort((a,b)=>pc(a)-pc(b)||a-b);
+const QCOL=['#7fd1ff','#ffd98a','#d7a2ff','#ff8f8f'],THINK='#b9f0d2';
+const QNAME=['Family','Sub-family','Group','Feature'];
+// upright geometry, same as the share page and reference renderer: quadrant 0 top right, 1 top left, 2 bottom right, 3 bottom left
+const UX=50,UT=10,UB=130,ARM=30,BAND=30,UBASE=[[0,0,ARM,0],[0,BAND,ARM,BAND],[ARM/2,0,ARM/2,BAND],[ARM,0,ARM,BAND],[0,0,ARM,BAND]];
+const upt=(q,dx,dy)=>[UX+((q===0||q===2)?1:-1)*dx,(q===0||q===1)?UT+dy:UB-dy];
+const tid=(f,s,g,x)=>(ORD32[f]<<15)|(ORD32[s]<<10)|(ORD32[g]<<5)|ORD32[x];
+const famOf=id=>ORD32.indexOf(id>>15&31),subOf=id=>ORD32.indexOf(id>>10&31),grpOf=id=>ORD32.indexOf(id>>5&31),featOf=id=>ORD32.indexOf(id&31);
+function upright(id,o={}){
+  const sw=o.sw||5,show=o.show||[1,1,1,1],col=q=>o.color?QCOL[q]:(o.col||THINK);
+  let s=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-width="${sw}" aria-hidden="true"><g opacity="${o.op||1}">`;
+  s+=`<line x1="${UX}" y1="${UT}" x2="${UX}" y2="${UB}" stroke="${o.color?'#cfe6db':(o.col||THINK)}"/>`;
+  let first=null;
+  for(let q=0;q<4;q++){if(!show[q])continue;let d='';for(let k=0;k<5;k++){if(!((id>>(19-(q*5+k)))&1))continue;const b=UBASE[k],a=upt(q,b[0],b[1]),c=upt(q,b[2],b[3]);d+=`M${a[0]} ${a[1]}L${c[0]} ${c[1]}`;if(!first)first=[a,c]}
+    if(d)s+=`<path d="${d}" stroke="${col(q)}"${o.dim&&o.dim[q]?' stroke-opacity=".3"':''}/>`}
+  if(o.trend&&first){const mx=(first[0][0]+first[1][0])/2,my=(first[0][1]+first[1][1])/2;s+=`<line x1="${mx}" y1="${my}" x2="${mx+11}" y2="${my-15*o.trend}" stroke="#f2fff8" stroke-width="${sw*.6}"/>`}
+  if(o.band!=null){const ny=UT+15+o.band*30;s+=`<line x1="${UX-10}" y1="${ny}" x2="${UX+10}" y2="${ny}" stroke="#f2fff8" stroke-width="${sw*.6}"/>`}
+  return s+'</g></svg>';
+}
+let tSel=0,tQuery='',tq=null,tRead=null;
+function volT(){
+  const ex=tid(20,1,5,9);
+  const slotRows=['Flat stroke at the outer end','Flat stroke lower down','Short upright in the middle','Upright at the outer edge','Diagonal'].map((n,k)=>`<tr><td>${upright(1<<(19-k),{col:THINK})}</td><td>${k+1}</td><td>${n}</td></tr>`).join('');
+  const F0=tid(1,2,3,4);
+  const markRows=[
+    [upright(F0,{op:.35}),'Faint','A weak feature: the model barely uses it this step'],
+    [upright(F0,{sw:7}),'Bright and thick','A strong feature: one of the loudest this step'],
+    [upright(F0,{trend:1}),'Branch tilting up','Rising: stronger than the step before'],
+    [upright(F0,{trend:-1}),'Branch tilting down','Fading: weaker than the step before'],
+    [upright(F0,{band:0}),'Notch high on the stem','Read from a shallow layer (25% deep)'],
+    [upright(F0,{band:3}),'Notch low on the stem','Read from a deep layer (85% deep)'],
+    [upright(F0,{col:'#ff9d84'}),'Coral glyph','A thought you boosted with a tap'],
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  return `<div class="vol-head"><div class="mark">${upright(ex,{color:true,sw:6})}</div><div><p class="kicker">Volume T · 32 families · 192 sub-families · map version ${esc(TH.version)}</p><h2 style="margin:0">Thoughts</h2><p style="margin:6px 0 0">The thin upright glyphs in the rain are the model's thoughts: one glyph per feature it is using. This volume teaches you to read them from the top down.</p></div></div>
+  <div class="anat"><div class="fig tfig" role="img" aria-label="An upright thought glyph with its four quadrants coloured: top right is the family, top left the sub-family, bottom right the group, bottom left the exact feature">${anatT(ex)}</div>
+  <div><h3 style="margin-top:0">Read it like a street address</h3>
+  <p><b style="color:${QCOL[0]}">Top right, the family.</b> The broad kind of thought, such as Numbers, Feelings or Code. Learn these 32 first; they get you most of the way.</p>
+  <p><b style="color:${QCOL[1]}">Top left, the sub-family.</b> Narrows it down: inside Numbers, is it digits, prices or units?</p>
+  <p><b style="color:${QCOL[2]}">Bottom right, the group,</b> and <b style="color:${QCOL[3]}">bottom left, the exact feature.</b> These number the features inside a sub-family. They differ from model to model, so you pick them up as you go, with training labels that fade as you learn.</p>
+  <p>The example is <b>${esc(FAMS[20].name)}</b> › <b>${esc(FAMS[20].subs[1].name)}</b>, group ${6}, feature ${10}. The commonest families and sub-families get the fewest strokes, the same rule the phrase books use.</p></div></div>
+  <h3>Five stroke slots in every quadrant</h3><p>Each quadrant has two flat strokes, two uprights and a diagonal, so a thought glyph has 20 slots, or 20 bits: 1,048,576 shapes, enough for the widest feature dictionaries.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Slot</th><th>Stroke, drawn in the top-right quadrant</th></tr></thead><tbody>${slotRows}</tbody></table></div>
+  <h3>Marks that change from row to row</h3><p>A column keeps the same glyph while its feature stays in play. What changes are these marks, and the lines between columns: white for one idea feeding another, solid coral for a push toward a phrase, dashed blue for a push against it.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Looks like</th><th>Means</th></tr></thead><tbody>${markRows}</tbody></table></div>
+  <h3>The 32 families</h3>
+  <div class="tools"><input id="tq" type="search" placeholder="Search families, sub-families and examples" aria-label="Search the thought families" value="${esc(tQuery)}"><button class="btn" id="tpractise" type="button" data-lv="1">Practise families</button><button class="btn" id="tpractise2" type="button" data-lv="2">Practise sub-families</button><button class="btn" id="tread" type="button">Read a random thought</button></div>
+  <div id="tquiz"></div><div id="treadout"></div>
+  <div class="split"><div class="grid" id="tgrid"></div><aside class="detail" id="tdetail" aria-live="polite"></aside></div>
+  <p class="small" style="margin-top:16px">${esc(TH.note)}</p>`;
+}
+function anatT(id){
+  const L=(x,y,t,c,a)=>`<text x="${x}" y="${y}" fill="${c}" font-size="13" font-family="Inter,sans-serif" text-anchor="${a}">${esc(t)}</text>`;
+  return `<svg viewBox="0 0 360 260" aria-hidden="true"><g transform="translate(110 20) scale(1.55)">${upright(id,{color:true,sw:4,trend:1,band:1}).replace('<svg','<svg width="100" height="140"')}</g>
+  ${L(270,62,'Family',QCOL[0],'start')}${L(90,62,'Sub-family',QCOL[1],'end')}${L(270,206,'Group',QCOL[2],'start')}${L(90,206,'Feature',QCOL[3],'end')}
+  ${L(180,252,'Stem with layer notch, rising branch','#cfe6db','middle')}</svg>`;
+}
+function tMatch(f){const q=tQuery.trim().toLowerCase();if(!q)return true;return (f.name+' '+f.blurb+' '+f.subs.map(s=>s.name+' '+s.eg.join(' ')).join(' ')).toLowerCase().includes(q)}
+function fillT(){
+  const g=document.getElementById('tgrid');const list=FAMS.map((f,i)=>({f,i})).filter(x=>tMatch(x.f));
+  g.innerHTML=list.length?list.map(({f,i})=>`<button class="card" type="button" data-f="${i}" aria-pressed="${tSel===i}">${upright(tid(i,0,0,0),{show:[1,0,0,0],col:THINK})}<span>${esc(f.name)}</span></button>`).join(''):`<p class="small">No family matches that.</p>`;
+  if(list.length&&!list.some(x=>x.i===tSel))tSel=list[0].i;
+  tDetail();
+}
+function tDetail(){
+  const f=FAMS[tSel],q=tQuery.trim().toLowerCase();
+  document.getElementById('tdetail').innerHTML=`${upright(tid(tSel,0,0,0),{show:[1,0,0,0],color:true})}<p class="kicker">Family ${tSel+1} of 32 · ${pc(ORD32[tSel])?pc(ORD32[tSel])+' stroke'+(pc(ORD32[tSel])===1?'':'s')+' top right':'empty top-right quadrant'}</p><h3 style="margin:0 0 6px">${esc(f.name)}</h3><p style="font-size:14.5px">${esc(f.blurb)}</p>
+  <div class="subs">${f.subs.map((s,j)=>`<div class="sub${q&&(s.name+' '+s.eg.join(' ')).toLowerCase().includes(q)?' hit':''}">${upright(tid(tSel,j,0,0),{show:[1,1,0,0],color:true,sw:6})}<div><b>${esc(s.name)}</b><span>${esc(s.eg.join('; '))}</span></div></div>`).join('')}</div>`;
+}
+function tQuiz(lv){
+  const fi=Math.floor(Math.random()*32);let ans,opts,id;
+  if(lv===1){ans=fi;opts=[fi];while(opts.length<4){const o=Math.floor(Math.random()*32);if(!opts.includes(o))opts.push(o)}id=tid(fi,0,0,0)}
+  else{ans=Math.floor(Math.random()*6);opts=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,4);if(!opts.includes(ans))opts[0]=ans;id=tid(fi,ans,0,0)}
+  opts.sort(()=>Math.random()-.5);tq={...(tq||{right:0,tries:0}),lv,fi,ans,opts,id,done:false,pick:null};drawTQ();
+}
+function drawTQ(){const el=document.getElementById('tquiz');if(!tq){el.innerHTML='';return}
+  const lab=o=>tq.lv===1?FAMS[o].name:FAMS[tq.fi].subs[o].name;
+  el.innerHTML=`<div class="quiz"><div class="q">${upright(tq.id,{show:tq.lv===1?[1,0,0,0]:[1,1,0,0],col:THINK})}<div><h3 style="margin:0">${tq.lv===1?'Which family is this?':`Which sub-family of ${esc(FAMS[tq.fi].name)} is this?`}</h3><p class="small" style="margin:4px 0 0">${tq.lv===1?'Look at the top-right quadrant only.':'The top-right quadrant gives the family; read the top-left one.'} ${tq.right} right of ${tq.tries}.</p></div></div>
+  <div class="opts">${tq.opts.map((o,i)=>`<button type="button" data-ti="${i}" class="${tq.done?(o===tq.ans?'ok':o===tq.pick?'no':''):''}">${esc(lab(o))}</button>`).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" type="button" id="tqnext">${tq.done?'Next glyph':'Skip'}</button><button class="btn" type="button" id="tqend">Stop practising</button></div></div>`;
+}
+function readRandom(){
+  const id=tid(Math.floor(Math.random()*32),Math.floor(Math.random()*6),Math.floor(Math.random()*32),Math.floor(Math.random()*32)),f=famOf(id),s=subOf(id),fam=FAMS[f],sub=fam.subs[s];
+  const parts=[`<b style="color:${QCOL[0]}">${esc(fam.name)}</b>`,sub?`<b style="color:${QCOL[1]}">${esc(sub.name)}</b>`:`<b style="color:${QCOL[1]}">sub-family ${s+1}</b> (not named in this draft)`,`<b style="color:${QCOL[2]}">group ${grpOf(id)+1}</b>`,`<b style="color:${QCOL[3]}">feature ${featOf(id)+1}</b>`];
+  document.getElementById('treadout').innerHTML=`<div class="quiz"><div class="q">${upright(id,{color:true})}<div><h3 style="margin:0 0 6px">A random thought glyph</h3><p style="margin:0">${parts.join(' › ')}</p><p class="small" style="margin:6px 0 0">${sub?`Features here would include things like ${esc(sub.eg.join(' or '))}.`:'This draft names the first 6 sub-families of each family; the real map fills all 32 from the model’s own feature labels.'}</p></div></div><div class="bar" style="margin-top:10px"><button class="btn" type="button" id="tread2">Another one</button><button class="btn" type="button" id="treadend">Close</button></div></div>`;
+}
+function onT(e){
+  const c=e.target.closest('.card[data-f]');if(c){tSel=+c.dataset.f;document.querySelectorAll('#tgrid .card').forEach(x=>x.setAttribute('aria-pressed',x===c));tDetail();return true}
+  const id=e.target.id;
+  if(id==='tpractise'){tQuiz(1);return true}if(id==='tpractise2'){tQuiz(2);return true}
+  if(id==='tqnext'){tQuiz(tq.lv);return true}if(id==='tqend'){tq=null;drawTQ();return true}
+  if(id==='tread'||id==='tread2'){readRandom();return true}if(id==='treadend'){document.getElementById('treadout').innerHTML='';return true}
+  const o=e.target.closest('.opts button[data-ti]');if(o&&tq&&!tq.done){tq.pick=tq.opts[+o.dataset.ti];tq.done=true;tq.tries++;if(tq.pick===tq.ans)tq.right++;drawTQ();return true}
+  return false;
+}
+
+/* ---- shelf and hero ---- */
+const VOLS=[{key:'v0',name:'How the marks work',id:0,no:'0',c:'#e9f5ef'},{key:'thoughts',name:'Thoughts',id:0,no:'T',c:'#8fe0b8'}].concat(BOOKS.map((b,i)=>({key:b.key,name:b.name,id:b.id,no:String(i+1),c:COL[b.id]})));
+let cur='v0',open=false,showLab=false,sel=null,tfilter='all',query='';
+document.getElementById('shelf').innerHTML=VOLS.map(v=>`<button class="spine" type="button" data-k="${v.key}" style="background:${v.c}" aria-pressed="false"><b>${v.no}</b>&nbsp; ${esc(v.name)}</button>`).join('');
+const sampleBook=()=>bookOf(VOLS.find(v=>v.key===cur).id||1);
+function hero(){
+  const b=sampleBook(),row=encode(b.sample,b.id),hr=document.getElementById('hrow');
+  hr.innerHTML=rowHTML(row);hr.classList.toggle('open',showLab);
+  const nw=words(b.sample).length;
+  document.getElementById('hstat').innerHTML=`<div><b>${row.length}</b>glyphs</div><div><b>${nw}</b>words</div><div><b>${(nw/row.length).toFixed(1)}</b>words per glyph</div><div><b>${esc(b.name)}</b>book</div>`;
+  document.getElementById('hpara').textContent=open?decode(row):'';
+  document.getElementById('expand').textContent=open?'Fold back into glyphs':'Expand into words';
+  document.getElementById('expand').setAttribute('aria-pressed',open);
+  document.getElementById('labels').setAttribute('aria-pressed',showLab);
+}
+document.getElementById('expand').onclick=()=>{open=!open;hero()};
+document.getElementById('labels').onclick=()=>{showLab=!showLab;hero()};
+
+/* ---- Volume 0 ---- */
+const SLOTNAMES=['outer side, near half','outer side, far half','outer edge, near half','outer edge, far half','inner upright, near half','inner upright, far half','inner bar, near half','inner bar, far half','long diagonal','cross diagonal'];
+function vol0(){
+  const all=[1023,1023,1023,1023];
+  const ex=bookOf(2).list.find(e=>e.t==='A');
+  const slotRows=SLOTNAMES.map((n,i)=>`<tr><td>${glyph([1<<i,0,0,0],{mono:'#f2c14e'})}</td><td>${i}</td><td>${n}</td></tr>`).join('');
+  const bookRows=BOOKS.map(b=>`<tr><td>${glyph([b.m,0,0,0],{book:b.id})}</td><td>${esc(b.name)}</td><td>${b.list.length}</td></tr>`).join('');
+  const typeRows=TORDER.map(t=>`<tr><td>${glyph([0,mk(TYPES[t].mark),0,0],{mono:TCOL})}</td><td>${esc(TYPES[t].name)}</td><td>${esc(eg(t))}</td></tr>`).join('');
+  return `<p class="kicker">Volume 0</p><h2>How the marks work</h2>
+  <p>Thoughts in the rain are thin upright glyphs on one stem; Volume T teaches those. Words are squares with a cross through the middle, so you can tell the two apart at a glance. A square has four corners, and each corner has a job.</p>
+  <div class="anat"><div class="fig" id="anat" role="img" aria-label="A square glyph with its four corners labelled: top left is the book, top right is the phrase type, the bottom two corners are the phrase"></div>
+  <div><h3 style="margin-top:0">Reading one square</h3>
+  <p><b style="color:${COL[2]}">Top left, the book.</b> One simple mark says which phrase book to read it by, and it is drawn in that book's colour.</p>
+  <p><b>Top right, the type.</b> Statement, question, action, link, thing, measure or single word.</p>
+  <p><b style="color:var(--acc)">Bottom half, the phrase.</b> The most common phrases in each group get the fewest strokes, so the glyphs you see most are the easiest to learn.</p>
+  <p>The example is <b>${esc(ex.p)}</b> from Coding: diagonal corner for Coding, backslash for an action, one stroke below because it is the most used action in that book.</p></div></div>
+  <h3>Ten stroke slots in every corner</h3><p>Each corner is a small square with half-length strokes on a three by three grid of points, so a square glyph has 40 slots, or 40 bits, against 20 for a thought glyph.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Slot</th><th>Stroke, drawn in the top-left corner</th></tr></thead><tbody>${slotRows}</tbody></table></div>
+  <h3>Book marks</h3><div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Book</th><th>Entries</th></tr></thead><tbody>${bookRows}</tbody></table></div>
+  <h3>Type marks</h3><div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Type</th><th>Most used in Everyday</th></tr></thead><tbody>${typeRows}</tbody></table></div>
+  <h3>Pauses and spelled words</h3>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:1})}</td><td>A tick under the right corner is a comma.</td></tr>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:2})}</td><td>A dot underneath ends a sentence.</td></tr>
+  <tr><td>${glyph(bookOf(1).list[0].q,{book:1,pause:3})}</td><td>A hook and dot ends a question.</td></tr>
+  <tr><td>${glyph(spell('glyph')[0],{mono:'#cfe6db'})}</td><td>An X in the top-left corner means the word is spelled, five letters to a glyph. An X with an upright carries on the same word.</td></tr></tbody></table></div>
+  <p class="small">These are starter books, version ${esc(DATA.version)}. Their phrases were hand-picked and ranked as a stand-in; the real books get rebuilt from the model's own answers. A book is frozen once made, so a row of glyphs always reads the same.</p>`;
+}
+function eg(t){const e=bookOf(1).list.find(x=>x.t===t);return e?e.p:''}
+function drawAnat(){const f=document.getElementById('anat');if(!f)return;const ex=bookOf(2).list.find(e=>e.t==='A');
+  const W=f.clientWidth,H=f.clientHeight,sz=Math.min(W*.62,H*.8),x=(W-sz)/2,y=(H-sz*1.18)/2+10;
+  const lab=(tx,ty,t,c,a)=>`<text x="${tx}" y="${ty}" fill="${c}" font-size="${W<420?12:14}" font-family="Inter,sans-serif" text-anchor="${a}">${esc(t)}</text>`;
+  f.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g transform="translate(${x} ${y}) scale(${sz/100})">${glyph(ex.q,{book:2,sw:4}).replace('<svg','<svg width="100" height="118"')}</g>
+  ${lab(x-8,y+sz*.18,'Book',COL[2],'end')}${lab(x+sz+8,y+sz*.18,'Type',TCOL,'start')}${lab(x-8,y+sz*.72,'Phrase',GOLD,'end')}${lab(x+sz+8,y+sz*.72,'Phrase',GOLD,'start')}</svg>`}
+
+/* ---- topic volumes ---- */
+function volN(b){
+  const n=VOLS.find(v=>v.key===b.key).no;
+  return `<div class="vol-head"><div class="mark">${glyph([b.m,0,0,0],{book:b.id})}</div><div><p class="kicker">Volume ${n} · ${b.list.length} entries · book version ${esc(DATA.version)}</p><h2 style="margin:0">${esc(b.name)}</h2><p style="margin:6px 0 0">${esc(b.blurb)}</p></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search this volume" aria-label="Search this volume" value="${esc(query)}">
+  <div class="bar" role="group" aria-label="Phrase type">${['all',...TORDER.filter(t=>b.list.some(e=>e.t===t))].map(t=>`<button class="chip" type="button" data-t="${t}" aria-pressed="${tfilter===t}">${t==='all'?'All':esc(TYPES[t].name)}</button>`).join('')}</div>
+  <button class="btn" id="practice" type="button">Practise</button></div>
+  <div id="quiz"></div>
+  <div class="split"><div class="grid" id="grid"></div><aside class="detail" id="detail" aria-live="polite"></aside></div>`;
+}
+function fillGrid(b){
+  const q=query.trim().toLowerCase();
+  const list=b.list.filter(e=>(tfilter==='all'||e.t===tfilter)&&(!q||e.p.toLowerCase().includes(q)));
+  document.getElementById('grid').innerHTML=list.length?list.map(e=>`<button class="card" type="button" data-k="${e.q.join('.')}" aria-pressed="${sel===e}">${glyph(e.q,{book:b.id})}<span>${esc(e.p)}</span></button>`).join(''):`<p class="small">Nothing in this volume matches that. Try the writing pad below, which uses every book.</p>`;
+  detail(b);
+}
+function detail(b){
+  const e=sel&&sel.book===b.id?sel:b.list[0];
+  const also=(INDEX.get(e.w.join(' '))||[]).filter(x=>x.book!==b.id).map(x=>bookOf(x.book).name);
+  const nb=pc(e.q[2])+pc(e.q[3]);
+  document.getElementById('detail').innerHTML=`${glyph(e.q,{book:b.id})}<h3 style="margin:0 0 10px">${esc(e.p)}</h3><dl>
+  <dt>Book</dt><dd>${esc(b.name)}, top-left corner</dd>
+  <dt>Type</dt><dd>${esc(TYPES[e.t].name)}, top-right corner</dd>
+  <dt>Rank</dt><dd>${e.r+1} of ${b.list.filter(x=>x.t===e.t).length} ${esc(TYPES[e.t].name)} entries</dd>
+  <dt>Phrase</dt><dd>${nb} stroke${nb>1?'s':''} in the bottom half</dd>
+  ${also.length?`<dt>Also in</dt><dd>${esc(also.join(', '))}</dd>`:''}</dl>`;
+}
+
+/* ---- practice ---- */
+let qz=null;
+function quiz(b){
+  const pool=TORDER.flatMap(t=>b.list.filter(e=>e.t===t).slice(0,12));
+  const ans=pool[Math.floor(Math.random()*pool.length)];
+  const opts=[ans];while(opts.length<4){const o=pool[Math.floor(Math.random()*pool.length)];if(!opts.includes(o))opts.push(o)}
+  opts.sort(()=>Math.random()-.5);
+  qz=qz||{right:0,tries:0};qz.ans=ans;qz.opts=opts;qz.done=false;drawQuiz(b);
+}
+function drawQuiz(b){const el=document.getElementById('quiz');if(!qz){el.innerHTML='';return}
+  el.innerHTML=`<div class="quiz"><div class="q">${glyph(qz.ans.q,{book:b.id})}<div><h3 style="margin:0">Which phrase is this?</h3><p class="small" style="margin:4px 0 0">Drawn from the most common entries of each type. ${qz.right} right of ${qz.tries}.</p></div></div>
+  <div class="opts">${qz.opts.map((o,i)=>`<button type="button" data-i="${i}" class="${qz.done?(o===qz.ans?'ok':o===qz.pick?'no':''):''}">${esc(o.p)}</button>`).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" type="button" id="qnext">${qz.done?'Next glyph':'Skip'}</button><button class="btn" type="button" id="qend">Stop practising</button></div></div>`;
+}
+
+/* ---- render a volume ---- */
+function show(key,push){
+  cur=VOLS.some(v=>v.key===key)?key:'v0';sel=null;tfilter='all';query='';qz=null;tq=null;open=false;
+  document.querySelectorAll('.spine').forEach(s=>s.setAttribute('aria-pressed',s.dataset.k===cur));
+  const vb=document.getElementById('volbody');
+  if(cur==='v0'){vb.innerHTML=vol0();drawAnat()}else if(cur==='thoughts'){vb.innerHTML=volT();fillT()}else{const b=bookOf(VOLS.find(v=>v.key===cur).id);vb.innerHTML=volN(b);fillGrid(b)}
+  hero();if(push&&location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
+}
+document.getElementById('shelf').onclick=e=>{const s=e.target.closest('.spine');if(s){show(s.dataset.k,true);document.getElementById('vol').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+document.getElementById('volbody').addEventListener('click',e=>{
+  if(cur==='v0')return;if(cur==='thoughts'){onT(e);return}const b=bookOf(VOLS.find(v=>v.key===cur).id);
+  const c=e.target.closest('.card');if(c){sel=BYQ.get(c.dataset.k);document.querySelectorAll('.card').forEach(x=>x.setAttribute('aria-pressed',x===c));detail(b);return}
+  const t=e.target.closest('.chip');if(t){tfilter=t.dataset.t;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===t));fillGrid(b);return}
+  if(e.target.id==='practice'){quiz(b);return}
+  if(e.target.id==='qend'){qz=null;drawQuiz(b);return}
+  if(e.target.id==='qnext'){quiz(b);return}
+  const o=e.target.closest('.opts button');if(o&&qz&&!qz.done){qz.pick=qz.opts[+o.dataset.i];qz.done=true;qz.tries++;if(qz.pick===qz.ans)qz.right++;drawQuiz(b)}
+});
+document.getElementById('volbody').addEventListener('input',e=>{if(e.target.id==='tq'){tQuery=e.target.value;fillT();return}if(e.target.id==='q'){query=e.target.value;fillGrid(bookOf(VOLS.find(v=>v.key===cur).id))}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&k!==cur)show(k,false)});
+const ro=new ResizeObserver(drawAnat);ro.observe(document.getElementById('volbody'));
+
+/* ---- writing pad ---- */
+function pad(){const t=document.getElementById('pad').value,row=encode(t,null),nw=words(t).length;
+  document.getElementById('prow').innerHTML=rowHTML(row);
+  const used=[...new Set(row.filter(g=>g.book).map(g=>bookOf(g.book).name))];const sp=row.filter(g=>!g.book).length;
+  document.getElementById('pstat').innerHTML=`<div><b>${row.length}</b>glyphs</div><div><b>${nw}</b>words</div><div><b>${sp}</b>spelled</div><div><b>${used.length}</b>books used</div>`;
+  document.getElementById('ppara').textContent=row.length?decode(row):'';}
+document.getElementById('pad').addEventListener('input',pad);
+
+document.getElementById('foot').textContent=`Glyphrain dictionary v1.4 · thought map ${TH.version}, 32 families and 192 sub-families · phrase books version ${DATA.version}, ${BOOKS.reduce((a,b)=>a+b.list.length,0)} entries across ${BOOKS.length} books · ${DATA.note}`;
+show(location.hash.slice(1)||'v0',false);pad();
+}
+</script>
+</body>
+</html>
