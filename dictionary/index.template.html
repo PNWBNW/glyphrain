@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain dictionary v1.4</title>
-<meta name="claude:search" content="A dictionary series for Glyphrain. Volume 0 explains how the gold square word glyphs are built; Volume T teaches the thin upright thought glyphs, with an anatomy diagram, a table of the marks that change from row to row, an atlas of 32 thought families and 192 sub-families with practice quizzes and a random glyph reader; and seven volumes (Everyday, Coding, Medicine and health, Construction, Marketing and web design, Aviation, Money and business) list every phrase glyph in that book with search, a detail panel and a practice quiz. The top band shows a row of squares that expands into a paragraph, and a writing pad at the foot turns any text into squares.">
+<title>Glyphrain dictionary v1.5</title>
+<meta name="claude:search" content="A dictionary series for Glyphrain. Volume 0 explains how the gold square word glyphs are built; Volume T teaches the thin upright thought glyphs, Volume L explains their layer notches, branches and brightness, with an anatomy diagram, a table of the marks that change from row to row, an atlas of 32 thought families and 192 sub-families with practice quizzes and a random glyph reader; and seven volumes (Everyday, Coding, Medicine and health, Construction, Marketing and web design, Aviation, Money and business) list every phrase glyph in that book with search, a detail panel and a practice quiz. The top band shows a row of squares that expands into a paragraph, and a writing pad at the foot turns any text into squares.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,6 +90,13 @@ textarea{width:100%;min-height:110px;font-size:16px;padding:12px;border-radius:1
 .sub b{display:block;font-size:14.5px}.sub span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
 .card svg[viewBox="0 0 100 140"]{width:40px}
 .small{font-size:13.5px;color:var(--mut)}
+.lstrip{display:grid;grid-template-columns:repeat(34,minmax(0,1fr));gap:2px;margin:8px 0 0;max-width:760px}
+.lstrip i{height:26px;border-radius:3px;background:var(--panel);border:1px solid var(--rule);font:600 11px/24px Inter,sans-serif;font-style:normal;text-align:center;color:#06140f}
+.lstrip i.rd,.lstrip i.on{background:#8fe0b8;border-color:#8fe0b8}
+.lcol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin:10px 0 18px}
+.lcolg{display:flex;flex-direction:column;gap:4px;background:var(--night);border-radius:12px;padding:12px 14px}
+.lcolg svg{width:52px;height:auto}
+@media(max-width:600px){.lstrip i{font-size:0}.lcol{grid-template-columns:minmax(0,1fr)}.lcolg{flex-direction:row;flex-wrap:wrap}}
 footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
 @media(max-width:860px){.hero .wrap,.split,.anat{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
 @media(max-width:600px){.spine{width:40px;height:118px;font-size:12px}.spine b{font-size:13px}.vol-head{grid-template-columns:minmax(0,1fr)}}
@@ -100,7 +107,7 @@ footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
 <header class="band hero"><div class="wrap">
   <div>
     <h1>The Glyphrain dictionary</h1>
-    <p>Each gold square stands for a whole phrase from one book, and a short row of them opens into a paragraph. The thin upright glyphs are the model's thoughts. Start with Volume 0 for how the squares are built, Volume T to read the thoughts, or pick a phrase book from the shelf.</p>
+    <p>Each gold square stands for a whole phrase from one book, and a short row of them opens into a paragraph. The thin upright glyphs are the model's thoughts. Start with Volume 0 for how the squares are built, Volume T to read the thoughts, Volume L for the layer notches and branches on them, or pick a phrase book from the shelf.</p>
     <div class="shelf" id="shelf" role="group" aria-label="Volumes"></div>
   </div>
   <div class="stage">
@@ -217,10 +224,10 @@ function volT(){
   const markRows=[
     [upright(F0,{op:.35}),'Faint','A weak feature: the model barely uses it this step'],
     [upright(F0,{sw:7}),'Bright and thick','A strong feature: one of the loudest this step'],
-    [upright(F0,{trend:1}),'Branch tilting up','Rising: stronger than the step before'],
-    [upright(F0,{trend:-1}),'Branch tilting down','Fading: weaker than the step before'],
-    [upright(F0,{band:0}),'Notch high on the stem','Read from a shallow layer (25% deep)'],
-    [upright(F0,{band:3}),'Notch low on the stem','Read from a deep layer (85% deep)'],
+    [upright(F0,{trend:1}),'Branch tilting up','Rising: stronger than the glyph above it'],
+    [upright(F0,{trend:-1}),'Branch tilting down','Fading: weaker than the glyph above it'],
+    [upright(F0,{band:0}),'Notch high on the stem','Read from a shallow layer: layer 9 of 34'],
+    [upright(F0,{band:3}),'Notch low on the stem','Read from a deep layer: layer 29 of 34'],
     [upright(F0,{col:'#ff9d84'}),'Coral glyph','A thought you boosted with a tap'],
   ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   return `<div class="vol-head"><div class="mark">${upright(ex,{color:true,sw:6})}</div><div><p class="kicker">Volume T · 32 families · 192 sub-families · map version ${esc(TH.version)}</p><h2 style="margin:0">Thoughts</h2><p style="margin:6px 0 0">The thin upright glyphs in the rain are the model's thoughts: one glyph per feature it is using. This volume teaches you to read them from the top down.</p></div></div>
@@ -232,7 +239,7 @@ function volT(){
   <p>The example is <b>${esc(FAMS[20].name)}</b> › <b>${esc(FAMS[20].subs[1].name)}</b>, group ${6}, feature ${10}. The commonest families and sub-families get the fewest strokes, the same rule the phrase books use.</p></div></div>
   <h3>Five stroke slots in every quadrant</h3><p>Each quadrant has two flat strokes, two uprights and a diagonal, so a thought glyph has 20 slots, or 20 bits: 1,048,576 shapes, enough for the widest feature dictionaries.</p>
   <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Slot</th><th>Stroke, drawn in the top-right quadrant</th></tr></thead><tbody>${slotRows}</tbody></table></div>
-  <h3>Marks that change from row to row</h3><p>A column keeps the same glyph while its feature stays in play. What changes are these marks, and the lines between columns: white for one idea feeding another, solid coral for a push toward a phrase, dashed blue for a push against it.</p>
+  <h3>Marks that change from row to row</h3><p>A glyph's shape says which idea it is. These marks say how that idea is doing, and Volume L explains them in full. The lines between columns matter too: white for one idea feeding another, solid coral for a push toward a phrase, dashed blue for a push against it.</p>
   <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Looks like</th><th>Means</th></tr></thead><tbody>${markRows}</tbody></table></div>
   <h3>The 32 families</h3>
   <div class="tools"><input id="tq" type="search" placeholder="Search families, sub-families and examples" aria-label="Search the thought families" value="${esc(tQuery)}"><button class="btn" id="tpractise" type="button" data-lv="1">Practise families</button><button class="btn" id="tpractise2" type="button" data-lv="2">Practise sub-families</button><button class="btn" id="tread" type="button">Read a random thought</button></div>
@@ -285,8 +292,71 @@ function onT(e){
   return false;
 }
 
+/* ---- Volume L: layers and branches (v1.5) ---- */
+const LREAD=[9,17,22,29],LNUM=34,LDEPTH=LREAD.map(n=>Math.round(n/LNUM*100));
+const LWHAT=['Word pieces, spelling, grammar and which word just came','Concepts and things: a place, a person, a topic, a mood','Ideas joined together: a fact about a thing, one step of reasoning','Plans for the answer: the next word or phrase about to be said'];
+const LSW=[2.4,3.6,5,6.4],LOP=[.35,.6,.85,1],LSN=['Faint','Dim','Clear','Bright'],LSM=['the model barely uses it','a small part of this step','one of the main ideas this step','one of the loudest ideas this step'];
+const TN={'1':'Rising','0':'Steady','-1':'Fading'};
+let lq=null;
+// a thought glyph with its live marks: s = strength 0..3, t = branch -1/0/1, b = notch 0..3
+const lg=(id,s,t,b,o={})=>upright(id,{sw:LSW[s],op:LOP[s],trend:t,band:b,col:o.col});
+function lStrip(sel){return `<div class="lstrip" role="img" aria-label="The model's ${LNUM} layers, top to bottom; Glyphrain reads layers ${LREAD.join(', ')}">${Array.from({length:LNUM},(_,i)=>{const k=LREAD.indexOf(i+1);return `<i class="${k<0?'':k===sel?'on':'rd'}">${k<0?'':i+1}</i>`}).join('')}</div>`}
+function volL(){
+  const F0=tid(7,0,3,4);
+  const notchRows=LREAD.map((n,k)=>`<tr><td>${lg(F0,3,0,k)}</td><td>${['Top','Second','Third','Bottom'][k]} notch</td><td>Layer ${n} of ${LNUM}, about ${LDEPTH[k]}% deep</td><td>${LWHAT[k]}</td></tr>`).join('');
+  const brRows=[[1,'Branch tilting up','Rising: stronger than the glyph above it in the same column. The idea is gaining weight.'],[0,'No branch','Steady: about as strong as the glyph above it. Small wobbles count as steady.'],[-1,'Branch tilting down','Fading: weaker than the glyph above it. The idea is losing weight, often because it has handed off to the next one.']].map(r=>`<tr><td>${lg(F0,2,r[0],1)}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  const stRows=[0,1,2,3].map(s=>`<tr><td>${lg(F0,s,0,1)}</td><td>${LSN[s]}</td><td>${s===3?'Over 75%':s===2?'45 to 75%':s===1?'15 to 45%':'Under 15%'} of the strongest idea this step: ${LSM[s]}</td></tr>`).join('');
+  // the Dallas to Austin column from the thesis, as Glyphrain would draw it
+  const col=[[tid(7,0,1,2),2,1,0,'Dallas','Places','Layer 9, clear, rising: the city name has just been read'],[tid(27,0,4,1),1,0,0,'Capital, as a seat of government','Society and politics','Layer 9, dim, steady: the word "capital" in its government sense'],[tid(7,0,2,5),3,1,1,'Texas','Places','Layer 17, bright, rising: the model has worked out the state'],[tid(27,0,6,3),3,0,2,'Looking for a state\'s capital','Society and politics','Layer 22, bright, steady: Texas and capital joined into one step'],[tid(7,0,0,9),2,-1,3,'Say Austin','Places','Layer 29, clear, fading: the plan to say the answer, handing off to the word']];
+  const colRows=col.map(c=>`<tr><td>${lg(c[0],c[1],c[2],c[3])}</td><td><b>${esc(c[4])}</b><br><span class="small">${esc(c[5])}</span></td><td>${esc(c[6])}</td></tr>`).join('');
+  return `<div class="vol-head"><div class="mark">${lg(F0,3,1,1)}</div><div><p class="kicker">Volume L · 3 marks · 48 looks for every thought glyph</p><h2 style="margin:0">Layers and branches</h2><p style="margin:6px 0 0">A thought glyph's shape says which idea it is. Three small marks say how that idea is doing right now: the notch says how deep in the model it was read, the branch says whether it is getting stronger or weaker, and the brightness says how strong it is.</p></div></div>
+  <h3>Layers: how deep the thought is</h3>
+  <p>A language model is a stack of layers. Each word the model reads passes through every layer in order, and each layer adds a little more understanding. Gemma 3 4B, the model Glyphrain is built around, has ${LNUM} layers. Glyphrain reads ${LREAD.length} of them, spread from shallow to deep, because reading all ${LNUM} would be more than anyone could follow.</p>
+  ${lStrip(-1)}
+  <p class="small" style="margin-top:6px">Top of the strip is the first layer, where the words come in. Bottom is the last, just before the model picks its next word. The four numbered cells are the layers Glyphrain reads.</p>
+  <h3>The notch: which layer it came from</h3>
+  <p>The short crossbar on the stem is the notch. It sits at one of four heights, and the height matches the layer: higher on the stem means shallower in the model, lower means deeper. Each layer has its own dictionary of features, so the same shape with two different notches is two different features with related meanings.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Notch</th><th>Layer</th><th>What tends to live there</th></tr></thead><tbody>${notchRows}</tbody></table></div>
+  <p class="small">What lives at each depth is a broad pattern seen across many studies of language models, not a rule. Some features at every layer break it. On the share page, the layer setting shows one layer at a time.</p>
+  <h3>The branch: rising or fading</h3>
+  <p>The branch is a short tick that grows from the middle of the glyph's first stroke. It is the one place a thought glyph is allowed to sprout an extra mark, and it is kept for change. It compares the glyph with the one above it in the same column, so reading down a column tells you whether the thought is building up or winding down.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Looks like</th><th>Means</th></tr></thead><tbody>${brRows}</tbody></table></div>
+  <h3>Brightness and thickness: how strong it is now</h3>
+  <p>Brighter, thicker strokes mean a stronger feature. There are four steps, measured against the strongest idea in the same step, so one glance shows which thoughts are carrying the step.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Mark</th><th>Looks like</th><th>Means</th></tr></thead><tbody>${stRows}</tbody></table></div>
+  <p>Four notches, three branches and four strengths make 48 looks for every thought glyph, all without changing its shape.</p>
+  <h3>Reading a whole column</h3>
+  <p>A column is one chain of thought, drawn top to bottom. This is the chain from the thesis's worked example, "the capital of the state containing Dallas is", as Glyphrain would draw it. Watch the notch drop as the thought moves deeper, and the branch turn down once the answer is ready.</p>
+  <div class="lcol"><div class="lcolg" aria-hidden="true">${col.map(c=>lg(c[0],c[1],c[2],c[3])).join('')}</div>
+  <div class="tw" style="margin:0"><table class="stack"><thead><tr><th>Glyph</th><th>Thought</th><th>What its marks say</th></tr></thead><tbody>${colRows}</tbody></table></div></div>
+  <p class="small">The feature names and shapes here are illustrations from the draft thought map. A run on Gemma would find its own features for this chain.</p>
+  <h3>Practise reading the marks</h3>
+  <p>A random glyph appears with its marks. Pick the reading that matches. Look at the notch height, the branch, then the brightness.</p>
+  <div class="bar"><button class="btn" id="lpractise" type="button">Start practising</button></div>
+  <div id="lquiz"></div>
+  <p class="small" style="margin-top:16px">In this version the branch is drawn on the share page, where it compares each glyph with the one above it. The reference pipeline sends the notch and the strength but not the branch yet.</p>`;
+}
+function lRead(s,t,b){return `Layer ${LREAD[b]}, ${TN[t].toLowerCase()}, ${LSN[s].toLowerCase()}`}
+function lQuiz(){
+  const s=Math.floor(Math.random()*4),t=Math.floor(Math.random()*3)-1,b=Math.floor(Math.random()*4),id=tid(Math.floor(Math.random()*32),Math.floor(Math.random()*6),Math.floor(Math.random()*32),Math.floor(Math.random()*32));
+  const key=(a,c,d)=>a+'|'+c+'|'+d,ans=key(s,t,b),seen=new Set([ans]),opts=[[s,t,b]];
+  const tweaks=[[s,-t||1,b],[s,t,(b+1)%4],[(s+2)%4,t,b],[s,t,(b+3)%4],[(s+1)%4,t===1?0:t+1,b],[s,t===-1?0:t-1,(b+2)%4]];
+  for(const o of tweaks.sort(()=>Math.random()-.5)){if(opts.length>=4)break;const k=key(...o);if(!seen.has(k)){seen.add(k);opts.push(o)}}
+  opts.sort(()=>Math.random()-.5);lq={...(lq||{right:0,tries:0}),id,s,t,b,ans,opts,done:false,pick:null};drawLQ();
+}
+function drawLQ(){const el=document.getElementById('lquiz');if(!el)return;if(!lq){el.innerHTML='';return}
+  el.innerHTML=`<div class="quiz"><div class="q">${lg(lq.id,lq.s,lq.t,lq.b)}<div><h3 style="margin:0">What do this glyph's marks say?</h3><p class="small" style="margin:4px 0 0">Ignore the shape; read the notch, the branch and the brightness. ${lq.right} right of ${lq.tries}.</p></div></div>
+  <div class="opts">${lq.opts.map((o,i)=>{const k=o.join('|');return `<button type="button" data-li="${i}" class="${lq.done?(k===lq.ans?'ok':k===lq.pick?'no':''):''}">${esc(lRead(...o))}</button>`}).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" type="button" id="lqnext">${lq.done?'Next glyph':'Skip'}</button><button class="btn" type="button" id="lqend">Stop practising</button></div></div>`;
+}
+function onL(e){
+  const id=e.target.id;
+  if(id==='lpractise'||id==='lqnext'){lQuiz();return}if(id==='lqend'){lq=null;drawLQ();return}
+  const o=e.target.closest('.opts button[data-li]');if(o&&lq&&!lq.done){lq.pick=lq.opts[+o.dataset.li].join('|');lq.done=true;lq.tries++;if(lq.pick===lq.ans)lq.right++;drawLQ()}
+}
+
 /* ---- shelf and hero ---- */
-const VOLS=[{key:'v0',name:'How the marks work',id:0,no:'0',c:'#e9f5ef'},{key:'thoughts',name:'Thoughts',id:0,no:'T',c:'#8fe0b8'}].concat(BOOKS.map((b,i)=>({key:b.key,name:b.name,id:b.id,no:String(i+1),c:COL[b.id]})));
+const VOLS=[{key:'v0',name:'How the marks work',id:0,no:'0',c:'#e9f5ef'},{key:'thoughts',name:'Thoughts',id:0,no:'T',c:'#8fe0b8'},{key:'layers',name:'Layers and branches',id:0,no:'L',c:'#c4e8d6'}].concat(BOOKS.map((b,i)=>({key:b.key,name:b.name,id:b.id,no:String(i+1),c:COL[b.id]})));
 let cur='v0',open=false,showLab=false,sel=null,tfilter='all',query='';
 document.getElementById('shelf').innerHTML=VOLS.map(v=>`<button class="spine" type="button" data-k="${v.key}" style="background:${v.c}" aria-pressed="false"><b>${v.no}</b>&nbsp; ${esc(v.name)}</button>`).join('');
 const sampleBook=()=>bookOf(VOLS.find(v=>v.key===cur).id||1);
@@ -383,15 +453,15 @@ function drawQuiz(b){const el=document.getElementById('quiz');if(!qz){el.innerHT
 
 /* ---- render a volume ---- */
 function show(key,push){
-  cur=VOLS.some(v=>v.key===key)?key:'v0';sel=null;tfilter='all';query='';qz=null;tq=null;open=false;
+  cur=VOLS.some(v=>v.key===key)?key:'v0';sel=null;tfilter='all';query='';qz=null;tq=null;lq=null;open=false;
   document.querySelectorAll('.spine').forEach(s=>s.setAttribute('aria-pressed',s.dataset.k===cur));
   const vb=document.getElementById('volbody');
-  if(cur==='v0'){vb.innerHTML=vol0();drawAnat()}else if(cur==='thoughts'){vb.innerHTML=volT();fillT()}else{const b=bookOf(VOLS.find(v=>v.key===cur).id);vb.innerHTML=volN(b);fillGrid(b)}
+  if(cur==='v0'){vb.innerHTML=vol0();drawAnat()}else if(cur==='thoughts'){vb.innerHTML=volT();fillT()}else if(cur==='layers'){vb.innerHTML=volL()}else{const b=bookOf(VOLS.find(v=>v.key===cur).id);vb.innerHTML=volN(b);fillGrid(b)}
   hero();if(push&&location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
 }
 document.getElementById('shelf').onclick=e=>{const s=e.target.closest('.spine');if(s){show(s.dataset.k,true);document.getElementById('vol').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 document.getElementById('volbody').addEventListener('click',e=>{
-  if(cur==='v0')return;if(cur==='thoughts'){onT(e);return}const b=bookOf(VOLS.find(v=>v.key===cur).id);
+  if(cur==='v0')return;if(cur==='thoughts'){onT(e);return}if(cur==='layers'){onL(e);return}const b=bookOf(VOLS.find(v=>v.key===cur).id);
   const c=e.target.closest('.card');if(c){sel=BYQ.get(c.dataset.k);document.querySelectorAll('.card').forEach(x=>x.setAttribute('aria-pressed',x===c));detail(b);return}
   const t=e.target.closest('.chip');if(t){tfilter=t.dataset.t;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===t));fillGrid(b);return}
   if(e.target.id==='practice'){quiz(b);return}
@@ -411,7 +481,7 @@ function pad(){const t=document.getElementById('pad').value,row=encode(t,null),n
   document.getElementById('ppara').textContent=row.length?decode(row):'';}
 document.getElementById('pad').addEventListener('input',pad);
 
-document.getElementById('foot').textContent=`Glyphrain dictionary v1.4 · thought map ${TH.version}, 32 families and 192 sub-families · phrase books version ${DATA.version}, ${BOOKS.reduce((a,b)=>a+b.list.length,0)} entries across ${BOOKS.length} books · ${DATA.note}`;
+document.getElementById('foot').textContent=`Glyphrain dictionary v1.5 · thought map ${TH.version}, 32 families and 192 sub-families · phrase books version ${DATA.version}, ${BOOKS.reduce((a,b)=>a+b.list.length,0)} entries across ${BOOKS.length} books · ${DATA.note}`;
 show(location.hash.slice(1)||'v0',false);pad();
 }
 </script>

@@ -1,4 +1,12 @@
-# Glyphrain v1.4 reference code
+# Glyphrain v1.5 reference code
+
+## What changed in v1.5
+
+A dictionary-only revision. The share page, reference code, phrase books and thought map are the same as v1.4.
+
+- New Volume L, Layers and branches, in the Glyph dictionary (`dictionary/`). It explains the three marks that change on a thought glyph: the layer notch (which of the 4 read layers, 9, 17, 22 or 29 of Gemma 3 4B's 34, the feature came from, and what tends to live at that depth), the branch (rising, steady or fading against the glyph above it in the same column) and brightness (4 strength steps against the strongest idea in the step). It has a 34-layer strip, the Dallas to Austin chain from thesis section 2.3 drawn as one column, and a practice quiz.
+- Volume T's mark table now points to Volume L and gives the notch layers as layer numbers.
+- Known gap: the reference pipeline sends the notch (`layer_band`) and strength but not the branch, so only the share page draws branches for now.
 
 ## What changed in v1.4
 
@@ -54,7 +62,7 @@ This is a skeleton to build from, not a finished app. Parts are marked
 | phrasebooks/build_books.py | [NEW v1.4] Phrase books and square glyphs: build `books.json`, encode and decode text, mine phrases from a corpus. | Yes (standard library) |
 | phrasebooks/books_src.txt, books.json | The 7 starter books (source and frozen build). | n/a |
 | thoughts/families_src.txt, families.json | [NEW v1.4] Draft family map for upright thought glyphs. | n/a |
-| dictionary/ | [NEW v1.4] Glyph dictionary page and template. | Yes (any browser) |
+| dictionary/ | [NEW v1.4, Volume L in v1.5] Glyph dictionary page and template. | Yes (any browser) |
 | share/ | Shareable thesis page with the v1.4 demo rain, and its template. | Yes (any browser) |
 
 ## Pipeline per token step
