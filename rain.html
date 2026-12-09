@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<!--
+Glyphrain v1.0 - rain renderer (reference code skeleton)
+
+[NEW] Browser canvas that draws frames from glyphrain_pipeline.py.
+Opens a WebSocket to ws://127.0.0.1:8765/rain. With no server running, it
+falls back to a demo feed of made-up frames so the drawing can be checked.
+
+Controls: type a prompt and press Enter. Space = next step (tap mode).
+Tap a glyph = boost that thread. Drag a glyph sideways = dampen it.
+Press and hold = pin it. L = toggle training labels. M = live / tap mode.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphrain v1.0 renderer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #020b06; color: #b8ffd4; font: 14px system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: calc(100vh - 48px); touch-action: none; }
+  #bar { height: 48px; display: flex; gap: 8px; align-items: center; padding: 0 12px; border-top: 1px solid #0f3a22; }
+  #prompt { flex: 1; background: #031a0d; color: #d9ffe8; border: 1px solid #145c33; border-radius: 6px; padding: 8px; }
+  #status { opacity: .7; white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="bar">
+  <input id="prompt" placeholder="Prompt (optional). Enter to send." autocomplete="off">
+  <span id="status">connecting...</span>
+</div>
+<script>
+// ---------- glyph geometry: must match glyph_codebook.py ----------
+const STEM_X = 50, STEM_TOP = 10, STEM_BOTTOM = 130, ARM = 30, BAND = 30;
+const BASE = [[0,0,ARM,0],[0,BAND,ARM,BAND],[0,0,ARM,BAND],[0,BAND,ARM,0],[ARM,0,ARM,BAND]];
+function qpt(q, dx, dy) {
+  const sx = (q === 0 || q === 2) ? 1 : -1, topQ = (q === 0 || q === 1);
+  return [STEM_X + sx * dx, topQ ? STEM_TOP + dy : STEM_BOTTOM - dy];
+}
+function glyphSegments(id, trend, band) {
+  const strokes = [[STEM_X, STEM_TOP, STEM_X, STEM_BOTTOM]], extra = [];
+  let first = null;
+  for (let q = 0; q < 4; q++) for (let s = 0; s < 5; s++) {
+    const bit = (id >> (19 - (q * 5 + s))) & 1;
+    if (!bit) continue;
+    const b = BASE.at(s), a = qpt(q, b[0], b[1]), c = qpt(q, b[2], b[3]);
+    const seg = [a[0], a[1], c[0], c[1]];
+    strokes.push(seg); if (!first) first = seg;
+  }
+  if (trend) {
+    const f = first || strokes[0], mx = (f[0] + f[2]) / 2, my = (f[1] + f[3]) / 2;
+    extra.push([mx, my, mx + 6.3, my - 9 * trend]);
+  }
+  const ny = STEM_TOP + 15 + band * 30;
+  extra.push([STEM_X - 5, ny, STEM_X + 5, ny]);
+  return { strokes, extra };
+}
+function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord) {
+  const { strokes, extra } = glyphSegments(id, trend, band);
+  const alpha = [0.22, 0.45, 0.72, 1][strength], w = [1.6, 2.4, 3.2, 4][strength];
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha; ctx.lineCap = 'round';
+  ctx.strokeStyle = isWord ? '#eafff2' : '#39ff88';
+  ctx.shadowColor = '#39ff88'; ctx.shadowBlur = strength * 4;
+  ctx.lineWidth = w; ctx.beginPath();
+  for (const s of strokes) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
+  ctx.stroke(); ctx.lineWidth = w * 0.6; ctx.beginPath();
+  for (const s of extra) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
+  ctx.stroke();
+  if (isWord) { ctx.lineWidth = w * 0.5; ctx.strokeRect(4, 2, 92, 136); }
+  ctx.restore();
+}
+
+// ---------- state ----------
+const canvas = document.getElementById('rain'), ctx = canvas.getContext('2d');
+const statusEl = document.getElementById('status');
+const ROW = 46, SCALE = 0.26, COLS = 48;
+let history = [];            // frames, newest last
+let showLabels = false, mode = 'tap', ws = null, demo = false;
+function resize() { canvas.width = innerWidth * devicePixelRatio; canvas.height = (innerHeight - 48) * devicePixelRatio; }
+addEventListener('resize', resize); resize();
+
+function colX(col) { return 20 + col * ((canvas.width / devicePixelRatio - 40) / COLS); }
+
+function render() {
+  const W = canvas.width / devicePixelRatio, H = canvas.height / devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = '#020b06'; ctx.fillRect(0, 0, W, H);
+  const rowsVisible = Math.floor((H - 70) / ROW);
+  const frames = history.slice(-rowsVisible);
+  frames.forEach((f, r) => {
+    const y = 10 + r * ROW, age = frames.length - 1 - r, fade = Math.max(0.15, 1 - age * 0.08);
+    // connectors (links) first, under the glyphs
+    ctx.save(); ctx.globalAlpha = 0.35 * fade; ctx.strokeStyle = '#1fd06a'; ctx.lineWidth = 1;
+    const byKey = new Map(f.threads.map(t => [t.key.join(':'), t]));
+    for (const l of f.links) {
+      const a = byKey.get(l.from.join(':')), b = byKey.get(l.to.join(':'));
+      if (!a || !b) continue;
+      ctx.beginPath(); ctx.moveTo(colX(a.col) + 13, y + 18); ctx.lineTo(colX(b.col) + 13, y + 18); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = fade;
+    for (const t of f.threads) {
+      drawGlyph(ctx, t.glyph, colX(t.col), y, SCALE, t.strength, t.trend, t.layer_band, false);
+      if (showLabels && t.label && age === 0) { ctx.fillStyle = '#8fdcb0'; ctx.font = '10px system-ui'; ctx.fillText(t.label, colX(t.col), y + 44); }
+    }
+    ctx.restore();
+  });
+  // word glyphs along the bottom, newest on the right
+  const words = history.slice(-Math.floor(W / 34)).map(f => f.word);
+  words.forEach((w, i) => {
+    drawGlyph(ctx, w.glyph, W - 34 * (words.length - i), H - 52, 0.3, 3, 0, 0, true);
+    if (showLabels && w.text) { ctx.fillStyle = '#d9ffe8'; ctx.font = '10px system-ui'; ctx.fillText(w.text, W - 34 * (words.length - i), H - 6); }
+  });
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+// ---------- input: tap / swipe / hold -> steering ----------
+function threadAt(px, py) {
+  const f = history.at(-1); if (!f) return null;
+  return f.threads.find(t => Math.abs(colX(t.col) + 13 - px) < 14) || null;
+}
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), th: threadAt(e.clientX, e.clientY) }; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || !down.th) { down = null; return; }
+  const dx = e.clientX - down.x, held = performance.now() - down.t;
+  const [layer, feature] = down.th.key;
+  const op = Math.abs(dx) > 40 ? 'dampen' : held > 600 ? 'pin' : 'boost';
+  send({ type: 'steer', layer, feature, mode: op, strength: 4.0 });
+  statusEl.textContent = `${op} thread ${layer}:${feature}`;
+  down = null;
+});
+addEventListener('keydown', e => {
+  if (e.target.id === 'prompt') return;
+  if (e.code === 'Space') { send({ type: 'advance' }); e.preventDefault(); }
+  if (e.key === 'l') showLabels = !showLabels;
+  if (e.key === 'm') { mode = mode === 'tap' ? 'live' : 'tap'; send({ type: 'pace', mode, steps_per_sec: 0.75 }); statusEl.textContent = `mode: ${mode}`; }
+});
+document.getElementById('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) { send({ type: 'prompt', text: e.target.value }); e.target.value = ''; }
+});
+
+// ---------- transport ----------
+function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); else if (demo) demoHandle(msg); }
+function onFrame(f) { history.push(f); if (history.length > 400) history.shift(); }
+try {
+  ws = new WebSocket('ws://127.0.0.1:8765/rain');
+  ws.onopen = () => statusEl.textContent = 'connected: type a prompt';
+  ws.onmessage = e => onFrame(JSON.parse(e.data));
+  ws.onerror = ws.onclose = () => { if (!demo) startDemo(); };
+} catch (err) { startDemo(); }
+
+// ---------- demo feed (made-up frames, no model) ----------
+let demoTimer = null, demoStep = 0, demoThreads = new Map(), boosted = new Map();
+function startDemo() {
+  demo = true; statusEl.textContent = 'demo feed (no model connected)';
+  mode = 'live'; demoTimer = setInterval(demoTick, 700);
+}
+function demoHandle(msg) {
+  if (msg.type === 'advance') demoTick();
+  if (msg.type === 'pace') { clearInterval(demoTimer); if (msg.mode === 'live') demoTimer = setInterval(demoTick, 700); }
+  if (msg.type === 'steer') boosted.set(msg.layer + ':' + msg.feature, msg.mode);
+}
+function demoTick() {
+  demoStep++;
+  for (const [k, t] of demoThreads) { t.v *= 0.82 + Math.random() * 0.3; const m = boosted.get(k); if (m === 'boost') t.v += 0.5; if (m === 'dampen') t.v = 0; if (t.v < 0.12) demoThreads.delete(k); }
+  while (demoThreads.size < 14) {
+    const layer = [9, 17, 22, 29][Math.floor(Math.random() * 4)], feature = Math.floor(Math.random() * 65536);
+    const used = new Set([...demoThreads.values()].map(t => t.col));
+    let col = Math.floor(Math.random() * COLS); while (used.has(col)) col = (col + 1) % COLS;
+    demoThreads.set(layer + ':' + feature, { layer, feature, col, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: (feature * 2654435761) % 1048576 });
+  }
+  const ths = [...demoThreads.values()];
+  const threads = ths.map(t => { const tr = t.v > t.prev * 1.15 ? 1 : t.v < t.prev * 0.85 ? -1 : 0; t.prev = t.v;
+    return { key: [t.layer, t.feature], col: t.col, glyph: t.glyph, strength: Math.min(3, Math.floor(t.v * 3.5)), trend: tr, layer_band: [9, 17, 22, 29].indexOf(t.layer), label: `feature ${t.feature}` }; });
+  const links = [];
+  for (let i = 0; i < 6; i++) { const a = ths.at(Math.floor(Math.random() * ths.length)), b = ths.at(Math.floor(Math.random() * ths.length)); if (a.layer < b.layer) links.push({ from: [a.layer, a.feature], to: [b.layer, b.feature], w: 1 }); }
+  onFrame({ type: 'frame', step: demoStep, threads, links, word: { glyph: Math.floor(Math.random() * 262144), text: 'word' }, end: false });
+}
+</script>
+</body>
+</html>

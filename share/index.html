@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphrain thesis v1.0</title>
+<meta name="claude:search" content="A one-page thesis that proposes Glyphrain, a way to read an open AI model's internal features live as falling glyph rain with no written text. It opens with an animated rain of branching stroke glyphs on a dark green band, then explains the idea, the math, the build pipeline, steering gestures, parts list, limits and a five-phase prototype plan, with sources. Also an interpretability explainer, sparse autoencoder visualizer, neuralese reader, Matrix-style rain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion piece with a technical spine: calm, exact, a little awed
+   IDEA a type specimen for a new script, the way a foundry shows off an alphabet
+   PICTURE live glyph rain: threads fall, coral links compound them, framed word glyphs land at the foot; tap a thread to steer it
+   COLOUR deep forest night band with celadon glyphs and one coral accent; white or deep green pages below; green marks proven, coral marks new
+   TYPE Archivo for display, Inter for text, JetBrains Mono only for code
+   LAYOUT laptop: title and figures left third, rain two thirds; phone: title, rain, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1714);--ink:light-dark(#0c231d,#e4efe9);--mut:light-dark(#4a5e57,#a3b6ae);--rule:light-dark(#d4e0da,#22362f);--panel:light-dark(#eef5f1,#10221d);--acc:light-dark(#c63b22,#ff7a5c);--pro:light-dark(#0f7a55,#5fd3a2);--night:#06140f;--glow:#b9f0d2}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--night);color:#e9f5ef;padding-bottom:28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(20px,3vw,44px);align-items:stretch}
+.hero h1{font-size:clamp(36px,4.6vw,56px);font-weight:800}
+.hook{font-size:clamp(17px,1.6vw,20px);line-height:1.45;color:#cfe6db;margin:18px 0 22px}
+.ver{font-size:14px;color:#8fb3a3;margin-bottom:22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px 18px;border-top:1px solid #1f3b31;padding-top:18px}
+.figs b{display:block;font-family:Archivo,sans-serif;font-size:clamp(24px,2.4vw,30px);color:#fff;line-height:1.1}
+.figs span{font-size:13.5px;color:#a9c7b9;line-height:1.35;display:block;margin-top:4px}
+.stage{display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;min-height:440px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0d2a20,#06140f 70%);border:1px solid #173328;cursor:pointer;touch-action:manipulation}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:#a9c7b9}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto;display:flex;gap:4px;padding:6px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;font-size:14.5px;padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--mut)}
+.scroll a:hover{background:var(--panel);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lede{font-size:18.5px;line-height:1.5}
+.ideas{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ideas li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:14px;background:var(--panel);border-radius:10px}
+.ideas svg{width:44px;height:62px}
+.ideas b{display:block;font-family:Archivo,sans-serif;font-size:17px;margin-bottom:2px}
+.specimen{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:18px 0 6px}
+.specimen figure{margin:0;background:var(--night);border-radius:10px;padding:14px 10px 10px;text-align:center}
+.specimen svg{width:56px;height:78px;display:block;margin:0 auto 8px}
+.specimen figcaption{font-size:13px;color:#cfe6db;line-height:1.35}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;margin:12px 0 18px}
+.math{font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--panel);border-radius:8px;padding:12px 14px;margin:6px 0 16px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor}
+.tag.p{color:var(--pro)}.tag.x{color:var(--acc)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.steps li::before{content:counter(s);font-family:Archivo,sans-serif;font-weight:700;font-size:20px;color:var(--mut)}
+.phases{display:grid;gap:0;margin-top:10px}
+.ph{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:16px;padding:16px 0}
+.ph .no{font-family:Archivo,sans-serif;font-weight:800;font-size:34px;line-height:1;color:var(--pro)}
+.ph b{font-family:Archivo,sans-serif;font-size:18px}
+.gate{margin-left:calc(3.2em + 16px);font-size:14.5px;color:var(--acc);font-weight:600;padding:6px 0 6px 14px;border-left:2px solid var(--acc)}
+pre{overflow-x:auto;font:14px/1.5 "JetBrains Mono",monospace;background:var(--night);color:#d9f3e6;border-radius:10px;padding:16px;margin:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.limits div{padding:14px;border-top:3px solid var(--rule)}
+.limits b{display:block;margin-bottom:4px}
+.src{columns:2 22em;column-gap:40px;padding-left:18px;margin:0}
+.src li{break-inside:avoid;margin-bottom:8px}
+footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
+.alt{background:var(--panel)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}.figs{order:3}.steps{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.hero .copy{display:flex;flex-direction:column;justify-content:space-between}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.fig{min-height:340px}.steps li{grid-template-columns:1.8em minmax(0,1fr)}.steps li .tag{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="copy">
+      <div>
+        <h1>Glyphrain: reading neuralese in real time</h1>
+        <p class="hook">What if you could watch an AI think in its own language, live, as falling glyphs, and steer it with a tap instead of a sentence?</p>
+        <div class="ver">Thesis and build guide, v1.0 · December 2026 · Joshua Day</div>
+      </div>
+      <div class="figs">
+        <div><b>~50</b><span>features active per layer, per word step</span></div>
+        <div><b>1,048,576</b><span>glyphs in the 20-stroke alphabet</span></div>
+        <div><b>~20×</b><span>the information of one word, in 16 glyphs</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="fig" id="fig" role="img" aria-label="Animated glyph rain: columns of branching glyphs fall, coral lines link them, framed word glyphs land at the bottom"><canvas id="rain"></canvas></div>
+      <div class="key">
+        <span><i style="background:#b9f0d2"></i>a column is one feature thread</span>
+        <span><i style="background:#ff7a5c"></i>a link is one idea feeding another</span>
+        <span><i style="background:#fff;height:9px;width:9px;border:1px solid #fff"></i>framed glyph is the word chosen</span>
+        <span>Tap the rain to boost a thread</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+  <a href="#problem">The problem</a><a href="#idea">The idea</a><a href="#glyph">The glyph</a><a href="#math">The math</a><a href="#step">One step</a><a href="#steer">Steering</a><a href="#parts">Parts list</a><a href="#status">Proven vs new</a><a href="#limits">Limits</a><a href="#plan">Plan</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band" id="problem"><div class="wrap two">
+  <div>
+    <h2>AI reasoning is moving out of reach</h2>
+    <p class="lede">A language model does its real work as long lists of numbers inside the network and only turns them into words at the very end. People call that internal state neuralese: the model's own language, which no person can read.</p>
+  </div>
+  <div>
+    <p>Today we watch a model think by reading the words it writes, and that window is narrowing. Research models such as Meta's Coconut (<a href="https://arxiv.org/abs/2412.06769">Hao et al., 2024</a>) skip the words and feed their internal state straight back into themselves. If that spreads, the written trail disappears.</p>
+    <p>Words were never the full picture anyway. A word is about 18 bits, one pick from a few hundred thousand. The state behind it is thousands of numbers per layer, the model weighs options before it commits, and a written explanation can sound right while the real computation took a shortcut.</p>
+    <p><b>Glyphrain asks:</b> can a person learn to read the internal state itself, live, the way a musician reads a score, and answer the model in the same language?</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="idea"><div class="wrap two">
+  <div>
+    <h2>The rain is the answer</h2>
+    <p>Interpretability research already splits a model's internal state into a short list of active features, such as "a date" or "the answer is negative", using sparse autoencoders (SAEs). Glyphrain gives each active feature a glyph and lets the glyphs fall. No text is printed.</p>
+    <p>Most of the parts already exist and are free: open models (Gemma 3), feature dictionaries for every layer (Gemma Scope 2, Dec 2025), libraries that read and nudge features (SAELens, nnsight) and tools that trace which feature feeds which (Anthropic's circuit-tracer, Neuronpedia). What is new is the glyph script, the thread rain, the live pacing and the touch steering.</p>
+  </div>
+  <ol class="ideas" id="ideas"></ol>
+</div></section>
+
+<section class="band" id="glyph"><div class="wrap">
+  <h2>One glyph names a feature, its fine strokes say how it is doing</h2>
+  <p>Each glyph extends the medieval Cistercian numerals: a stem with four quadrants of 5 stroke slots each. That is 20 bits, enough to name every feature in a dictionary of a million. Features are sorted by meaning before they get glyphs, so related ideas share their first quadrant, the way Chinese characters share a radical. Readers learn families, not a million unrelated marks.</p>
+  <div class="specimen" id="specimen"></div>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Part of the glyph</th><th>What it carries</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Top-right quadrant</td><td>Feature family</td><td>1st split of the dictionary into 32 groups</td></tr>
+      <tr><td>Top-left quadrant</td><td>Sub-family</td><td>2nd split, 32 groups</td></tr>
+      <tr><td>Bottom-right quadrant</td><td>Group</td><td>3rd split, 32 groups</td></tr>
+      <tr><td>Bottom-left quadrant</td><td>The exact feature</td><td>4th split, up to 32 features</td></tr>
+      <tr><td>Branch at a stroke's midpoint</td><td>Trend</td><td>Up = rising, down = fading, none = steady</td></tr>
+      <tr><td>Notch on the stem</td><td>Layer</td><td>One of 4 heights, shallow to deep</td></tr>
+      <tr><td>Brightness and line weight</td><td>Strength</td><td>4 levels</td></tr>
+      <tr><td>Frame</td><td>Word glyph</td><td>The token the model chose</td></tr>
+    </tbody>
+  </table></div>
+  <p>Splitting every stroke in two (40 slots, about 1.1 trillion glyphs) is held in reserve for dictionaries larger than a million.</p>
+</div></section>
+
+<section class="band alt" id="math"><div class="wrap two">
+  <div>
+    <h2>One glyph can't hold a thought, but a burst of 16 can hold its meaning</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Unit</th><th>Information per mark</th></tr></thead>
+      <tbody>
+        <tr><td>Cistercian numeral (9,999 values)</td><td class="n">13 bits</td></tr>
+        <tr><td>Word token (Gemma 3, about 262,000)</td><td class="n">18 bits</td></tr>
+        <tr><td>Glyph, 20 whole-stroke slots</td><td class="n">20 bits</td></tr>
+        <tr><td>Glyph, every stroke split (40 slots)</td><td class="n">40 bits</td></tr>
+        <tr><td>Raw state, one layer of Gemma 3 4B</td><td class="n">≈ 41,000 bits</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <p>Squeezing a 41,000-bit state into one mark throws away almost everything. But most of those bits are redundant: Gemma Scope 2's recommended dictionaries leave about 30 to 60 features active per layer per token (<a href="https://huggingface.co/google/gemma-scope-2-4b-it">model card</a>). So one step at one layer carries roughly:</p>
+    <div class="math">50 features × (20 bits identity + 2 bits strength) ≈ 1,100 bits</div>
+    <p>That is about 60 words' worth, drawn as about 50 glyphs. No one reads 50 glyphs a step, so Glyphrain lights the strongest 8 to 16 threads and dims the rest. Even 16 glyphs is about 350 bits, around 20 times one word. The real limit is human reading speed, not the alphabet, which is why pacing matters more than glyph count.</p>
+  </div>
+</div></section>
+
+<section class="band" id="step"><div class="wrap">
+  <h2>One step, from model to reader and back, in ten parts</h2>
+  <p>Everything here runs on one desktop GPU. Reference code (v1.0) exists for every part: a glyph codebook, the pipeline server, a canvas renderer with a demo feed, and requirements.</p>
+  <ol class="steps" id="steps"></ol>
+  <div class="codehead"><h3 style="margin:0">Message the renderer receives each step</h3><button id="copy" type="button">Copy</button></div>
+  <pre id="frame">{
+  "type": "frame", "step": 42,
+  "threads": [{"key": [17, 1234], "col": 5, "glyph": 381204,
+               "strength": 3, "trend": 1, "layer_band": 1}],
+  "links": [{"from": [9, 501], "to": [17, 1234], "w": 2.7}],
+  "word": {"glyph": 1234, "token_id": 1234}
+}</pre>
+</div></section>
+
+<section class="band alt" id="steer"><div class="wrap two">
+  <div>
+    <h2>The model waits for the reader, and the reader can talk back</h2>
+    <p>Because the model runs locally, its state simply pauses between steps. Live mode takes one step every 1 to 2 seconds with a speed dial. Tap-to-advance takes one step per tap. Replay scrolls back up the rain and draws in the full, slower trace of which feature fed which. A training mode shows short labels under glyphs and fades each one as the reader learns it.</p>
+    <p>Steering adds a feature's direction to the model's internal state, the same method Neuronpedia's steering tool uses by default (<a href="https://docs.neuronpedia.org/steering">docs</a>).</p>
+  </div>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Gesture</th><th>What it does</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Tap a thread</td><td>Boosts that feature from this step on</td><td><span class="tag p">Proven method</span></td></tr>
+      <tr><td>Swipe it away</td><td>Dampens it to zero</td><td><span class="tag p">Proven method</span></td></tr>
+      <tr><td>Long-press</td><td>Pins it at its current strength</td><td><span class="tag p">Proven method</span></td></tr>
+      <tr><td>Catch, weight, fuse, send</td><td>Combines several glyphs into one steering vector</td><td><span class="tag x">New</span></td></tr>
+      <tr><td>Type a prompt</td><td>Adds text as usual</td><td><span class="tag p">Proven</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="parts"><div class="wrap">
+  <h2>Parts list: start on a laptop, finish on a 24 GB GPU</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Part</th><th>Minimum</th><th>Recommended</th></tr></thead>
+    <tbody>
+      <tr><td>GPU</td><td>8 GB, Gemma 3 1B with 16k SAEs</td><td>24 GB, Gemma 3 4B with four 64k SAEs</td></tr>
+      <tr><td>Model</td><td>Gemma 3 1B</td><td>Gemma 3 4B instruction-tuned</td></tr>
+      <tr><td>Feature dictionaries</td><td><a href="https://huggingface.co/google/gemma-scope-2-4b-it">Gemma Scope 2</a>, 16k wide</td><td>64k or 256k wide, medium sparsity</td></tr>
+      <tr><td>Feature library</td><td><a href="https://decoderesearch.github.io/SAELens/dev/usage">SAELens</a></td><td>SAELens plus plain PyTorch hooks</td></tr>
+      <tr><td>Full traces (replay)</td><td>none</td><td><a href="https://pypi.org/project/circuit-tracer/">circuit-tracer</a> 0.5.5 with nnsight</td></tr>
+      <tr><td>Feature labels</td><td>none</td><td><a href="https://docs.neuronpedia.org/api">Neuronpedia</a> explanations</td></tr>
+      <tr><td>Server</td><td>Python 3.10+, FastAPI, WebSockets</td><td>same</td></tr>
+      <tr><td>Display</td><td>any modern browser</td><td>a large monitor or tablet</td></tr>
+    </tbody>
+  </table></div>
+  <p>Memory sizes are estimates: Gemma 3 4B needs about 9 GB in 16-bit, and each 64k SAE about 1.3 GB at 32-bit.</p>
+</div></section>
+
+<section class="band alt" id="status"><div class="wrap">
+  <h2>Most of the stack is proven; the reading experience is the new part</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Block</th><th>Status</th></tr></thead>
+    <tbody id="status-rows"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+  <h2>Where the picture is thin</h2>
+  <div class="limits" id="limit-cards"></div>
+  <p style="margin-top:18px">Open questions for the thesis: how fast can a trained reader follow the rain, does gesture steering change outcomes the way the reader intended, and do glyphs that share strokes for related meanings speed up learning?</p>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap two">
+  <div>
+    <h2>Five phases, each behind a gate</h2>
+    <p>Phase 1 needs no GPU and can start today with the reference code. Phases 1 to 3 prove people can read the rain. Phases 4 and 5 prove they can talk back, and produce the measurements the thesis needs.</p>
+  </div>
+  <div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+  <h2>Sources</h2>
+  <ol class="src">
+    <li><a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/">Gemma Scope 2 announcement</a>, Google DeepMind, Dec 19, 2025</li>
+    <li><a href="https://huggingface.co/google/gemma-scope-2-4b-it">Gemma Scope 2 model card, Gemma 3 4B IT</a>: widths 16k to 1m, sparsity levels, CC-BY-4.0</li>
+    <li><a href="https://arxiv.org/abs/2408.05147v2">Gemma Scope (Gemma 2)</a>, Lieberum et al., 2024</li>
+    <li><a href="https://arxiv.org/html/2410.20526v1">Llama Scope</a>: 256 SAEs for Llama-3.1-8B</li>
+    <li><a href="https://anthropic.com/research/open-source-circuit-tracing">Open-sourcing circuit tracing</a>, Anthropic, May 29, 2025</li>
+    <li><a href="https://pypi.org/project/circuit-tracer/">circuit-tracer on PyPI</a>: version 0.5.5, supported models</li>
+    <li><a href="https://neuronpedia.org/graph/info">Neuronpedia attribution graph notes</a></li>
+    <li><a href="https://docs.neuronpedia.org/steering">Neuronpedia steering docs</a> and <a href="https://www.neuronpedia.org/blog/neuronpedia-is-now-open-source">open source announcement</a>, Mar 31, 2025</li>
+    <li><a href="https://decoderesearch.github.io/SAELens/dev/usage">SAELens usage docs</a></li>
+    <li><a href="https://arxiv.org/abs/2412.06769">Coconut: Training LLMs to Reason in a Continuous Latent Space</a>, Hao et al., Meta, 2024</li>
+    <li><a href="https://arxiv.org/pdf/2512.21711">Do Latent Tokens Think?</a>, Zhang et al., 2025</li>
+  </ol>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Glyphrain v1.0 · a thesis and build guide, not a finished app. The rain at the top is a simulation with made-up features, drawn with the same glyph geometry as the reference renderer.</div></footer>
+
+<script>
+{
+// glyph geometry, same as the v1.0 reference renderer
+const SX=50,ST=10,SB=130,ARM=30,BAND=30;
+const BASE=[[0,0,ARM,0],[0,BAND,ARM,BAND],[0,0,ARM,BAND],[0,BAND,ARM,0],[ARM,0,ARM,BAND]];
+const qpt=(q,dx,dy)=>{const sx=(q===0||q===2)?1:-1,top=(q===0||q===1);return [SX+sx*dx,top?ST+dy:SB-dy]};
+function segs(id,trend,band){
+  const st=[[SX,ST,SX,SB]],ex=[];let first=null;
+  for(let q=0;q<4;q++)for(let s=0;s<5;s++){
+    if(!((id>>(19-(q*5+s)))&1))continue;
+    const b=BASE[s],a=qpt(q,b[0],b[1]),c=qpt(q,b[2],b[3]),g=[a[0],a[1],c[0],c[1]];
+    st.push(g);if(!first)first=g;
+  }
+  if(trend){const f=first||st[0],mx=(f[0]+f[2])/2,my=(f[1]+f[3])/2;ex.push([mx,my,mx+6.3,my-9*trend])}
+  const ny=ST+15+band*30;ex.push([SX-5,ny,SX+5,ny]);
+  return {st,ex};
+}
+const W8=[1.6,2.4,3.2,4],AL=[.25,.5,.75,1];
+function svgGlyph(id,o){
+  o=Object.assign({s:3,t:0,b:0,word:false,col:'#b9f0d2'},o);
+  const {st,ex}=segs(id,o.t,o.b),w=W8[o.s]*1.6,l=x=>`<line x1="${x[0]}" y1="${x[1]}" x2="${x[2]}" y2="${x[3]}"/>`;
+  return `<svg viewBox="0 0 100 140" aria-hidden="true"><g stroke="${o.col}" stroke-linecap="round" opacity="${AL[o.s]}" fill="none"><g stroke-width="${w}">${st.map(l).join('')}</g><g stroke-width="${w*.6}">${ex.map(l).join('')}</g>${o.word?`<rect x="4" y="2" width="92" height="136" rx="4" stroke-width="${w*.5}"/>`:''}</g></svg>`;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+// five ideas
+const ideas=[
+  [0b10110010000110001000,'One column per feature thread','A glyph appears when a feature starts firing, brightens as it strengthens and fades when it stops. A long bright column is an idea the model keeps holding.'],
+  [0b01001100100001010010,'Falling is time','Each row is one step of the model\'s work. Reading across a row shows everything active in that step.'],
+  [0b11000001110000101100,'Links are the compounding','A line from one column to another shows one feature feeding the next. A row of linked columns is one compound thought, read from its parts.'],
+  [0b00110101000100010001,'Words land at the bottom','Threads braid together and end in a framed word glyph, so words and features share one script.'],
+  [0b10001000110011000010,'The reader is in charge','The model runs locally and waits. A tap boosts a thread, a swipe dampens it, and a prompt box is always there.']
+];
+document.getElementById('ideas').innerHTML=ideas.map((d,i)=>`<li>${svgGlyph(d[0],{s:3,t:i%3-1,b:i%4,word:i===3,col:'currentColor'})}<div><b>${esc(d[1])}</b>${esc(d[2])}</div></li>`).join('');
+
+// specimen: one feature in several states, plus a family
+const F=0b10110010010100001001;
+const spec=[
+  [F,{s:0},'Faint: weak'],[F,{s:1},'Medium'],[F,{s:3},'Bright: strong'],
+  [F,{s:3,t:1},'Rising'],[F,{s:3,t:-1},'Fading'],[F,{s:3,b:3},'Notch low: deep layer'],
+  [F,{s:3,word:true},'Framed: a word'],
+  [0b10110001100000110000,{s:3,col:'#ff9d84'},'Same family'],[0b10110100010010000110,{s:3,col:'#ff9d84'},'Same family']
+];
+document.getElementById('specimen').innerHTML=spec.map(d=>`<figure>${svgGlyph(d[0],d[1])}<figcaption>${esc(d[2])}</figcaption></figure>`).join('');
+
+// ten steps
+const steps=[
+  ['Run one step of the model with a cache, word kept hidden','p'],['Capture the state after 4 layers (25, 50, 65, 85% depth)','p'],
+  ['Encode each capture with its SAE into feature strengths','p'],['Keep the top 8 to 16 features per layer','p'],
+  ['Track threads, with 2 quiet steps of grace so columns don\'t flicker','x'],['Estimate links between layers with a quick score (approximate)','x'],
+  ['Map features to glyphs and add strength, trend and layer','x'],['Send one JSON frame over a WebSocket','p'],
+  ['Draw the frame and send gestures back as steering','x'],['In replay, run circuit-tracer for the full trace','b']
+];
+const tag=k=>k==='p'?'<span class="tag p">Proven</span>':k==='x'?'<span class="tag x">New</span>':'<span class="tag p">Proven tool, new use</span>';
+document.getElementById('steps').innerHTML=steps.map(s=>`<li><span>${esc(s[0])}</span>${tag(s[1])}</li>`).join('');
+
+const status=[
+  ['Open model, hooks, SAE encoding, top-k','p'],['Feature steering by adding directions','p'],['Full traces of which feature feeds which (too slow for live)','p'],
+  ['Thread tracking with hysteresis','x'],['Quick live link estimate (approximate)','x'],['Split-and-branch alphabet and meaning-sorted codebook','x'],
+  ['Text-free live reading with reader pacing','x'],['Gesture steering and Direct mode','x'],['Training mode that fades labels','x']
+];
+document.getElementById('status-rows').innerHTML=status.map(s=>`<tr><td data-l="Block">${esc(s[0])}</td><td data-l="Status">${tag(s[1])}</td></tr>`).join('');
+
+const limits=[
+  ['Features are imperfect','An SAE rebuilds the state only approximately; what it misses has no glyph, and some labels are wrong.'],
+  ['Live links are estimates','A full trace takes far longer than one step, so live links are quick estimates and the full trace waits for replay.'],
+  ['Faithful, or just plausible?','A feature that looks meaningful may not be what caused the output. Steering a thread and watching the result is the honest test.'],
+  ['Pure latent reasoning is not ready','Coconut runs at GPT-2 scale, and a Dec 2025 study found its latent steps rarely change the output (Zhang et al.). Glyphrain starts with an ordinary model whose text is hidden.'],
+  ['Reading speed','A model takes dozens of steps a second and a reader cannot, which rules out reading a fast hosted model live.'],
+  ['Open weights only','Glyphrain needs the internal state, so closed models are out of reach.']
+];
+document.getElementById('limit-cards').innerHTML=limits.map(l=>`<div><b>${esc(l[0])}</b>${esc(l[1])}</div>`).join('');
+
+const phases=[
+  ['Glyphs on screen, no GPU','Build codebooks and sample sheets; tune the renderer on its demo feed.','Glyphs are easy to tell apart at rain size'],
+  ['First real rain','Gemma 3 1B, one 16k SAE, tap-to-advance, thread tracker on. 8 GB GPU.','Columns hold steady without flicker'],
+  ['Full reading','Gemma 3 4B, four 64k SAEs, quick links, word glyphs, training labels. 24 GB GPU.','A reader can name 20 glyph families'],
+  ['Talking back','Tap, swipe and hold steering plus the prompt box; log what each gesture changed.','Steering changes the output as intended'],
+  ['Replay and study','circuit-tracer traces over replayed rain; reading-speed and steering tests for the thesis.','']
+];
+document.getElementById('phases').innerHTML=phases.map((p,i)=>`<div class="ph"><div class="no">${i+1}</div><div><b>${esc(p[0])}</b><div>${esc(p[1])}</div></div></div>${p[2]?`<div class="gate">Gate: ${esc(p[2])}</div>`:''}`).join('');
+
+document.getElementById('copy').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  navigator.clipboard.writeText(document.getElementById('frame').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';});
+});
+
+// ---------- rain ----------
+const cv=document.getElementById('rain'),fig=document.getElementById('fig'),cx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let Wd=0,Hd=0,cols=0,colW=0,rowH=0,rows=0,scale=.3;
+let threads=[],history=[],words=[],boost=new Map(),phase=0,last=0;
+const STEP=reduce?0:900;
+function size(){
+  const r=fig.getBoundingClientRect(),d=devicePixelRatio||1;
+  Wd=r.width;Hd=r.height;cv.width=Wd*d;cv.height=Hd*d;cx.setTransform(d,0,0,d,0,0);
+  colW=Wd<520?34:42;cols=Math.max(6,Math.floor((Wd-16)/colW));scale=colW/120;rowH=140*scale+6;
+  rows=Math.ceil((Hd-70)/rowH)+1;
+  threads=threads.filter(t=>t.col<cols);
+}
+function newId(){let id=1<<(19-Math.floor(rnd()*5));const n=3+Math.floor(rnd()*5);for(let i=0;i<n;i++)id|=1<<Math.floor(rnd()*20);return id}
+function stepModel(){
+  for(const t of threads){
+    const was=t.v;t.v=Math.max(0,Math.min(3.4,t.v+(rnd()-.45)*1.1+(boost.has(t.col)?.5:0)));
+    t.trend=t.v-was>.3?1:t.v-was<-.3?-1:0;t.life--;
+  }
+  threads=threads.filter(t=>t.life>0&&t.v>.2);
+  const used=new Set(threads.map(t=>t.col)),want=Math.min(cols-2,Math.max(6,Math.round(cols*.55)));
+  let tries=0;
+  while(threads.length<want&&tries++<40){
+    const c=Math.floor(rnd()*cols);if(used.has(c))continue;used.add(c);
+    threads.push({col:c,id:newId(),v:.6+rnd()*1.5,life:4+Math.floor(rnd()*14),band:Math.floor(rnd()*4),trend:1});
+  }
+  const cells=threads.map(t=>({col:t.col,id:t.id,s:Math.min(3,Math.floor(t.v)),t:t.trend,b:t.band,hot:boost.has(t.col)}));
+  const prev=history[0]||{cells:[]},links=[];
+  if(prev.cells.length&&cells.length){
+    const n=Math.min(5,Math.floor(cells.length/2));
+    for(let i=0;i<n;i++){const a=prev.cells[Math.floor(rnd()*prev.cells.length)],b=cells[Math.floor(rnd()*cells.length)];if(a.col!==b.col)links.push([a.col,b.col,1+rnd()*2])}
+  }
+  history.unshift({cells,links});history.length=Math.min(history.length,rows+1);
+  words.unshift(newId());words.length=Math.min(words.length,cols);
+  for(const [k,v] of boost){if(v<=1)boost.delete(k);else boost.set(k,v-1)}
+}
+const xOf=c=>8+c*colW+colW/2;
+function glyph(id,x,y,s,t,b,col,word){
+  const {st,ex}=segs(id,t,b);
+  cx.save();cx.translate(x-50*scale,y);cx.scale(scale,scale);
+  cx.globalAlpha*=AL[s];cx.strokeStyle=col;cx.lineCap='round';cx.lineWidth=W8[s]*1.5;
+  cx.beginPath();for(const g of st){cx.moveTo(g[0],g[1]);cx.lineTo(g[2],g[3])}cx.stroke();
+  cx.lineWidth=W8[s]*.9;cx.beginPath();for(const g of ex){cx.moveTo(g[0],g[1]);cx.lineTo(g[2],g[3])}cx.stroke();
+  if(word){cx.lineWidth=2;cx.strokeRect(4,2,92,136)}
+  cx.restore();
+}
+function draw(){
+  cx.clearRect(0,0,Wd,Hd);
+  const off=reduce?0:phase,footY=Hd-62;
+  history.forEach((r,i)=>{
+    const y=8+(i-1+off)*rowH;if(y>footY-rowH*.6)return;
+    const fade=Math.max(0,1-i/(rows*.95));
+    cx.globalAlpha=fade*.7;cx.strokeStyle='#ff7a5c';
+    for(const l of r.links){
+      cx.lineWidth=l[2];cx.beginPath();const x1=xOf(l[0]),x2=xOf(l[1]),y1=y+rowH+20*scale,y2=y+70*scale;
+      cx.moveTo(x1,y1);cx.bezierCurveTo(x1,(y1+y2)/2,x2,(y1+y2)/2,x2,y2);cx.stroke();
+    }
+    for(const c of r.cells){cx.globalAlpha=fade;glyph(c.id,xOf(c.col),y,c.s,c.t,c.b,c.hot?'#ff9d84':'#b9f0d2',false)}
+  });
+  cx.globalAlpha=1;
+  const g=cx.createLinearGradient(0,footY-40,0,footY);g.addColorStop(0,'rgba(6,20,15,0)');g.addColorStop(1,'rgba(6,20,15,1)');
+  cx.fillStyle=g;cx.fillRect(0,footY-40,Wd,40);cx.fillStyle='#06140f';cx.fillRect(0,footY,Wd,Hd-footY);
+  cx.strokeStyle='#1f3b31';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,footY+.5);cx.lineTo(Wd,footY+.5);cx.stroke();
+  const ws=.34*(colW/42);
+  words.forEach((id,i)=>{cx.globalAlpha=Math.max(.15,1-i*.12);const s0=scale;scale=ws;glyph(id,Wd-24-i*(100*ws+10),footY+8,3,0,0,'#ffffff',true);scale=s0});
+  cx.globalAlpha=1;
+}
+function loop(ts){
+  if(!last)last=ts;
+  phase=Math.min(1,(ts-last)/STEP);
+  if(ts-last>=STEP){last=ts;stepModel();phase=0}
+  draw();requestAnimationFrame(loop);
+}
+const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);
+size();for(let i=0;i<rows;i++)stepModel();
+fig.addEventListener('click',e=>{
+  const r=fig.getBoundingClientRect(),c=Math.floor((e.clientX-r.left-8)/colW);
+  const t=threads.find(t=>t.col===c)||threads.reduce((a,t)=>Math.abs(t.col-c)<Math.abs(a.col-c)?t:a,threads[0]);
+  if(t){boost.set(t.col,6);t.v=Math.min(3.4,t.v+1.2);t.life+=6}
+  if(reduce){stepModel();draw()}
+});
+if(reduce)draw();else requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

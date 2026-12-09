@@ -1,0 +1,10 @@
+# Glyphrain v1.0 reference code. Python 3.10+.
+torch>=2.3            # with CUDA for your GPU
+transformers>=4.50    # Gemma 3 support
+sae-lens              # loads Gemma Scope 2 SAEs (SAE.from_pretrained)
+numpy
+fastapi
+uvicorn[standard]     # WebSocket server
+# Optional, for replay-mode full traces (attribution graphs):
+# circuit-tracer      # Anthropic's open-source circuit tracing (Gemma 3 needs the nnsight backend)
+# nnsight
