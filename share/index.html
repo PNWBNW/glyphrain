@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain thesis v1.2</title>
-<meta name="claude:search" content="A one-page thesis that proposes Glyphrain, a way to read an open AI model's internal features live as falling glyph rain with no written text. It opens with an animated rain on a dark green band where vertical-heavy glyphs show the model's thinking and horizontal-heavy gold glyphs show the words it is composing, in the same columns and the same moment, linked by coral and blue push and pull lines, at the model's real pace with speed, column and layer dials. It then explains the idea, the math, the build pipeline, steering gestures, parts list, limits and a five-phase prototype plan, with sources. Also an interpretability explainer, sparse autoencoder visualizer, neuralese reader, Matrix-style rain.">
+<title>Glyphrain thesis v1.3</title>
+<meta name="claude:search" content="A one-page thesis that proposes Glyphrain, a way to read an open AI model's internal features live as glyph rain with no written text. It opens with an animated rain on a dark green band where each column is a chain of thought that forms downward in place, one glyph per step, and stops when the thought is done: vertical-heavy glyphs show the model's thinking and horizontal-heavy gold glyphs show the words it is composing, linked by white idea lines and coral and blue push and pull lines, at the model's real pace with speed, column and layer dials. It then explains the idea, the math, the build pipeline, steering gestures, parts list, limits and a five-phase prototype plan, with sources. Also an interpretability explainer, sparse autoencoder visualizer, neuralese reader, Matrix-style rain.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion piece with a technical spine: calm, exact, a little awed
    IDEA a type specimen for a new script, the way a foundry shows off an alphabet
-   PICTURE one live rain at real speed: upright celadon glyphs think, flat gold glyphs compose, coral and blue arcs show which thoughts push which words, chosen words frame and land at the foot; dials slow it to read
+   PICTURE one live rain at real speed: chains of upright celadon glyphs grow down in place and stop, flat gold glyphs compose at their ends, white lines link ideas, coral and blue lines show which thoughts push which words, chosen words frame and land at the foot; dials slow it to read
    COLOUR deep forest night band; celadon thinking, gold words, coral push, blue pull; white or deep green pages below; green marks proven, coral marks new
    TYPE Archivo for display, Inter for text, JetBrains Mono only for code
    LAYOUT laptop: title and figures left third, rain two thirds; phone: title, rain, figures */
@@ -103,8 +103,8 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
     <div class="copy">
       <div>
         <h1>Glyphrain: reading neuralese in real time</h1>
-        <p class="hook">What if you could watch an AI think in its own language, live, as falling glyphs, see its answer take shape among those thoughts, and steer it with a tap instead of a sentence?</p>
-        <div class="ver">Thesis and build guide, v1.2 · December 2026 · Joshua Day</div>
+        <p class="hook">What if you could watch an AI think in its own language, live, as glyph rain, see its answer take shape among those thoughts, and steer it with a tap instead of a sentence?</p>
+        <div class="ver">Thesis and build guide, v1.3 · December 2026 · Joshua Day</div>
       </div>
       <div class="figs">
         <div><b>~200</b><span>features active at once, across 4 layers</span></div>
@@ -113,23 +113,23 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
       </div>
     </div>
     <div class="stage">
-      <div class="fig" id="fig" role="img" aria-label="Animated glyph rain at the model's real pace: upright pale green glyphs for the model's features and flat gold glyphs for the words it is forming fall in the same columns; coral and blue arcs link thoughts to words; chosen words get a frame and land at the bottom"><canvas id="rain"></canvas></div>
+      <div class="fig" id="fig" role="img" aria-label="Animated glyph rain at the model's real pace: in each column a chain of upright pale green glyphs forms downward one glyph at a time and stops when the thought is done, while older glyphs at the top fade; flat gold glyphs at the end of a chain are words forming; white lines link ideas across columns, coral and blue lines link thoughts to words; chosen words get a frame and land at the bottom"><canvas id="rain"></canvas></div>
       <div class="ctl">
         <div class="grp" role="group" aria-label="Speed"><span>Speed</span><button type="button" data-g="speed" data-v="30" aria-pressed="true">Real time</button><button type="button" data-g="speed" data-v="10" aria-pressed="false">10/s</button><button type="button" data-g="speed" data-v="3" aria-pressed="false">3/s</button><button type="button" data-g="speed" data-v="1" aria-pressed="false">1/s</button><button type="button" data-g="speed" data-v="pause" aria-pressed="false">Pause</button><button type="button" data-g="speed" data-v="step" aria-pressed="false">Step</button></div>
         <div class="grp" role="group" aria-label="Columns"><span>Columns</span><button type="button" data-g="width" data-v="16" aria-pressed="false">16</button><button type="button" data-g="width" data-v="32" aria-pressed="true">32</button><button type="button" data-g="width" data-v="64" aria-pressed="false">64</button><button type="button" data-g="width" data-v="all" aria-pressed="false">All</button></div>
         <div class="grp" role="group" aria-label="Layers"><span>Layers</span><button type="button" data-g="layer" data-v="-1" aria-pressed="true">All</button><button type="button" data-g="layer" data-v="0" aria-pressed="false">25%</button><button type="button" data-g="layer" data-v="1" aria-pressed="false">50%</button><button type="button" data-g="layer" data-v="2" aria-pressed="false">65%</button><button type="button" data-g="layer" data-v="3" aria-pressed="false">85%</button></div>
       </div>
       <p class="read" id="readout" aria-live="off"></p>
-      <p class="note" id="narrow" hidden>Columns this narrow show as streaks. Wider settings suit a big screen.</p>
-      <p class="why">Thinking and composing happen in the same pass, so they fall together. Upright glyphs are the model's features; flat gold glyphs among them are words it is leaning toward. A word starts faint, brightens as more threads push it, and gets a frame when it is chosen. A column keeps its glyph while that feature or word stays in play, because the glyph is its name. At real speed you see streaks and flares; slow it to 1/s or step to read single glyphs.</p>
+      <p class="note" id="narrow" hidden>Columns this narrow show as short marks. Wider settings suit a big screen.</p>
+      <p class="why">Glyphs never move. Each column is one chain of thought: it starts at the top, and each glyph forms below the one before it, as the idea that glyph fed most in the next step. When the thought is done the column stops, wherever that is, then fades and clears for a new one. Upright glyphs are thoughts; a flat gold glyph at the end of a chain is a word it leads to, which gets a frame when chosen. At real speed chains flicker into place; slow it to 1/s or step to watch each glyph form.</p>
       <div class="key">
         <span><i style="background:#b9f0d2;width:3px;height:14px"></i>upright glyph: a thought (feature)</span>
         <span><i style="background:#ffd98a"></i>flat gold glyph: a word forming</span>
         <span><i style="background:transparent;height:9px;width:9px;border:1px solid #fff3d1"></i>framed: the word chosen</span>
-        <span><i style="background:#ff7a5c"></i>pushes toward a word</span>
-        <span><i style="background:#7fb8ff"></i>pushes against it</span>
-        <span><i style="background:#5fd3a2;opacity:.6"></i>one idea feeding another</span>
-        <span><i style="background:#fff"></i>white flash: strength changed</span>
+        <span><i style="background:#ff7a5c"></i>solid coral: pushes toward a word</span>
+        <span><i style="background:transparent;width:16px;height:0;border-top:2px dashed #5aa9ff"></i>dashed blue: pushes against it</span>
+        <span><i style="background:#eef4ff"></i>white: one idea feeding another</span>
+        <span><i style="background:#fff;width:5px;height:5px;border-radius:50%"></i>glint: a glyph forming now</span>
         <span>Tap a thread to boost it</span>
       </div>
     </div>
@@ -156,15 +156,15 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <section class="band alt" id="idea"><div class="wrap two">
   <div>
     <h2>The rain is the answer</h2>
-    <p>Interpretability research already splits a model's internal state into a short list of active features, such as "a date" or "the answer is negative", using sparse autoencoders (SAEs). Glyphrain gives each active feature an upright glyph and each word the model is weighing a flat glyph, and lets them fall together. No text is printed: the response forms in the rain, among the thoughts that shape it.</p>
-    <p>Most of the parts already exist and are free: open models (Gemma 3), feature dictionaries for every layer (Gemma Scope 2, Dec 2025), libraries that read and nudge features (SAELens, nnsight) and tools that trace which feature feeds which (Anthropic's circuit-tracer, Neuronpedia). What is new is the glyph script, the thread rain, the live pacing and the touch steering.</p>
+    <p>Interpretability research already splits a model's internal state into a short list of active features, such as "a date" or "the answer is negative", using sparse autoencoders (SAEs). Glyphrain gives each active feature an upright glyph and each word the model is weighing a flat glyph, and lays them out as chains: each glyph is followed by the idea it fed most, until the chain ends or reaches a word. No text is printed: the response forms in the rain, at the ends of the thoughts that shape it.</p>
+    <p>Most of the parts already exist and are free: open models (Gemma 3), feature dictionaries for every layer (Gemma Scope 2, Dec 2025), libraries that read and nudge features (SAELens, nnsight) and tools that trace which feature feeds which (Anthropic's circuit-tracer, Neuronpedia). What is new is the glyph script, the chain rain, the live pacing and the touch steering.</p>
   </div>
   <ol class="ideas" id="ideas"></ol>
 </div></section>
 
 <section class="band" id="glyph"><div class="wrap">
   <h2>Upright glyphs think, flat glyphs speak</h2>
-  <p>Each glyph extends the medieval Cistercian numerals: a stem with four quadrants of 5 stroke slots each, 20 bits in all. In v1.2 every quadrant has 2 horizontal, 2 vertical and 1 diagonal slot, so the million glyphs split evenly by shape. Glyphs with more vertical strokes name features, the model's thinking. Glyphs with more horizontal strokes name words, the response it is composing. Both fall in the same rain, and the shape alone tells you which is which.</p>
+  <p>Each glyph extends the medieval Cistercian numerals: a stem with four quadrants of 5 stroke slots each, 20 bits in all. Since v1.2 every quadrant has 2 horizontal, 2 vertical and 1 diagonal slot, so the million glyphs split evenly by shape. Glyphs with more vertical strokes name features, the model's thinking. Glyphs with more horizontal strokes name words, the response it is composing. Both fall in the same rain, and the shape alone tells you which is which.</p>
   <div class="tw"><table>
     <thead><tr><th>Shape</th><th>Used for</th><th>Glyphs</th></tr></thead>
     <tbody>
@@ -217,15 +217,16 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 
 <section class="band" id="step"><div class="wrap">
   <h2>One step, from model to reader and back, in eleven parts</h2>
-  <p>Everything here runs on one desktop GPU, and thinking and composing come out of the same forward pass. Reference code (v1.2) exists for every part: a glyph codebook, the pipeline server, a canvas renderer with a demo feed, and requirements.</p>
+  <p>Everything here runs on one desktop GPU, and thinking and composing come out of the same forward pass. Reference code (v1.3) exists for every part: a glyph codebook, the pipeline server, a canvas renderer with a demo feed, and requirements.</p>
   <ol class="steps" id="steps"></ol>
   <div class="codehead"><h3 style="margin:0">Message the renderer receives each step</h3><button id="copy" type="button">Copy</button></div>
   <pre id="frame">{
   "type": "frame", "step": 42,
-  "threads": [{"key": [17, 1234], "col": 5, "glyph": 381204,
-               "strength": 3, "trend": 1, "layer_band": 1}],
-  "links": [{"from": [9, 501], "to": [17, 1234], "w": 2.7}],
-  "candidates": [{"token_id": 4521, "glyph": 698114, "col": 9,
+  "grow": [{"col": 5, "row": 3, "key": [17, 1234], "glyph": 381204,
+            "fed_by": [9, 501], "w": 2.7, "strength": 3, "layer_band": 1}],
+  "ended": [12],
+  "links": [{"from": [9, 501], "to": [17, 1234], "w": 1.1}],
+  "candidates": [{"token_id": 4521, "glyph": 698114, "col": 9, "row": 6,
                   "p": 0.61, "strength": 2, "chosen": true}],
   "word_links": [{"from": [29, 811], "to": 4521, "w": 1.9}],
   "word": {"glyph": 698114, "token_id": 4521}
@@ -236,8 +237,8 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <section class="band alt" id="steer"><div class="wrap two">
   <div>
     <h2>Real time by default, slow down to read, and talk back</h2>
-    <p>By default the rain runs at the model's own pace, about 30 steps a second on a 24 GB GPU (my estimate for Gemma 3 4B with hooks), and inside each step the layers run in a few thousandths of a second. At that speed the reader sees the shape of the thinking: steady streaks for held ideas, bursts when the thought shifts, a shimmer of links.</p>
-    <p>To read glyphs one by one, a speed dial drops to 10, 3 or 1 step a second, pause holds the rain, and step moves one token at a time. Because the model runs locally, it can wait between steps without losing its state. Replay scrolls back up the rain and draws in the full, slower trace of which feature fed which. A training mode shows short labels under glyphs and fades each one as the reader learns it.</p>
+    <p>By default the rain runs at the model's own pace, about 30 steps a second on a 24 GB GPU (my estimate for Gemma 3 4B with hooks), and inside each step the layers run in a few thousandths of a second. At that speed the reader sees the shape of the thinking: short chains for quick thoughts, long ones for thoughts that keep going, words locking in at their ends.</p>
+    <p>To read glyphs one by one, a speed dial drops to 10, 3 or 1 step a second, pause holds the rain, and step moves one token at a time. Because the model runs locally, it can wait between steps without losing its state. Replay steps back through the rain and draws in the full, slower trace of which feature fed which. A training mode shows short labels under glyphs and fades each one as the reader learns it.</p>
     <p>Steering adds a feature's direction to the model's internal state, the same method Neuronpedia's steering tool uses by default (<a href="https://docs.neuronpedia.org/steering">docs</a>).</p>
   </div>
   <div class="tw"><table class="stack">
@@ -310,7 +311,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   </ol>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Glyphrain v1.2 · a thesis and build guide, not a finished app. The rain at the top is a simulation with made-up features and words at about 30 steps a second, drawn with the same glyph geometry as the reference renderer. New in v1.2: upright glyphs for thinking and flat glyphs for words in one rain, words that form and lock in, live push and pull links, and the full range of glyph shapes. v1.1 added real-time speed with speed, column and layer dials.</div></footer>
+<footer class="band"><div class="wrap">Glyphrain v1.3 · a thesis and build guide, not a finished app. The rain at the top is a simulation with made-up features and words at about 30 steps a second, drawn with the same glyph geometry as the reference renderer. New in v1.3: glyphs stay where they form; each column is a chain of thought that grows down and stops, fades from the top and clears; clearer lines (white idea links, solid coral toward, dashed blue against). v1.2 added flat glyphs for words in the same rain and push and pull links; v1.1 added real-time speed with speed, column and layer dials.</div></footer>
 
 <script>
 {
@@ -341,10 +342,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // five ideas
 const ideas=[
-  [0b10000110001100111,'One column per thought','An upright glyph appears when a feature starts firing, brightens as it strengthens and fades when it stops. A long bright column is an idea the model keeps holding.'],
-  [0b11010111101111,'Falling is time','Each row is one step of the model\'s work. Reading across a row shows everything active in that step, thinking and composing together.'],
-  [0b11010110011001000101,'Words form among the thoughts','Flat gold glyphs in the same columns are the words the model is leaning toward. Each starts faint, firms up, and gets a frame when chosen.'],
-  [0b11101000101010000101,'Links show what pushes what','Coral arcs run from a thought to the word it pushes toward, blue arcs to a word it pushes against. Fainter green lines show one idea feeding another.'],
+  [0b10000110001100111,'One column per chain of thought','A chain starts at the top and stops when the thought is done, after 4 glyphs or 20. Older glyphs fade as new ones form, and a finished column clears for a new thought.'],
+  [0b11010111101111,'Down is the next step','Glyphs never move. Each glyph below is the next step\'s idea that the one above fed most, so reading down a column follows one line of thought.'],
+  [0b11010110011001000101,'Words form at the end of a thought','A chain that leads to a word ends in a flat gold glyph. It starts faint, firms up as more thoughts push it, and gets a frame when chosen.'],
+  [0b11101000101010000101,'Lines show what feeds what','White lines link an idea to ideas it feeds in nearby columns. Solid coral lines push toward a word, dashed blue lines push against it.'],
   [0b10001000110011000010,'Real time by default, slow down to read','The rain runs at the model\'s own pace. A speed dial, pause and step slow it to reading speed, a tap boosts a thread, a swipe dampens it, and a prompt box is always there.']
 ];
 document.getElementById('ideas').innerHTML=ideas.map((d,i)=>`<li>${svgGlyph(d[0],{s:3,t:glyphClass(d[0])==='v'?i%3-1:0,b:i%4,word:false,col:'currentColor'})}<div><b>${esc(d[1])}</b>${esc(d[2])}</div></li>`).join('');
@@ -363,7 +364,7 @@ document.getElementById('specimen').innerHTML=spec.map(d=>`<figure>${svgGlyph(d[
 const steps=[
   ['Run one step of the model with a cache, word kept hidden','p'],['Capture the state after 4 layers (25, 50, 65, 85% depth)','p'],
   ['Encode each capture with its SAE into feature strengths','p'],['Keep the strongest features: 16, 32 (default), 64 or all','p'],
-  ['Track threads, with 2 quiet steps of grace so columns don\'t flicker','x'],['Estimate links between layers with a quick score (approximate)','x'],
+  ['Grow chains: each next glyph is the idea the last one fed most','x'],['Estimate links between layers with a quick score (approximate)','x'],
   ['Score how hard each feature pushes the top 3 candidate words (direct logit attribution)','b'],
   ['Map features to upright glyphs and candidate words to flat glyphs','x'],['Send one JSON frame over a WebSocket','p'],
   ['Draw the frame and send gestures back as steering','x'],['In replay, run circuit-tracer for the full trace','b']
@@ -373,14 +374,14 @@ document.getElementById('steps').innerHTML=steps.map(s=>`<li><span>${esc(s[0])}<
 
 const status=[
   ['Open model, hooks, SAE encoding, top-k','p'],['Feature steering by adding directions','p'],['Full traces of which feature feeds which (too slow for live)','p'],
-  ['Thread tracking with hysteresis','x'],['Quick live link estimate (approximate)','x'],['Live push and pull from features to candidate words (direct logit attribution)','b'],['One rain for thinking and composing: upright and flat glyph classes','x'],['Split-and-branch alphabet and meaning-sorted codebook','x'],
+  ['Chain tracking: next glyph = the idea the last one fed most','x'],['Quick live link estimate (approximate)','x'],['Live push and pull from features to candidate words (direct logit attribution)','b'],['One rain for thinking and composing: upright and flat glyph classes','x'],['Split-and-branch alphabet and meaning-sorted codebook','x'],
   ['Text-free reading at real speed, with a speed dial to slow down','x'],['Column and layer dials (16 to all, one layer or four)','x'],['Gesture steering and Direct mode','x'],['Training mode that fades labels','x']
 ];
 document.getElementById('status-rows').innerHTML=status.map(s=>`<tr><td data-l="Block">${esc(s[0])}</td><td data-l="Status">${tag(s[1])}</td></tr>`).join('');
 
 const limits=[
   ['Features are imperfect','An SAE rebuilds the state only approximately; what it misses has no glyph, and some labels are wrong.'],
-  ['Live links are estimates','A full trace takes far longer than one step, so links between ideas are quick estimates and the full trace waits for replay. Links to words are exact for the direct path only.'],
+  ['Live links and chains are estimates','A full trace takes far longer than one step, so links between ideas, and so which idea comes next in a chain, are quick estimates. The full trace waits for replay. Links to words are exact for the direct path only.'],
   ['Plans show mostly one or two words ahead','The candidates are the model\'s next-word options, so a word forming is usually the next word or the one after. Longer plans show up only in some cases: Anthropic found a model picking a rhyme word before writing the line that ends in it.'],
   ['Faithful, or just plausible?','A feature that looks meaningful may not be what caused the output. Steering a thread and watching the result is the honest test.'],
   ['Pure latent reasoning is not ready','Coconut runs at GPT-2 scale, and a Dec 2025 study found its latent steps rarely change the output (Zhang et al.). Glyphrain starts with an ordinary model whose text is hidden.'],
@@ -391,7 +392,7 @@ document.getElementById('limit-cards').innerHTML=limits.map(l=>`<div><b>${esc(l[
 
 const phases=[
   ['Glyphs on screen, no GPU','Build codebooks and sample sheets; tune the renderer on its demo feed.','Glyphs are easy to tell apart at rain size'],
-  ['First real rain','Gemma 3 1B, one 16k SAE, tap-to-advance, thread tracker on. 8 GB GPU.','Columns hold steady without flicker'],
+  ['First real rain','Gemma 3 1B, one 16k SAE, tap-to-advance, chain tracker on. 8 GB GPU.','Chains read as one line of thought'],
   ['Full reading','Gemma 3 4B, four 64k SAEs, quick links, candidate word glyphs with push and pull links, training labels. 24 GB GPU.','A reader can name 20 glyph families and call the next word before it is framed'],
   ['Talking back','Tap, swipe and hold steering plus the prompt box; log what each gesture changed.','Steering changes the output as intended'],
   ['Replay and study','circuit-tracer traces over replayed rain; reading-speed and steering tests for the thesis.','']
@@ -403,79 +404,83 @@ document.getElementById('copy').addEventListener('click',e=>{
   navigator.clipboard.writeText(document.getElementById('frame').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';});
 });
 
-// ---------- rain v1.2: thinking and composing in one rain, real time by default ----------
+// ---------- rain v1.3: thoughts form downward in place, stop when done, and words lock in ----------
 const cv=document.getElementById('rain'),fig=document.getElementById('fig'),cx=cv.getContext('2d');
 const readout=document.getElementById('readout'),narrow=document.getElementById('narrow');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const LAYERS=4,PER=50,REAL=30,NCAND=3;
+const LAYERS=4,PER=50,REAL=30,NCAND=3,HOLD=3,OUT=6;
 let rate=reduce?0:REAL,lastRate=REAL,width=32,layerSel=-1;
-let Wd=0,Hd=0,colW=0,scale=.3,rowH=20,rows=0,footY=0,nCols=32,streak=false;
-let pool=[],cands=[],slots=[],history=[],words=[],acc=0,last=0,stepNo=0,nextShift=45,nextKey=1,dirty=true,lastRead=0,lastWord=null;
+let Wd=0,Hd=0,colW=0,scale=.3,rowH=20,rows=0,footY=0,nCols=32,streak=false,gH=42;
+let cols=[],words=[],acc=0,last=0,stepNo=0,nextKey=1,dirty=true,lastRead=0;
 // the full alphabet: any 20-bit glyph of the right class, so every stroke density shows up
 function draw20(kind){for(;;){const id=Math.floor(rnd()*1048576);if(glyphClass(id)===kind)return id}}
-function life(){const r=rnd();return r<.5?2+Math.floor(rnd()*7):r<.85?8+Math.floor(rnd()*23):30+Math.floor(rnd()*90)}
-function spawn(l){return {key:nextKey++,id:draw20('v'),layer:l,v:.25+rnd()*.5,mom:.3+rnd()*.4,life:life(),age:0,s:0,t:1,flash:true,boost:0}}
-function spawnWord(){
-  // a word the model starts leaning toward: a few feature threads push it, one or two push against it
-  const vis=slots.filter(f=>f&&!f.word),pick=()=>vis.length?vis[Math.floor(rnd()*vis.length)].key:0;
-  const push=new Set(),pull=new Set();for(let i=0;i<2;i++)push.add(pick());if(rnd()<.7)pull.add(pick());
-  return {key:nextKey++,word:true,id:draw20('h'),wv:.1+rnd()*.2,s:0,age:0,push,pull,boost:0,flash:true}
+// the next idea in a chain: often from the same family as the one above it (shares its first quadrant)
+function nextId(prev){
+  if(prev!=null&&rnd()<.55)for(let i=0;i<40;i++){const id=(prev&0xF8000)|Math.floor(rnd()*32768);if(glyphClass(id)==='v')return id}
+  return draw20('v');
 }
-for(let l=0;l<LAYERS;l++)for(let i=0;i<PER;i++){const f=spawn(l);f.v=rnd()*3.2;f.age=5;pool.push(f)}
-function shown(){return pool.filter(f=>layerSel<0||f.layer===layerSel)}
+function chainLen(){const r=rnd();return r<.35?3+Math.floor(rnd()*4):r<.8?6+Math.floor(rnd()*7):12+Math.floor(rnd()*11)}
+function newChain(boost){
+  return {key:nextKey++,state:'grow',cells:[],target:Math.max(2,Math.min(rows-2,chainLen())),
+    layer:layerSel>=0?layerSel:Math.floor(rnd()*LAYERS),peak:1.6+rnd()*2.2,boost:boost||0,hold:0,out:0};
+}
 const wLevel=v=>v<.45?0:v<.8?1:v<1.15?2:3;
+function tailsOf(){const t=[];cols.forEach((col,c)=>{const ch=col.ch;if(ch&&ch.state==='grow'&&ch.cells.length)t.push({c,cell:ch.cells.at(-1)})});return t}
+// links run between thoughts at about the same depth, mostly to nearby columns, so they read as horizontal lines
+function pickOther(list,c,r){
+  const o=list.filter(x=>x.c!==c&&Math.abs(x.c-c)<=5&&Math.abs(x.cell.r-r)<=2);if(!o.length)return null;
+  let tot=0;const w=o.map(x=>{const v=1/(1+Math.abs(x.c-c)/3);tot+=v;return v});
+  let u=rnd()*tot;for(let i=0;i<o.length;i++){u-=w[i];if(u<=0)return o[i]}return o.at(-1);
+}
+function grow(c,ch,tails){
+  const n=ch.cells.length,prev=ch.cells.at(-1);
+  const v=Math.max(.1,ch.peak*Math.sin(Math.PI*Math.min(1,(n+.6)/(ch.target+1)))+(rnd()-.5)*.9+(ch.boost>0?1.2:0));
+  const s=Math.min(3,Math.floor(v)),t=prev?(s>prev.s?1:s<prev.s?-1:0):1;
+  let b=prev?prev.b:ch.layer;if(layerSel<0&&prev&&rnd()<.15)b=Math.min(3,b+1);
+  const cell={ch,c,r:n,id:nextId(prev?prev.id:null),s,t,b,born:stepNo,links:[],hot:ch.boost>0};
+  // another thought feeds this one too: the horizontal link (the quick estimate)
+  if(rnd()<.35){const src=pickOther(tails,c,n);if(src)cell.links.push({src:src.cell,k:0,w:.7+rnd()*.8,born:stepNo})}
+  ch.cells.push(cell);if(ch.boost>0)ch.boost--;
+}
+function makeWord(c,ch,tails){
+  // the chain ends in a word the model leans toward: its own last thought pushes it, so do a few others
+  const cell={ch,c,r:ch.cells.length,id:draw20('h'),w:true,wv:.1+rnd()*.3,s:0,born:stepNo,links:[],age:0,boost:0};
+  const r=ch.cells.length;
+  if(r)cell.links.push({src:ch.cells.at(-1),k:1,w:1.3+rnd()*.6,born:stepNo});
+  for(let i=0;i<2;i++){const src=pickOther(tails,c,r);if(src)cell.links.push({src:src.cell,k:1,w:.9+rnd()*1,born:stepNo})}
+  if(rnd()<.7){const src=pickOther(tails,c,r);if(src)cell.links.push({src:src.cell,k:-1,w:.9+rnd()*.7,born:stepNo})}
+  ch.cells.push(cell);ch.state='word';ch.word=cell;
+}
+function finish(ch){ch.state='done';ch.hold=0;ch.out=0}
+function clearCol(col){if(col.ch)for(const cell of col.ch.cells)cell.gone=true;col.ch=null;col.wait=1+Math.floor(rnd()*3)}
 function stepModel(){
   stepNo++;
-  if(--nextShift<=0){ // a shift in the thought: many features in one layer stop at once
-    const l=Math.floor(rnd()*LAYERS);
-    for(const f of pool)if((f.layer===l&&rnd()<.55)||rnd()<.08)f.life=0;
-    nextShift=15+Math.floor(rnd()*60);
-  }
-  for(const f of pool){
-    const was=f.v;
-    f.v+=f.mom*(rnd()-.5)*1.5+(f.boost>0?.45:0)+(f.age<3?.5:0);
-    f.v=Math.max(0,Math.min(3.6,f.v));f.age++;f.life--;if(f.boost>0)f.boost--;
-    const s=Math.min(3,Math.floor(f.v));f.flash=s!==f.s||f.age===1;f.s=s;
-    f.t=f.v-was>.2?1:f.v-was<-.2?-1:0;
-  }
-  pool=pool.filter(f=>f.life>0&&f.v>.15);
-  for(let l=0;l<LAYERS;l++){let n=pool.filter(f=>f.layer===l).length;while(n++<PER)pool.push(spawn(l))}
-  // composing, in the same step: candidates firm up as more threads push them; one word is chosen each step
-  const visKeys=slots.filter(f=>f&&!f.word).map(f=>f.key);
-  while(cands.length<NCAND)cands.push(spawnWord());
+  const tails=tailsOf();
+  let nCand=cols.filter(col=>col.ch&&col.ch.state==='word').length;
+  cols.forEach((col,c)=>{
+    if(!col.ch){if(--col.wait>0)return;col.ch=newChain()}
+    const ch=col.ch;
+    if(ch.state==='grow'){
+      const n=ch.cells.length;
+      if((n>=ch.target&&!ch.boost)||n>=rows-1){ // the thought is complete: it stops where it is, or ends in a word
+        if(n<rows&&nCand<NCAND&&rnd()<.6){makeWord(c,ch,tails);nCand++}else finish(ch);
+      }else grow(c,ch,tails);
+    }else if(ch.state==='done'){
+      if(ch.hold<HOLD)ch.hold++;else if(++ch.out>=OUT)clearCol(col);
+    }
+  });
+  // composing, in the same step: candidates firm up as more thoughts push them
+  const cands=cols.filter(col=>col.ch&&col.ch.state==='word').map(col=>col.ch.word),tl=tailsOf();
   for(const w of cands){
-    w.age++;if(visKeys.length&&rnd()<.6)w.push.add(visKeys[Math.floor(rnd()*visKeys.length)]);
-    w.wv+=.22+rnd()*.22+(w.boost>0?.5:0)-(w.pull.size*.04);if(w.boost>0)w.boost--;
-    const s=wLevel(w.wv);w.flash=s!==w.s;w.s=s;w.lock=false;w.drop=false;
+    w.age++;if(w.age>1&&tl.length&&rnd()<.35){const src=pickOther(tl,w.c,w.r);if(src)w.links.push({src:src.cell,k:rnd()<.8?1:-1,w:.8+rnd()*.9,born:stepNo})}
+    w.wv+=.22+rnd()*.25+(w.boost>0?.6:0);if(w.boost>0)w.boost--;w.s=wLevel(w.wv);
   }
-  let win=cands[0];for(const w of cands)if(w.wv>win.wv)win=w;
-  win.lock=true;win.s=3;lastWord=win;
-  for(const w of cands)if(w!==win&&w.age>2&&rnd()<.22)w.drop=true; // a rival loses out
-  // the strongest features get columns; words always get one; a thread keeps its column while it stays in view
-  const want=[...cands,...shown().sort((a,b)=>b.v-a.v).slice(0,Math.max(0,nCols-cands.length))],keep=new Set(want.map(f=>f.key));
-  for(let i=0;i<nCols;i++)if(slots[i]&&!keep.has(slots[i].key))slots[i]=null;
-  const placed=new Set(slots.filter(Boolean).map(f=>f.key)),free=[];
-  for(let i=0;i<nCols;i++)if(!slots[i])free.push(i);
-  for(const f of want){if(placed.has(f.key)||!free.length)continue;slots[free.splice(Math.floor(rnd()*free.length),1)[0]]=f}
-  const cells=[],colOf=new Map();
-  slots.forEach((f,c)=>{if(!f)return;colOf.set(f.key,c);
-    cells.push(f.word?{c,id:f.id,s:f.s,w:1,lock:f.lock,fl:f.flash&&!f.lock,hot:f.boost>0}:{c,id:f.id,s:f.s,t:f.t,b:f.layer,fl:f.flash,hot:f.boost>0})});
-  // live links in this row: thinking -> word (coral pushes toward, blue pushes against)
-  const wl=[];
-  for(const w of cands){const wc=colOf.get(w.key);if(wc===undefined)continue;
-    for(const k of w.push){const fc=colOf.get(k);if(fc!==undefined&&fc!==wc)wl.push([fc,wc,(w.lock?1.4:.6)+rnd()*.8*(1+w.s*.3),1,w.lock])}
-    for(const k of w.pull){const fc=colOf.get(k);if(fc!==undefined&&fc!==wc)wl.push([fc,wc,.5+rnd()*.7,-1,false])}
-  }
-  // slower links between ideas, from the row above (the estimate that replay replaces with a full trace)
-  const prev=history[0],links=[];
-  if(prev&&prev.cells.length&&cells.length){
-    const k=Math.max(2,Math.round(nCols/9));
-    for(let i=0;i<k;i++){const a=prev.cells[Math.floor(rnd()*prev.cells.length)],b=cells[Math.floor(rnd()*cells.length)];if(a.c!==b.c&&!a.w&&!b.w)links.push([a.c,b.c,.6+rnd()*1.2])}
-  }
-  history.unshift({cells,links,wl});if(history.length>rows+2)history.length=rows+2;
-  words.unshift(win.id);if(words.length>60)words.length=60;
-  cands=cands.filter(w=>!w.lock&&!w.drop);
+  // the model picks one word every step; when the thoughts behind it are on screen, it locks in there
+  let win=null;for(const w of cands)if(w.age>=2&&(!win||w.wv>win.wv))win=w;
+  if(win&&(win.age>=5||win.boost>0||rnd()<.55)){win.lock=stepNo;win.s=3;finish(win.ch)}else win=null;
+  for(const w of cands)if(w!==win&&w.age>4&&rnd()<.3){w.drop=true;finish(w.ch)} // a rival loses out
+  words.unshift(win?win.id:draw20('h'));if(words.length>60)words.length=60;
   dirty=true;
 }
 function size(){
@@ -483,10 +488,9 @@ function size(){
   Wd=r.width;Hd=r.height;cv.width=Math.round(Wd*d);cv.height=Math.round(Hd*d);cx.setTransform(d,0,0,d,0,0);
   const avail=PER*(layerSel<0?LAYERS:1)+NCAND;
   nCols=width==='all'?avail:Math.min(width,avail);
-  colW=(Wd-16)/nCols;streak=colW<9;scale=Math.min(.42,colW*.8/100);
-  rowH=streak?Math.max(10,colW*1.6):Math.max(14,140*scale+5);
-  footY=Hd-58;rows=Math.ceil(footY/rowH)+1;
-  if(slots.length!==nCols){slots=new Array(nCols).fill(null)}
+  colW=(Wd-16)/nCols;streak=colW<9;scale=Math.min(.42,colW*.8/100);gH=140*scale;
+  rowH=streak?Math.max(9,colW*1.5):Math.max(14,gH+5);
+  footY=Hd-58;rows=Math.max(5,Math.floor((footY-8)/rowH));
   narrow.hidden=!streak;dirty=true;
 }
 const segCache=new Map();
@@ -497,101 +501,118 @@ function gsegs(id,t,b){
   v.sh=v.st.filter(g=>g[1]===g[3]);v.sv=v.st.filter(g=>g[1]!==g[3]);v.wv=v.sv.slice(1);
   segCache.set(k,v);return v;
 }
-const LW=[.8,1.4,2.1,2.9],AL2=[.2,.45,.75,1],GOLD='#ffd98a';
-const xOf=c=>8+c*colW+colW/2;
+const LW=[.8,1.4,2.1,2.9],AL2=[.35,.55,.8,1],WAL=[.55,.7,.85,1],GOLD='#ffd98a',CHOSEN='#fff3d1',THINK='#b9f0d2',NIGHT='#06140f';
+const STEM=[[SX,ST,SX,SB]];
+const xOf=c=>8+c*colW+colW/2,yOf=r=>6+r*rowH;
 function addLines(list,ox,oy){for(const g of list){cx.moveTo(ox+(g[0]-50)*scale,oy+g[1]*scale);cx.lineTo(ox+(g[2]-50)*scale,oy+g[3]*scale)}}
-// a word glyph's flat strokes carry it; its stem is drawn thin so the horizontal shape reads first
-function wordStrokes(id){return gsegs(id,0,0).st.slice(1)}
-const STEM=[[SX,ST,SX,SB]],WAL=[.75,.85,.95,1];
-function wordStems(r,y,pick){cx.beginPath();for(const c of r.cells)if(c.w&&pick(c))addLines(STEM,xOf(c.c),y);cx.stroke()}
+let ph=0;
+// older glyphs at the top of a chain fade as new ones form below; a finished chain fades out whole
+function alphaOf(cell){
+  const ch=cell.ch;let a=Math.max(.16,1-(ch.cells.length-1-cell.r)*.085);
+  if(cell.w&&!cell.lock)a=1;
+  if(ch.state==='done'&&ch.hold>=HOLD)a*=Math.max(0,1-(ch.out+(rate>0?ph:0))/OUT);
+  if(cell.drop)a*=.55;
+  if(cell.born===stepNo&&rate>0)a*=Math.min(1,.2+ph*1.6); // the newest glyph draws in during its step
+  return a;
+}
+function bucket(map,key,v){let a=map.get(key);if(!a)map.set(key,a=[]);a.push(v)}
+function drawLinks(all){
+  // links first, with a dark edge, so they stand clear of the green glyphs and the glyphs sit on top
+  const kk=streak?.55:Math.max(.7,Math.min(1.3,scale*3.2)),half=streak?1:Math.max(3,colW*.3);
+  const L=[];
+  for(const cell of all)for(const l of cell.links){
+    const s=l.src;if(s.gone)continue;
+    // a link between ideas shows for a few steps after it forms; links to a word stay while the word is in play
+    const age=stepNo-l.born+(rate>0?ph:0),life=l.k===0?Math.max(0,1-age/10):1;
+    const a=Math.min(alphaOf(s),alphaOf(cell))*life;if(a<.04)continue;
+    const flare=cell.lock&&stepNo-cell.lock<3;
+    L.push({s,d:cell,a:l.k===0?a*.9:a,k:l.k,w:l.w*kk*(flare?1.4:1),flare});
+  }
+  const path=l=>{
+    const xs=xOf(l.s.c),xd=xOf(l.d.c),ys=yOf(l.s.r)+(streak?rowH*.4:gH*.5),yd=yOf(l.d.r)+(streak?rowH*.4:gH*.5);
+    cx.beginPath();
+    if(l.s.c===l.d.c){cx.moveTo(xs,yOf(l.s.r)+(streak?rowH*.8:gH));cx.lineTo(xd,yOf(l.d.r)+1);return}
+    const dir=xd>xs?1:-1,x1=xs+dir*half,x2=xd-dir*half,m=(x1+x2)/2;
+    cx.moveTo(x1,ys);cx.bezierCurveTo(m,ys,m,yd,x2,yd);
+  };
+  for(const l of L){ // dark edge
+    cx.globalAlpha=Math.min(1,l.a*1.1);cx.strokeStyle=NIGHT;cx.lineWidth=l.w+3;cx.setLineDash([]);path(l);cx.stroke();
+  }
+  for(const l of L){
+    cx.globalAlpha=l.a;
+    if(l.k===0){cx.strokeStyle='#eef4ff';cx.setLineDash([])}
+    else if(l.k>0){cx.strokeStyle=l.flare?'#ffc4b4':'#ff7a5c';cx.setLineDash([])}
+    else{cx.strokeStyle='#5aa9ff';cx.setLineDash([5,4])}
+    cx.lineWidth=l.k===0?l.w*.8:l.w*1.25;path(l);cx.stroke();
+  }
+  cx.setLineDash([]);
+}
 function draw(){
   dirty=false;cx.clearRect(0,0,Wd,Hd);cx.lineCap='round';
-  const ph=rate>0?acc:0,k=Math.max(.6,Math.min(1.5,scale*4));
-  for(let i=0;i<history.length;i++){
-    const y=6+(i-1+ph)*rowH;if(y>footY-rowH*.5)break;
-    const r=history[i],fade=Math.max(0,1-i/(rows+1)*.85),mid=y+rowH*.5;
-    if(r.links.length){
-      cx.globalAlpha=fade*.5;cx.strokeStyle='#5fd3a2';
-      for(const l of r.links){const x1=xOf(l[0]),x2=xOf(l[1]),y1=y+rowH*.95,y2=y+rowH*.4;cx.lineWidth=l[2]*(streak?.5:.8);cx.beginPath();cx.moveTo(x1,y1);cx.bezierCurveTo(x1,(y1+y2)/2,x2,(y1+y2)/2,x2,y2);cx.stroke()}
+  const k=Math.max(.6,Math.min(1.5,scale*4)),all=[];
+  for(const col of cols)if(col.ch)for(const cell of col.ch.cells)all.push(cell);
+  drawLinks(all);
+  if(streak){
+    for(const cell of all){
+      const a=alphaOf(cell);if(a<.03)continue;const x=xOf(cell.c),y=yOf(cell.r);
+      cx.globalAlpha=a*(cell.w?(cell.lock?1:WAL[cell.s]):AL2[cell.s]);
+      if(cell.w){cx.fillStyle=cell.lock?CHOSEN:GOLD;const w=Math.max(3,colW*(cell.lock?1.7:1.2));cx.fillRect(x-w/2,y+rowH*.25,w,rowH*.45)}
+      else{cx.fillStyle=cell.hot?'#ff9d84':THINK;const w=Math.max(1,colW*.45)*(.6+cell.s*.25);cx.fillRect(x-w/2,y,w,rowH*.8)}
     }
-    if(r.wl.length){ // thinking -> word, drawn in the same row: both happen in the same step
-      const wf=fade*fade;
-      for(const l of r.wl){
-        const x1=xOf(l[0]),x2=xOf(l[1]),lift=Math.min(rowH*.9,8+Math.abs(x2-x1)*.08);
-        cx.globalAlpha=wf*(l[4]?1:.75);cx.strokeStyle=l[3]>0?(l[4]?'#ffb39f':'#ff7a5c'):'#7fb8ff';
-        cx.lineWidth=l[2]*(streak?.6:1);cx.beginPath();cx.moveTo(x1,mid);cx.bezierCurveTo(x1,mid-lift,x2,mid-lift,x2,mid);cx.stroke();
-      }
-    }
-    if(streak){
-      for(let s=0;s<4;s++){
-        cx.globalAlpha=fade*AL2[s];cx.strokeStyle='#b9f0d2';cx.lineWidth=Math.max(1,colW*.45)*(.6+s*.25);cx.beginPath();
-        for(const c of r.cells)if(!c.w&&c.s===s&&!c.hot&&!c.fl){const x=xOf(c.c);cx.moveTo(x,y);cx.lineTo(x,y+rowH)}
-        cx.stroke();
-      }
-      for(const [col,key] of [['#ff9d84','hot'],['#ffffff','fl']]){
-        cx.globalAlpha=fade;cx.strokeStyle=col;cx.lineWidth=Math.max(1.2,colW*.6);cx.beginPath();
-        for(const c of r.cells)if(!c.w&&c[key]){const x=xOf(c.c);cx.moveTo(x,y);cx.lineTo(x,y+rowH)}
-        cx.stroke();
-      }
-      for(const c of r.cells)if(c.w){ // words as short gold bars across the column, chosen ones bright and wide
-        cx.globalAlpha=fade*(c.lock?1:AL2[c.s]);cx.fillStyle=c.lock?'#fff3d1':GOLD;
-        const x=xOf(c.c),w=Math.max(3,colW*(c.lock?1.6:1.1));cx.fillRect(x-w/2,y+rowH*.3,w,rowH*.4);
-      }
-      continue;
-    }
-    for(let s=0;s<4;s++){
-      cx.globalAlpha=fade*AL2[s];cx.strokeStyle='#b9f0d2';cx.lineWidth=LW[s]*k;cx.beginPath();
-      for(const c of r.cells)if(!c.w&&c.s===s&&!c.hot&&!c.fl)addLines(gsegs(c.id,c.t,c.b).sv,xOf(c.c),y);
+  }else{
+    // thinking glyphs, batched by strength and fade so a full screen stays cheap on a phone
+    const B=new Map();
+    for(const cell of all){if(cell.w)continue;const a=alphaOf(cell);if(a<.03)continue;bucket(B,cell.s*100+(cell.hot?50:0)+Math.round(a*12),cell)}
+    for(const [key,list] of B){
+      const s=Math.floor(key/100),hot=key%100>=50,a=(key%50)/12;
+      cx.globalAlpha=a*AL2[s];cx.strokeStyle=hot?'#ff9d84':THINK;cx.lineWidth=LW[s]*k;cx.beginPath();
+      for(const c of list)addLines(gsegs(c.id,c.t,c.b).sv,xOf(c.c),yOf(c.r));
       cx.stroke();cx.lineWidth=LW[s]*k*.5;cx.beginPath();
-      for(const c of r.cells)if(!c.w&&c.s===s&&!c.hot&&!c.fl)addLines(gsegs(c.id,c.t,c.b).sh,xOf(c.c),y);
+      for(const c of list)addLines(gsegs(c.id,c.t,c.b).sh,xOf(c.c),yOf(c.r));
       cx.stroke();
-      // word candidates: horizontal-heavy glyphs in gold, faint while the model only leans toward them
-      cx.globalAlpha=fade*WAL[s];cx.strokeStyle=GOLD;cx.lineWidth=Math.max(LW[2],LW[s])*k*1.3;cx.beginPath();
-      for(const c of r.cells)if(c.w&&!c.lock&&c.s===s&&!c.fl&&!c.hot)addLines(gsegs(c.id,0,0).sh,xOf(c.c),y);
-      cx.stroke();cx.lineWidth=Math.max(.6,LW[0]*k);cx.beginPath();
-      for(const c of r.cells)if(c.w&&!c.lock&&c.s===s&&!c.fl&&!c.hot)addLines(gsegs(c.id,0,0).wv,xOf(c.c),y);
-      cx.stroke();wordStems(r,y,c=>!c.lock&&c.s===s);
+      cx.globalAlpha=a*.9;cx.strokeStyle='#f2fff8';cx.lineWidth=LW[2]*k*.8;cx.beginPath(); // rising or fading branch, layer notch
+      for(const c of list)addLines(gsegs(c.id,c.t,c.b).ex,xOf(c.c),yOf(c.r));
+      cx.stroke();
     }
-    // a glyph whose strength just changed, or that just started, flashes white for one row
-    cx.globalAlpha=fade;cx.strokeStyle='#ffffff';cx.lineWidth=LW[3]*k;cx.beginPath();
-    for(const c of r.cells)if(c.fl&&!c.hot)addLines(c.w?wordStrokes(c.id):gsegs(c.id,c.t,c.b).st,xOf(c.c),y);
-    cx.stroke();
-    cx.strokeStyle='#ff9d84';cx.beginPath();
-    for(const c of r.cells)if(c.hot&&!c.lock)addLines(c.w?wordStrokes(c.id):gsegs(c.id,c.t,c.b).st,xOf(c.c),y);
-    cx.stroke();
-    // the chosen word locks in: bright, framed
-    cx.globalAlpha=fade;cx.strokeStyle='#fff3d1';cx.lineWidth=LW[3]*k*1.3;cx.beginPath();
-    for(const c of r.cells)if(c.lock)addLines(gsegs(c.id,0,0).sh,xOf(c.c),y);
-    cx.stroke();cx.lineWidth=Math.max(.8,LW[1]*k);cx.beginPath();
-    for(const c of r.cells)if(c.lock)addLines(gsegs(c.id,0,0).wv,xOf(c.c),y);
-    cx.stroke();wordStems(r,y,c=>c.lock);cx.lineWidth=Math.max(1,k);
-    for(const c of r.cells)if(c.lock)cx.strokeRect(xOf(c.c)-48*scale,y+2*scale,96*scale,136*scale);
-    // marks on thinking glyphs: rising or fading branch and the layer notch
-    cx.globalAlpha=fade*.95;cx.strokeStyle='#f2fff8';cx.lineWidth=LW[2]*k;cx.beginPath();
-    for(const c of r.cells)if(!c.w)addLines(gsegs(c.id,c.t,c.b).ex,xOf(c.c),y);
-    cx.stroke();
+    // words: flat gold glyphs, faint while the model only leans toward them; the chosen one locks in, framed
+    for(const cell of all){
+      if(!cell.w)continue;const a=alphaOf(cell);if(a<.03)continue;const x=xOf(cell.c),y=yOf(cell.r),g=gsegs(cell.id,0,0);
+      cx.globalAlpha=a*(cell.lock?1:WAL[cell.s]);cx.strokeStyle=cell.lock?CHOSEN:GOLD;
+      cx.lineWidth=(cell.lock?LW[3]*1.3:Math.max(LW[2],LW[cell.s])*1.3)*k;cx.beginPath();addLines(g.sh,x,y);cx.stroke();
+      cx.lineWidth=Math.max(.7,LW[cell.lock?1:0]*k);cx.beginPath();addLines(g.wv,x,y);addLines(STEM,x,y);cx.stroke();
+      if(cell.lock){
+        cx.lineWidth=Math.max(1,k);cx.strokeRect(x-48*scale,y+2*scale,96*scale,136*scale);
+        const age=stepNo-cell.lock+(rate>0?ph:1);
+        if(age<3){cx.globalAlpha=a*(1-age/3)*.8;const p=4+age*4;cx.strokeRect(x-48*scale-p,y+2*scale-p,96*scale+2*p,136*scale+2*p)}
+      }
+    }
+  }
+  // the newest glyph in each chain glints white as it forms
+  if(rate>0&&!streak){
+    cx.strokeStyle='#ffffff';cx.lineWidth=LW[3]*k;cx.beginPath();let any=false;
+    for(const cell of all)if(cell.born===stepNo&&!cell.w){addLines(gsegs(cell.id,cell.t,cell.b).st,xOf(cell.c),yOf(cell.r));any=true}
+    cx.globalAlpha=Math.max(0,.85-ph);if(any)cx.stroke();
   }
   cx.globalAlpha=1;
-  const g=cx.createLinearGradient(0,footY-36,0,footY);g.addColorStop(0,'rgba(6,20,15,0)');g.addColorStop(1,'rgba(6,20,15,1)');
-  cx.fillStyle=g;cx.fillRect(0,footY-36,Wd,36);cx.fillStyle='#06140f';cx.fillRect(0,footY,Wd,Hd-footY);
+  cx.fillStyle=NIGHT;cx.fillRect(0,footY,Wd,Hd-footY);
   cx.strokeStyle='#1f3b31';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,footY+.5);cx.lineTo(Wd,footY+.5);cx.stroke();
   const s0=scale;scale=.3;const step=100*scale+8;
   for(let i=0;i<words.length;i++){
-    const x=Wd-20-i*step;if(x<10)break;
-    cx.globalAlpha=Math.max(.15,1-i*.1);cx.strokeStyle='#fff3d1';cx.lineWidth=1.6;cx.beginPath();
-    addLines(wordStrokes(words[i]),x,footY+8);cx.stroke();cx.lineWidth=.7;cx.beginPath();addLines(STEM,x,footY+8);cx.stroke();
+    const x=Wd-20-i*step;if(x<10)break;const g=gsegs(words[i],0,0);
+    cx.globalAlpha=Math.max(.15,1-i*.1);cx.strokeStyle=CHOSEN;cx.lineWidth=1.6;cx.beginPath();
+    addLines(g.st.slice(1),x,footY+8);cx.stroke();cx.lineWidth=.7;cx.beginPath();addLines(STEM,x,footY+8);cx.stroke();
     cx.lineWidth=1;cx.strokeRect(x-48*scale,footY+8,96*scale,140*scale);
   }
   scale=s0;cx.globalAlpha=1;
 }
 function setRead(force){
   const now=performance.now();if(!force&&now-lastRead<250)return;lastRead=now;
-  const total=shown().length,on=slots.filter(f=>f&&!f.word).length;
-  readout.textContent=`Step ${stepNo.toLocaleString()} · ${rate?(rate===REAL?'real time, about 30 steps a second':rate+(rate===1?' step':' steps')+' a second'):'paused'} · ${on} of ${total} active features shown · ${NCAND} words forming, 1 chosen each step`;
+  let th=0,wd=0;for(const col of cols)if(col.ch){if(col.ch.state==='grow')th++;else if(col.ch.state==='word')wd++}
+  readout.textContent=`Step ${stepNo.toLocaleString()} · ${rate?(rate===REAL?'real time, about 30 steps a second':rate+(rate===1?' step':' steps')+' a second'):'paused'} · ${th} ${th===1?'thought':'thoughts'} forming, ${wd} ${wd===1?'word':'words'} forming, 1 word chosen each step`;
 }
 function loop(ts){
   const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
-  if(rate>0){acc+=dt*rate;let n=0;while(acc>=1&&n<6){stepModel();acc-=1;n++}if(acc>=1)acc=.99;dirty=true}
+  if(rate>0){acc+=dt*rate;let n=0;while(acc>=1&&n<6){stepModel();acc-=1;n++}if(acc>=1)acc=.99;ph=acc;dirty=true}
   if(dirty)draw();setRead(false);requestAnimationFrame(loop);
 }
 function press(group,btn){for(const b of document.querySelectorAll(`[data-g="${group}"]`))b.setAttribute('aria-pressed',String(b===btn))}
@@ -600,20 +621,21 @@ for(const b of document.querySelectorAll('[data-g="speed"]'))b.addEventListener(
   if(v==='pause'){rate=0}
   else if(v==='step'){rate=0;stepModel();}
   else{rate=+v;lastRate=rate}
-  press('speed',v==='step'?document.querySelector('[data-g="speed"][data-v="pause"]'):b);acc=0;dirty=true;setRead(true);
+  press('speed',v==='step'?document.querySelector('[data-g="speed"][data-v="pause"]'):b);acc=0;ph=0;dirty=true;setRead(true);
 });
-function refill(){history=[];cands=[];slots=new Array(nCols).fill(null);for(let i=0;i<rows;i++)stepModel()}
+// start mid-flow, with chains at different depths, as if the model had already been thinking
+function refill(){cols=[];words=[];for(let i=0;i<nCols;i++)cols.push({ch:null,wait:1+Math.floor(rnd()*rows)});for(let i=0;i<rows*2;i++)stepModel()}
 for(const b of document.querySelectorAll('[data-g="width"]'))b.addEventListener('click',()=>{width=b.dataset.v==='all'?'all':+b.dataset.v;press('width',b);size();refill();setRead(true)});
 for(const b of document.querySelectorAll('[data-g="layer"]'))b.addEventListener('click',()=>{layerSel=+b.dataset.v;press('layer',b);size();refill();setRead(true)});
 fig.addEventListener('click',e=>{
-  const r=fig.getBoundingClientRect(),c=Math.max(0,Math.min(nCols-1,Math.floor((e.clientX-r.left-8)/colW)));
-  let f=slots[c];
-  if(!f){let best=1e9;slots.forEach((s,i)=>{if(s&&Math.abs(i-c)<best){best=Math.abs(i-c);f=s}})}
-  if(f&&f.word){f.boost=3}
-  else if(f){f.boost=Math.max(8,Math.round((rate||lastRate)*2));f.life+=f.boost;f.v=Math.min(3.6,f.v+1)}
-  if(!rate)stepModel();
+  const r=fig.getBoundingClientRect(),c=Math.max(0,Math.min(nCols-1,Math.floor((e.clientX-r.left-8)/colW))),col=cols[c];
+  if(!col)return;const ch=col.ch;
+  if(!ch||ch.state==='done'){clearCol(col);col.ch=newChain(4);col.ch.target=Math.min(rows-2,col.ch.target+4)}
+  else if(ch.state==='word'){ch.word.boost=3}
+  else{ch.boost=4;ch.target=Math.min(rows-2,ch.target+4)}
+  if(!rate)stepModel();dirty=true;
 });
-const ro=new ResizeObserver(()=>{const n=nCols;size();if(n!==nCols)refill();draw()});ro.observe(fig);
+const ro=new ResizeObserver(()=>{const n=nCols,rw=rows;size();if(n!==nCols||rw!==rows)refill();draw()});ro.observe(fig);
 size();refill();if(reduce)press('speed',document.querySelector('[data-g="speed"][data-v="pause"]'));
 setRead(true);requestAnimationFrame(loop);
 }

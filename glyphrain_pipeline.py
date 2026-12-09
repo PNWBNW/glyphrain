@@ -1,5 +1,13 @@
 """
-Glyphrain v1.2 - live pipeline (reference code skeleton)
+Glyphrain v1.3 - live pipeline (reference code skeleton)
+
+v1.3: no scrolling. Glyphs stay where they form. Each column is one chain of
+thought: it starts at the top, and each step adds one glyph below the last,
+chosen as the active feature the last glyph fed most (a quick estimate, see
+successor_scores). A chain stops when no feature is fed enough, when it reaches
+the bottom, or when its last glyph pushes a candidate word hard enough: the
+word becomes its last glyph. The renderer fades a chain from the top as it
+grows; a finished column clears and a new chain starts at the top.
 
 v1.2: thinking and composing in one rain. Each step also streams the top 3
 candidate next words, as horizontal-heavy glyphs in the same columns as the
@@ -16,9 +24,10 @@ or all active features) with a layer filter, and eviction of the weakest
 thread when the columns are full.
 
 One token step:
-    hook activations -> SAE encode -> top-k features -> thread tracking
-    -> quick links between layers -> top-3 candidate words + direct logit
-    attribution links -> glyph mapping -> stream a frame
+    hook activations -> SAE encode -> top-k features -> direct logit attribution
+    to the top-3 candidate words -> chain growth (next glyph = idea the last one
+    fed most, or a word it pushes hard) -> quick links between layers
+    -> glyph mapping -> stream a frame
 Plus: steering (tap / swipe / pin), pacing (real time / slowed / pause and step), prompt box.
 
 Status legend used in comments:
@@ -70,7 +79,13 @@ class Config:
     layer_filter: Optional[int] = None  # [NEW v1.1] show one layer (its number) or None = all layers
     default_pace: str = "realtime"  # [NEW v1.1] realtime | live (steps_per_sec) | tap
     on_threshold: float = 0.0       # TODO: tune per SAE (activation units)
-    off_steps: int = 2              # [NEW] hysteresis: steps below threshold before a thread ends
+    rows: int = 18                  # [NEW v1.3] glyph rows that fit the reader's screen (the renderer sends it)
+    chain_threshold: float = 0.05   # [NEW v1.3] TODO tune: weakest "fed most" score, as a share of the step's
+                                    #   strongest activation, that still continues a chain
+    word_end_threshold: float = 0.5 # [NEW v1.3] TODO tune: direct push into a candidate word that ends a chain in it
+    min_chain: int = 3              # [NEW v1.3] a chain grows at least this many glyphs before it may end in a word
+    hold_steps: int = 7             # [NEW v1.3] steps a finished chain stays (the renderer fades it) before it clears
+    wait_steps: int = 2             # [NEW v1.3] steps an empty column waits before a new chain starts
     links_per_step: int = 24        # [NEW] strongest live links drawn per step
     device: str = "cuda"
     dtype: torch.dtype = torch.bfloat16
@@ -214,7 +229,7 @@ class HookBank:
 
 
 # ---------------------------------------------------------------------------
-# 4. Features -> threads
+# 4. Features -> chains of thought (v1.3)
 # ---------------------------------------------------------------------------
 
 
@@ -229,16 +244,7 @@ def encode_top_k(saes, captured, cfg: Config) -> Dict[int, List[Tuple[int, float
     return out
 
 
-@dataclass
-class Thread:
-    key: Tuple[int, int]           # (layer, feature)
-    column: int
-    born_step: int
-    strengths: List[float] = field(default_factory=list)
-    quiet_steps: int = 0
-
-
-WORD_LAYER = -1   # [v1.2] thread key layer for candidate words
+WORD_LAYER = -1   # [v1.2] key layer for candidate words: (WORD_LAYER, token_id)
 
 
 def columns_for(cfg: Config) -> int:
@@ -248,89 +254,123 @@ def columns_for(cfg: Config) -> int:
     return cfg.width if cfg.width else cfg.top_k * n_layers + cfg.n_candidates
 
 
-class ThreadTracker:
-    """[NEW] Keeps a feature in the same column while it stays active, so a
-    column reads as one idea over time. Hysteresis stops flicker."""
+@dataclass
+class Cell:
+    key: Tuple[int, int]           # (layer, feature) or (WORD_LAYER, token_id)
+    row: int
+    value: float
+    fed_by: Optional[Tuple[int, int]] = None
+    w: float = 0.0
+
+
+@dataclass
+class Chain:
+    """[NEW v1.3] One column = one chain of thought. Glyphs never move: the chain
+    starts at row 0 and each step adds one cell below the last, until it ends."""
+    column: int
+    born_step: int
+    cells: List[Cell] = field(default_factory=list)
+    state: str = "grow"            # grow | word | done
+    done_steps: int = 0
+
+    @property
+    def tail(self) -> Cell:
+        return self.cells[-1]
+
+    def keys(self):
+        return {c.key for c in self.cells}
+
+
+class ChainTracker:
+    """[NEW v1.3] Grows chains of thought down the screen.
+
+    Each step, for every growing chain, the next cell is the active feature that
+    the chain's tail fed most, by a quick score (see successor_scores). A chain
+    ends when no successor clears chain_threshold, when it reaches the bottom
+    row, or when its tail pushes a candidate word hard enough: then the word is
+    the chain's last cell. Finished chains stay for hold_steps (the renderer fades
+    them from the top), then the column clears and a new chain starts at row 0
+    with the strongest feature not already on screen.
+
+    Which idea comes next is an estimate, not a trace: replay draws the real one."""
 
     def __init__(self, cfg: Config, n_columns: int = 32, step: int = 0):
         self.cfg = cfg
         self.n_columns = n_columns
-        self.threads: Dict[Tuple[int, int], Thread] = {}
-        self.free_columns = list(range(n_columns))
+        self.chains: Dict[int, Chain] = {}       # column -> chain
+        self.wait: Dict[int, int] = {c: 0 for c in range(n_columns)}
         self.step = step
 
-    def _evict_weakest(self, value: float) -> Optional[int]:
-        """[NEW v1.1] Columns full: a stronger newcomer takes the weakest thread's column."""
-        if not self.threads:
-            return None
-        feats = [kv for kv in self.threads.items() if kv[0][0] != WORD_LAYER]   # words are never evicted
-        if not feats:
-            return None
-        key, weakest = min(feats, key=lambda kv: kv[1].strengths[-1] if kv[1].strengths else 0.0)
-        if (weakest.strengths[-1] if weakest.strengths else 0.0) >= value:
-            return None
-        del self.threads[key]
-        self._evicted.append(key)
-        return weakest.column
-
-    def update(self, feats: Dict[int, List[Tuple[int, float]]],
-               words: Optional[List[Tuple[int, float]]] = None):
-        """[v1.2] words = [(token_id, probability)] for the candidate next words.
-        They take columns first (evicting the weakest feature if needed) and share
-        the columns with the features, keyed (WORD_LAYER, token_id)."""
+    def update(self, feats: Dict[int, List[Tuple[int, float]]], score_fn,
+               wlinks: List[dict], words: List[Tuple[int, float]]):
+        """feats: this step's active features. score_fn(tail_key, tail_value, cands)
+        -> list of scores, one per candidate key. wlinks: this step's feature->word
+        pushes. Returns (grow events, ended columns, cleared columns)."""
         self.step += 1
-        seen = set()
-        started, ended = [], []
-        self._evicted = ended
-        for token_id, p in (words or []):
-            key = (WORD_LAYER, token_id)
-            seen.add(key)
-            t = self.threads.get(key)
-            if t is None:
-                col = self.free_columns.pop(0) if self.free_columns else self._evict_weakest(float("inf"))
-                if col is None:
-                    continue
-                t = Thread(key, col, self.step)
-                self.threads[key] = t
-                started.append(key)
-            t.strengths.append(p)
-            t.quiet_steps = 0
-        ranked = sorted(((v, l, f) for l, items in feats.items() for f, v in items), reverse=True)
-        for value, layer, feature in ranked:          # strongest first, so they get columns first
-            if True:
-                key = (layer, feature)
-                seen.add(key)
-                t = self.threads.get(key)
-                if t is None:
-                    col = self.free_columns.pop(0) if self.free_columns else self._evict_weakest(value)
-                    if col is None:
-                        continue          # screen full and this feature is weaker than every shown thread
-                    t = Thread(key, col, self.step)
-                    self.threads[key] = t
-                    started.append(key)
-                t.strengths.append(value)
-                t.quiet_steps = 0
-        for key, t in list(self.threads.items()):
-            if key not in seen:
-                t.quiet_steps += 1
-                t.strengths.append(0.0)
-                if t.quiet_steps > (0 if key[0] == WORD_LAYER else self.cfg.off_steps):
-                    ended.append(key)
-                    self.free_columns.append(t.column)
-                    self.free_columns.sort()
-                    del self.threads[key]
-        return started, ended
+        grow, ended, cleared = [], [], []
+        active = {(l, f): v for l, items in feats.items() for f, v in items}
+        ref = max(active.values() or [1.0])
+        word_ids = {t for t, _ in words}
+        claimed = set()                           # one successor per chain per step
 
+        # 1. finished chains count down, then clear
+        for col, ch in list(self.chains.items()):
+            if ch.state != "grow":
+                ch.done_steps += 1
+                if ch.done_steps > self.cfg.hold_steps:
+                    del self.chains[col]
+                    self.wait[col] = self.cfg.wait_steps
+                    cleared.append(col)
 
-def trend_of(t: Thread) -> int:
-    if len(t.strengths) < 2:
-        return 1
-    a, b = t.strengths[-2], t.strengths[-1]
-    if b > a * 1.15:
-        return 1
-    if b < a * 0.85:
-        return -1
-    return 0
+        # 2. grow the chains still forming, strongest tail first
+        growing = sorted((ch for ch in self.chains.values() if ch.state == "grow"),
+                         key=lambda ch: -ch.tail.value)
+        for ch in growing:
+            tail = ch.tail
+            # 2a. a word the tail pushes hard ends the chain
+            push = [l for l in wlinks if tuple(l["from"]) == tail.key and l["to"] in word_ids
+                    and l["w"] > self.cfg.word_end_threshold]
+            if push and len(ch.cells) >= self.cfg.min_chain:
+                best = max(push, key=lambda l: l["w"])
+                ch.cells.append(Cell((WORD_LAYER, best["to"]), len(ch.cells), best["w"], tail.key, best["w"]))
+                ch.state = "word"
+                grow.append((ch, ch.tail))
+                ended.append(ch.column)
+                continue
+            # 2b. otherwise the active feature the tail fed most
+            seen = ch.keys()
+            cand = [k for k in active if k != tail.key and k not in claimed and k not in seen]
+            nxt = None
+            if cand and len(ch.cells) < self.cfg.rows:
+                scores = score_fn(tail.key, tail.value, cand)
+                i = max(range(len(cand)), key=lambda j: scores[j])
+                if scores[i] > self.cfg.chain_threshold * ref:
+                    nxt = (cand[i], scores[i])
+            if nxt is None:
+                ch.state = "done"
+                ended.append(ch.column)
+                continue
+            key, w = nxt
+            claimed.add(key)
+            ch.cells.append(Cell(key, len(ch.cells), active[key], tail.key, w))
+            grow.append((ch, ch.tail))
+
+        # 3. empty columns start a new chain with the strongest feature not on screen
+        on_screen = claimed | {c.tail.key for c in self.chains.values()}
+        fresh = [k for k, _ in sorted(active.items(), key=lambda kv: -kv[1]) if k not in on_screen]
+        for col in range(self.n_columns):
+            if col in self.chains:
+                continue
+            if self.wait.get(col, 0) > 0:
+                self.wait[col] -= 1
+                continue
+            if not fresh:
+                break
+            key = fresh.pop(0)
+            ch = Chain(col, self.step, [Cell(key, 0, active[key])])
+            self.chains[col] = ch
+            grow.append((ch, ch.tail))
+        return grow, ended, cleared
 
 
 def strength_level(value: float, ref: float) -> int:
@@ -342,8 +382,25 @@ def strength_level(value: float, ref: float) -> int:
 
 
 # ---------------------------------------------------------------------------
-# 5. Links between threads
+# 5. Links between ideas
 # ---------------------------------------------------------------------------
+
+
+@torch.no_grad()
+def successor_scores(saes, tail_key, tail_value: float, cands: List[Tuple[int, int]]) -> List[float]:
+    """[NEW v1.3, approximate] How much the chain's tail fed each active feature
+    at the next step: tail_value * (decoder_direction_tail . encoder_direction_cand).
+    The tail wrote its direction into the residual stream one step ago; this asks
+    which of this step's features reads that direction most. It skips attention
+    and MLPs, so it is a quick estimate of "fed most", not a trace. All SAEs here
+    read the same residual stream width, so scores compare across layers."""
+    t_layer, t_feat = tail_key
+    dec = saes[t_layer].W_dec[t_feat].float()                       # [d]
+    out = []
+    for layer, feat in cands:
+        enc = saes[layer].W_enc[:, feat].float().to(dec.device)     # [d]
+        out.append(float(tail_value * (dec @ enc)))
+    return out
 
 
 def estimate_links(saes, feats, cfg: Config) -> List[dict]:
@@ -472,7 +529,7 @@ class GlyphrainSession:
         self.labels = load_feature_labels(cfg)
         self.hooks = HookBank(self.model, self.saes)
         self.final = FinalRMS(self.model)                       # [v1.2] for word links
-        self.tracker = ThreadTracker(cfg, n_columns=columns_for(cfg))
+        self.tracker = ChainTracker(cfg, n_columns=columns_for(cfg))
         self.past = None
         self.input_ids: Optional[torch.Tensor] = None
         self.layer_band = {l: i for i, l in enumerate(sorted(cfg.layers))}
@@ -501,36 +558,44 @@ class GlyphrainSession:
         feats = encode_top_k(self.saes, self.hooks.captured, self.cfg)
         if self.cfg.layer_filter is not None:               # [NEW v1.1] layer filter
             feats = {l: v for l, v in feats.items() if l == self.cfg.layer_filter}
-        started, ended = self.tracker.update(feats, cands)
-        links = estimate_links(self.saes, feats, self.cfg)
         wlinks = word_links(self.model, self.saes, feats, cands, self.final, self.cfg)
-        return self.make_frame(feats, started, ended, links, next_id, cands, wlinks)
+        score = lambda key, value, cand: successor_scores(self.saes, key, value, cand)
+        grow, ended, cleared = self.tracker.update(feats, score, wlinks, cands)
+        links = estimate_links(self.saes, feats, self.cfg)
+        return self.make_frame(feats, grow, ended, cleared, links, next_id, cands, wlinks)
 
-    def make_frame(self, feats, started, ended, links, token_id, cands=(), wlinks=()) -> dict:
-        """Frame schema v1.2: v1.1 plus "candidates" and "word_links". See README.md."""
+    def make_frame(self, feats, grow, ended, cleared, links, token_id, cands=(), wlinks=()) -> dict:
+        """Frame schema v1.3: chains instead of threads. See README.md.
+        grow:    one new cell per chain that grew this step, with its row and the
+                 cell above it that fed it (fed_by). Cells never move afterwards.
+        ended:   columns whose chain finished this step (the renderer fades them).
+        cleared: columns that emptied this step (a new chain may start there).
+        links:   idea-to-idea estimates this step; the renderer draws only those
+                 whose ends are the newest cells on screen.
+        candidates/word_links/word: as in v1.2, plus col/row where a chain ends in the word."""
         ref = max([v for items in feats.values() for _, v in items] or [1.0])
-        threads = []
-        for key, t in self.tracker.threads.items():
-            layer, feature = key
-            if layer == WORD_LAYER:
-                continue
-            value = t.strengths[-1] if t.strengths else 0.0
-            threads.append({
-                "key": [layer, feature],
-                "col": t.column,
-                "glyph": self.books[layer].glyph(feature),
-                "strength": strength_level(value, ref),
-                "trend": trend_of(t),
-                "layer_band": self.layer_band[layer],
-                "label": self.labels.get(key),          # training mode only
+        cells = []
+        word_at = {}
+        for ch, cell in grow:
+            layer, ident = cell.key
+            is_word = layer == WORD_LAYER
+            if is_word:
+                word_at[ident] = (ch.column, cell.row)
+            cells.append({
+                "col": ch.column, "row": cell.row, "key": [layer, ident],
+                "glyph": token_glyph(ident) if is_word else self.books[layer].glyph(ident),
+                "kind": "word" if is_word else "thought",
+                "fed_by": list(cell.fed_by) if cell.fed_by else None, "w": round(cell.w, 4),
+                "strength": strength_level(cell.value, ref) if not is_word else 2,
+                "layer_band": None if is_word else self.layer_band[layer],
+                "label": None if is_word else self.labels.get(cell.key),   # training mode only
             })
         is_end = token_id == self.tok.eos_token_id
         candidates = []
-        for rank, (cid, p) in enumerate(cands):
-            t = self.tracker.threads.get((WORD_LAYER, cid))
-            c = {"token_id": cid, "glyph": token_glyph(cid), "col": t.column if t else None,
-                 "p": round(p, 4), "strength": min(3, int(p * 4)), "chosen": cid == token_id,
-                 "trend": trend_of(t) if t else 1}
+        for cid, p in cands:
+            col, row = word_at.get(cid, (None, None))
+            c = {"token_id": cid, "glyph": token_glyph(cid), "col": col, "row": row,
+                 "p": round(p, 4), "strength": min(3, int(p * 4)), "chosen": cid == token_id}
             if not self.cfg.hide_text:
                 c["text"] = self.tok.decode([cid])              # training mode only
             candidates.append(c)
@@ -538,14 +603,18 @@ class GlyphrainSession:
         if not self.cfg.hide_text:
             word["text"] = self.tok.decode([token_id])   # training mode only
         return {"type": "frame", "step": self.tracker.step, "t": time.time(),
-                "width": self.tracker.n_columns, "threads": threads, "started": started, "ended": ended,
+                "width": self.tracker.n_columns, "rows": self.cfg.rows,
+                "grow": cells, "ended": ended, "cleared": cleared,
                 "links": links, "candidates": candidates, "word_links": list(wlinks),
                 "word": word, "end": is_end}
 
-    def set_view(self, width: Optional[int], layer_filter: Optional[int]):
-        """[NEW v1.1] Change the column count or layer filter; threads re-seat next step."""
+    def set_view(self, width: Optional[int], layer_filter: Optional[int], rows: Optional[int] = None):
+        """[NEW v1.1] Change the column count or layer filter; [v1.3] rows that fit
+        the screen. Chains restart from the top next step."""
         self.cfg.width, self.cfg.layer_filter = width, layer_filter
-        self.tracker = ThreadTracker(self.cfg, n_columns=columns_for(self.cfg), step=self.tracker.step)
+        if rows:
+            self.cfg.rows = rows
+        self.tracker = ChainTracker(self.cfg, n_columns=columns_for(self.cfg), step=self.tracker.step)
 
     def set_steer(self, op: SteerOp):
         if op.mode == "release":
@@ -587,7 +656,7 @@ async def serve(cfg: Config):
         {"type":"prompt","text":"..."}
         {"type":"advance"}
         {"type":"pace","mode":"realtime"|"live"|"tap","steps_per_sec":1.0}
-        {"type":"view","width":16|32|64|null,"layer":null|17}        (null width = all)
+        {"type":"view","width":16|32|64|null,"layer":null|17,"rows":18}   (null width = all)
         {"type":"steer","layer":17,"feature":1234,"mode":"boost"|"dampen"|"pin"|"release","strength":4.0}
     """
     import uvicorn
@@ -618,8 +687,9 @@ async def serve(cfg: Config):
                     pacer.steps_per_sec = float(msg.get("steps_per_sec", pacer.steps_per_sec))
                     pacer.pending.set()
                 elif kind == "view":
-                    w, layer = msg.get("width"), msg.get("layer")
-                    session.set_view(int(w) if w else None, int(layer) if layer is not None else None)
+                    w, layer, rows = msg.get("width"), msg.get("layer"), msg.get("rows")
+                    session.set_view(int(w) if w else None, int(layer) if layer is not None else None,
+                                     int(rows) if rows else None)
                 elif kind == "steer":
                     session.set_steer(SteerOp(int(msg["layer"]), int(msg["feature"]),
                                               msg["mode"], float(msg.get("strength", 4.0)),

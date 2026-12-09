@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <!--
-Glyphrain v1.2 - rain renderer (reference code skeleton)
+Glyphrain v1.3 - rain renderer (reference code skeleton)
+
+v1.3: no scrolling. Glyphs never move. Each column is one chain of thought from
+glyphrain_pipeline.py: it starts at the top (row 0) and each frame's "grow"
+events add one glyph below the last, until the chain ends ("ended"). Older
+glyphs fade as new ones form; a finished chain fades out and its column
+empties ("cleared") for a new chain. A chain may end in a flat gold word glyph,
+framed when that word is chosen. Lines: white = one idea feeding another
+(quick estimate, shown for a few frames), solid coral = pushes toward a word,
+dashed blue = pushes against it; all with a dark edge so they stand out from
+the green glyphs. The renderer tells the server how many rows fit ("rows").
 
 v1.2: one rain for thinking and composing. Feature threads use vertical-heavy
 glyphs (pale green); the top 3 candidate next words use horizontal-heavy
@@ -21,14 +31,14 @@ falls back to a demo feed of made-up frames so the drawing can be checked.
 
 Controls: type a prompt and press Enter. Space = next step (when paused).
 Speed, columns and layer are in the bar (keys: 1-6 speed, P pause).
-Tap a glyph = boost that thread. Drag a glyph sideways = dampen it.
+Tap a chain = boost the idea at its tip. Drag sideways = dampen it.
 Press and hold = pin it. L = toggle training labels.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain v1.2 renderer</title>
+<title>Glyphrain v1.3 renderer</title>
 <style>
   html, body { margin: 0; height: 100%; background: #020b06; color: #b8ffd4; font: 14px system-ui, sans-serif; }
   canvas { display: block; width: 100vw; height: calc(100vh - 48px); touch-action: none; }
@@ -107,71 +117,66 @@ function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord, flash, c
   ctx.restore();
 }
 
-// ---------- state ----------
+// ---------- state (v1.3: chains that grow down in place) ----------
 const canvas = document.getElementById('rain'), ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
-const ROW = 46, SCALE = 0.26, LAYERS = [9, 17, 22, 29];
-let COLS = 32;               // v1.1: set by the width setting (or the frame's "width")
-let history = [];            // frames, newest last
-let showLabels = false, ws = null, demo = false;
-let speed = 'realtime', width = 32, layerFilter = null;   // v1.1 view settings
-const lastStrength = new Map(), flashUntil = new Map();   // v1.1: flash on strength change
+const ROW = 46, SCALE = 0.26, LAYERS = [9, 17, 22, 29], HOLD = 7, LINK_LIFE = 10;
+const NIGHT = '#06140f', IDEA = '#eef4ff', PUSH = '#ff7a5c', AGAINST = '#5aa9ff';
+let COLS = 32;
+let chains = new Map();     // col -> {cells: [...], state: 'grow'|'done'|'word', doneStep}
+let lines = [];             // {from: cell, to: cell, k: 0 idea | 1 push | -1 against, w, step}
+let words = [];             // chosen words, newest last (footer)
+let stepNo = 0, showLabels = false, ws = null, demo = false;
+let speed = 'realtime', width = 32, layerFilter = null;
 function resize() { canvas.width = innerWidth * devicePixelRatio; canvas.height = (innerHeight - 48) * devicePixelRatio; }
-addEventListener('resize', resize); resize();
-
+addEventListener('resize', () => { resize(); setView(); }); resize();
+function rowsFit() { return Math.max(4, Math.floor((canvas.height / devicePixelRatio - 70) / ROW)); }
 function colX(col) { return 20 + col * ((canvas.width / devicePixelRatio - 40) / COLS); }
 function colW() { return (canvas.width / devicePixelRatio - 40) / COLS; }
+function cx(cell) { return colX(cell.col) + Math.max(0, (colW() - 26) / 2) + 13; }
+function cy(cell) { return 10 + cell.row * ROW + 18; }
+function alphaOf(cell) {
+  const ch = chains.get(cell.col); if (!ch || ch.cells[cell.row] !== cell) return 0;
+  let a = Math.max(0.16, 1 - (ch.cells.length - 1 - cell.row) * 0.085);   // older glyphs fade from the top
+  if (ch.state !== 'grow') a *= Math.max(0, 1 - (stepNo - ch.doneStep) / HOLD);   // a finished chain fades out
+  return a;
+}
 
 function render() {
   const W = canvas.width / devicePixelRatio, H = canvas.height / devicePixelRatio;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   ctx.fillStyle = '#020b06'; ctx.fillRect(0, 0, W, H);
-  const rowsVisible = Math.floor((H - 70) / ROW);
-  const frames = history.slice(-rowsVisible);
-  frames.forEach((f, r) => {
-    const y = 10 + r * ROW, age = frames.length - 1 - r, fade = Math.max(0.15, 1 - age * 0.08);
-    // connectors (links) first, under the glyphs
-    ctx.save(); ctx.globalAlpha = 0.35 * fade; ctx.strokeStyle = '#1fd06a'; ctx.lineWidth = 1;
-    const byKey = new Map(f.threads.map(t => [t.key.join(':'), t]));
-    for (const l of f.links) {
-      const a = byKey.get(l.from.join(':')), b = byKey.get(l.to.join(':'));
-      if (!a || !b) continue;
-      ctx.beginPath(); ctx.moveTo(colX(a.col) + 13, y + 18); ctx.lineTo(colX(b.col) + 13, y + 18); ctx.stroke();
-    }
-    // v1.2: thinking -> word links in the same row (both come from the same forward pass)
-    const colOfWord = new Map((f.candidates || []).filter(c => c.col !== null && c.col !== undefined).map(c => [c.token_id, c.col]));
-    const wmax = Math.max(1e-6, ...(f.word_links || []).map(l => Math.abs(l.w)));
-    for (const l of f.word_links || []) {
-      const a = byKey.get(l.from.join(':')), wc = colOfWord.get(l.to);
-      if (!a || wc === undefined) continue;
-      const x1 = colX(a.col) + 13, x2 = colX(wc) + 13, mid = y + 18, lift = Math.min(30, 8 + Math.abs(x2 - x1) * 0.08);
-      ctx.globalAlpha = fade * fade; ctx.strokeStyle = l.w > 0 ? '#ff7a5c' : '#7fb8ff'; ctx.lineWidth = 0.6 + 2.4 * Math.abs(l.w) / wmax;
-      ctx.beginPath(); ctx.moveTo(x1, mid); ctx.bezierCurveTo(x1, mid - lift, x2, mid - lift, x2, mid); ctx.stroke();
-    }
+  // lines under the glyphs: dark edge first, then colour; horizontal-tangent curves
+  const wmax = Math.max(1e-6, ...lines.map(l => Math.abs(l.w)));
+  for (const pass of [0, 1]) for (const l of lines) {
+    const life = l.k === 0 ? Math.max(0, 1 - (stepNo - l.step) / LINK_LIFE) : 1;
+    const a = Math.min(alphaOf(l.from), alphaOf(l.to)) * life; if (a < 0.04) continue;
+    const w = 1 + 2.2 * Math.abs(l.w) / wmax;
+    ctx.globalAlpha = a; ctx.lineWidth = pass ? w : w + 3;
+    ctx.strokeStyle = pass ? (l.k === 0 ? IDEA : l.k > 0 ? PUSH : AGAINST) : NIGHT;
+    ctx.setLineDash(pass && l.k < 0 ? [5, 4] : []);
+    const x1 = cx(l.from), y1 = cy(l.from), x2 = cx(l.to), y2 = cy(l.to), m = (x1 + x2) / 2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(m, y1, m, y2, x2, y2); ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const streak = colW() < 9;
+  for (const ch of chains.values()) for (const c of ch.cells) {
+    const a = alphaOf(c); if (a < 0.03 || c.col >= COLS) continue;
+    const y = 10 + c.row * ROW, isWord = c.kind === 'word';
+    ctx.save(); ctx.globalAlpha = a;
+    if (streak) { ctx.fillStyle = isWord ? '#ffd98a' : '#39ff88'; ctx.fillRect(colX(c.col), y, Math.max(1.5, colW() - 1), ROW - 6); ctx.restore(); continue; }
+    const newest = ch.state === 'grow' && c === ch.cells.at(-1);
+    drawGlyph(ctx, c.glyph, colX(c.col) + Math.max(0, (colW() - 26) / 2), y, SCALE,
+      isWord ? (c.chosen ? 3 : 2) : c.strength, 0, c.layer_band || 0, isWord && c.chosen, newest ? 0.6 : 0,
+      isWord ? (c.chosen ? '#fff3d1' : '#ffd98a') : null);
+    if (showLabels && c.label) { ctx.fillStyle = '#8fdcb0'; ctx.font = '10px system-ui'; ctx.fillText(c.label, colX(c.col), y + 44); }
     ctx.restore();
-    ctx.save(); ctx.globalAlpha = fade;
-    const streak = colW() < 9;   // v1.1: too narrow for a glyph, draw a streak
-    const now = performance.now();
-    for (const c of f.candidates || []) {   // v1.2: words forming, in gold; the chosen one framed
-      if (c.col === null || c.col === undefined || c.col >= COLS) continue;
-      if (streak) { ctx.fillStyle = c.chosen ? '#fff3d1' : '#ffd98a'; ctx.globalAlpha = fade * (c.chosen ? 1 : 0.7); ctx.fillRect(colX(c.col) - 1, y + 12, Math.max(3, colW() + 2), 12); continue; }
-      drawGlyph(ctx, c.glyph, colX(c.col) + Math.max(0, (colW() - 26) / 2), y, SCALE, c.chosen ? 3 : Math.max(1, c.strength), 0, 0, c.chosen, 0, c.chosen ? '#fff3d1' : '#ffd98a');
-      if (showLabels && c.text && age === 0) { ctx.fillStyle = '#ffe9b8'; ctx.font = '10px system-ui'; ctx.fillText(c.text, colX(c.col), y + 44); }
-    }
-    for (const t of f.threads) {
-      if (t.col >= COLS) continue;
-      if (streak) { ctx.fillStyle = '#39ff88'; ctx.globalAlpha = fade * [0.22, 0.45, 0.72, 1][t.strength]; ctx.fillRect(colX(t.col), y, Math.max(1.5, colW() - 1), ROW - 4); continue; }
-      const k = t.key.join(':'), fl = age === 0 ? Math.max(0, ((flashUntil.get(k) || 0) - now) / 250) : 0;
-      drawGlyph(ctx, t.glyph, colX(t.col) + Math.max(0, (colW() - 26) / 2), y, SCALE, t.strength, t.trend, t.layer_band, false, fl);
-      if (showLabels && t.label && age === 0) { ctx.fillStyle = '#8fdcb0'; ctx.font = '10px system-ui'; ctx.fillText(t.label, colX(t.col), y + 44); }
-    }
-    ctx.restore();
-  });
-  // word glyphs along the bottom, newest on the right
-  const words = history.slice(-Math.floor(W / 34)).map(f => f.word);
-  words.forEach((w, i) => {
-    drawGlyph(ctx, w.glyph, W - 34 * (words.length - i), H - 52, 0.3, 3, 0, 0, true);
-    if (showLabels && w.text) { ctx.fillStyle = '#d9ffe8'; ctx.font = '10px system-ui'; ctx.fillText(w.text, W - 34 * (words.length - i), H - 6); }
+  }
+  // chosen words along the bottom, newest on the right
+  const shown = words.slice(-Math.floor(W / 34));
+  shown.forEach((w, i) => {
+    drawGlyph(ctx, w.glyph, W - 34 * (shown.length - i), H - 52, 0.3, 3, 0, 0, true);
+    if (showLabels && w.text) { ctx.fillStyle = '#d9ffe8'; ctx.font = '10px system-ui'; ctx.fillText(w.text, W - 34 * (shown.length - i), H - 6); }
   });
   requestAnimationFrame(render);
 }
@@ -179,8 +184,11 @@ requestAnimationFrame(render);
 
 // ---------- input: tap / swipe / hold -> steering ----------
 function threadAt(px, py) {
-  const f = history.at(-1); if (!f) return null;
-  return f.threads.find(t => Math.abs(colX(t.col) + 13 - px) < 14) || null;
+  for (const ch of chains.values()) {
+    const tip = ch.cells.at(-1);
+    if (tip && tip.kind !== 'word' && Math.abs(cx(tip) - px) < Math.max(14, colW() / 2)) return tip;
+  }
+  return null;
 }
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), th: threadAt(e.clientX, e.clientY) }; });
@@ -190,7 +198,7 @@ canvas.addEventListener('pointerup', e => {
   const [layer, feature] = down.th.key;
   const op = Math.abs(dx) > 40 ? 'dampen' : held > 600 ? 'pin' : 'boost';
   send({ type: 'steer', layer, feature, mode: op, strength: 4.0 });
-  statusEl.textContent = `${op} thread ${layer}:${feature}`;
+  statusEl.textContent = `${op} idea ${layer}:${feature}`;
   down = null;
 });
 addEventListener('keydown', e => {
@@ -216,10 +224,10 @@ function setSpeed(v) {
 function setView() {
   width = widthEl.value ? Number(widthEl.value) : null;
   layerFilter = layerEl.value === '' ? null : Number(layerEl.value);
-  COLS = width || 256; history = [];
-  send({ type: 'view', width, layer: layerFilter === null ? null : LAYERS[layerFilter] });
+  COLS = width || 256; chains = new Map(); lines = [];
+  send({ type: 'view', width, layer: layerFilter === null ? null : LAYERS[layerFilter], rows: rowsFit() });
   const narrow = innerWidth / COLS < 9;
-  statusEl.textContent = `${width || 'all'} columns${layerFilter === null ? '' : ', layer ' + (layerFilter + 1)}${narrow ? ' (narrow screen: streaks; widen or pick fewer columns to read glyphs)' : ''}`;
+  statusEl.textContent = `${width || 'all'} columns${layerFilter === null ? '' : ', layer ' + (layerFilter + 1)}${narrow ? ' (narrow screen: short marks; widen or pick fewer columns to read glyphs)' : ''}`;
 }
 speedEl.addEventListener('change', () => setSpeed(speedEl.value));
 widthEl.addEventListener('change', setView); layerEl.addEventListener('change', setView);
@@ -229,14 +237,34 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) setSpeed('pause');  
 function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); else if (demo) demoHandle(msg); }
 function onFrame(f) {
   if (f.width) COLS = f.width;
-  const now = performance.now();
-  for (const t of f.threads) {   // v1.1: flash a glyph whose strength level changed
-    const k = t.key.join(':'), prev = lastStrength.get(k);
-    if (prev !== undefined && prev !== t.strength) flashUntil.set(k, now + 250);
-    lastStrength.set(k, t.strength);
+  stepNo = f.step;
+  for (const col of f.cleared || []) chains.delete(col);
+  const byKey = new Map();       // newest cell for each idea on screen, for links
+  for (const g of f.grow || []) {
+    let ch = chains.get(g.col);
+    if (g.row === 0 || !ch) { ch = { cells: [], state: 'grow', doneStep: 0 }; chains.set(g.col, ch); }
+    const cell = { ...g, born: f.step };
+    const above = ch.cells.at(-1);
+    ch.cells[g.row] = cell;
+    if (above && g.kind === 'word') lines.push({ from: above, to: cell, k: g.w >= 0 ? 1 : -1, w: g.w, step: f.step });
   }
-  if (lastStrength.size > 4000) lastStrength.clear();
-  history.push(f); if (history.length > 400) history.shift();
+  for (const col of f.ended || []) { const ch = chains.get(col); if (ch) { ch.state = 'done'; ch.doneStep = f.step; } }
+  for (const ch of chains.values()) for (const c of ch.cells) byKey.set(c.key.join(':'), c);
+  for (const l of f.links || []) {             // idea -> idea, quick estimate
+    const a = byKey.get(l.from.join(':')), b = byKey.get(l.to.join(':'));
+    if (a && b && a.col !== b.col && Math.abs(a.col - b.col) <= 6) lines.push({ from: a, to: b, k: 0, w: l.w, step: f.step });
+  }
+  const wordCell = new Map();
+  for (const c of f.candidates || []) if (c.col !== null && c.col !== undefined) {
+    const cell = chains.get(c.col)?.cells[c.row]; if (!cell) continue;
+    wordCell.set(c.token_id, cell); if (c.chosen) cell.chosen = true;
+  }
+  for (const l of f.word_links || []) {        // thought -> word, direct logit attribution
+    const a = byKey.get(l.from.join(':')), b = wordCell.get(l.to);
+    if (a && b && a !== b && Math.abs(a.col - b.col) <= 6) lines.push({ from: a, to: b, k: l.w >= 0 ? 1 : -1, w: l.w, step: f.step });
+  }
+  lines = lines.filter(l => alphaOf(l.from) > 0 && alphaOf(l.to) > 0 && (l.k !== 0 || f.step - l.step < LINK_LIFE));
+  if (f.word) { words.push(f.word); if (words.length > 200) words.shift(); }
 }
 try {
   ws = new WebSocket('ws://127.0.0.1:8765/rain');
@@ -245,10 +273,8 @@ try {
   ws.onerror = ws.onclose = () => { if (!demo) startDemo(); };
 } catch (err) { setTimeout(startDemo); }
 
-// ---------- demo feed (made-up frames, no model) ----------
-// v1.1: real time by default (about 30 steps a second, my estimate for Gemma 3 4B on a 24 GB GPU)
-let demoWords = [];
-let demoTimer = null, demoStep = 0, demoThreads = new Map(), boosted = new Map(), demoRate = 30, demoPaused = false;
+// ---------- demo feed (made-up chain frames, no model; same schema as the server) ----------
+let demoTimer = null, demoStep = 0, demoRate = 30, demoPaused = false, demoChains = new Map(), demoWait = new Map(), boosted = new Map();
 function demoRestart() { clearInterval(demoTimer); if (!demoPaused) demoTimer = setInterval(demoTick, 1000 / demoRate); }
 function startDemo() {
   demo = true; statusEl.textContent = 'demo feed (no model connected), real time';
@@ -258,40 +284,44 @@ function startDemo() {
 function demoHandle(msg) {
   if (msg.type === 'advance') demoTick();
   if (msg.type === 'pace') { demoPaused = msg.mode === 'tap'; demoRate = msg.mode === 'live' ? msg.steps_per_sec : 30; demoRestart(); }
-  if (msg.type === 'view') { demoThreads.clear(); demoWords = []; }
+  if (msg.type === 'view') { demoChains.clear(); demoWait.clear(); }
   if (msg.type === 'steer') boosted.set(msg.layer + ':' + msg.feature, msg.mode);
 }
 function demoTick() {
   demoStep++;
-  // short, varied lifetimes: most threads last a few steps, a few last much longer
-  for (const [k, t] of demoThreads) { t.v *= 0.8 + Math.random() * 0.3; t.life--; const m = boosted.get(k); if (m === 'boost') t.v += 0.5; if (m === 'dampen') t.v = 0; if (t.v < 0.12 || (t.life <= 0 && m !== 'pin')) demoThreads.delete(k); }
-  const target = Math.min(COLS, Math.round(COLS * 0.8));
-  while (demoThreads.size < target) {
-    const layer = layerFilter === null ? LAYERS[Math.floor(Math.random() * 4)] : LAYERS[layerFilter], feature = Math.floor(Math.random() * 65536);
-    const used = new Set([...demoThreads.values()].map(t => t.col));
-    let col = Math.floor(Math.random() * COLS); while (used.has(col)) col = (col + 1) % COLS;
-    const r = Math.random(), life = r < 0.6 ? 2 + Math.floor(Math.random() * 7) : r < 0.9 ? 8 + Math.floor(Math.random() * 23) : 30 + Math.floor(Math.random() * 91);
-    demoThreads.set(layer + ':' + feature, { layer, feature, col, life, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: randomOfClass('v') });
+  const rows = rowsFit(), grow = [], ended = [], cleared = [], links = [], word_links = [], candidates = [];
+  const mk = (key, kind, fed_by, w) => ({ key, kind, fed_by, w, strength: 1 + Math.floor(Math.random() * 3),
+    layer_band: kind === 'word' ? null : LAYERS.indexOf(key[0]), glyph: randomOfClass(kind === 'word' ? 'h' : 'v') });
+  const newFeat = () => { const L = LAYERS[Math.floor(Math.random() * 4)]; return [L, Math.floor(Math.random() * 65536)]; };
+  for (const [col, ch] of demoChains) if (ch.state !== 'grow' && demoStep - ch.doneStep > HOLD) { demoChains.delete(col); demoWait.set(col, 1 + Math.floor(Math.random() * 3)); cleared.push(col); }
+  const tips = [...demoChains].filter(([, ch]) => ch.state === 'grow').map(([col, ch]) => ({ col, cell: ch.cells.at(-1), ch }));
+  for (const { col, ch, cell } of tips) {
+    const row = ch.cells.length, boost = boosted.get(cell.key.join(':')) === 'boost';
+    if (row >= Math.min(rows, ch.target + (boost ? 4 : 0))) {
+      if (Math.random() < 0.6 && row < rows) {          // ends in a word the last idea pushes
+        const tok = Math.floor(Math.random() * 262144), w = 0.8 + Math.random();
+        const g = { col, row, ...mk([-1, tok], 'word', cell.key, w) }; ch.cells.push(g); grow.push(g);
+        candidates.push({ token_id: tok, glyph: g.glyph, col, row, p: 0.2 + Math.random() * 0.5, strength: 2, chosen: false });
+        for (const o of tips) if (o.col !== col && Math.abs(o.col - col) <= 5 && Math.random() < 0.4)
+          word_links.push({ from: o.cell.key, to: tok, w: (Math.random() < 0.75 ? 1 : -1) * (0.4 + Math.random()) });
+      }
+      ch.state = 'done'; ch.doneStep = demoStep; ended.push(col); continue;
+    }
+    const g = { col, row, ...mk(newFeat(), 'thought', cell.key, 0.5 + Math.random()) }; ch.cells.push(g); grow.push(g);
+    if (Math.random() < 0.35) { const o = tips.find(t => t.col !== col && Math.abs(t.col - col) <= 5); if (o) links.push({ from: o.cell.key, to: g.key, w: 0.5 + Math.random() }); }
   }
-  const ths = [...demoThreads.values()];
-  const threads = ths.map(t => { const tr = t.v > t.prev * 1.15 ? 1 : t.v < t.prev * 0.85 ? -1 : 0; t.prev = t.v;
-    return { key: [t.layer, t.feature], col: t.col, glyph: t.glyph, strength: Math.min(3, Math.floor(t.v * 3.5)), trend: tr, layer_band: [9, 17, 22, 29].indexOf(t.layer), label: `feature ${t.feature}` }; });
-  const links = [];
-  for (let i = 0; i < Math.max(6, ths.length / 3); i++) { const a = ths.at(Math.floor(Math.random() * ths.length)), b = ths.at(Math.floor(Math.random() * ths.length)); if (a.layer < b.layer) links.push({ from: [a.layer, a.feature], to: [b.layer, b.feature], w: 1 }); }
-  // v1.2: three candidate words in free columns; they firm up over a few steps and the strongest is chosen
-  const usedCols = new Set(ths.map(t => t.col));
-  while (demoWords.length < 3) demoWords.push({ token_id: Math.floor(Math.random() * 262144), glyph: randomOfClass('h'), p: 0.1 + Math.random() * 0.15, col: null });
-  for (const w of demoWords) {
-    w.p += 0.1 + Math.random() * 0.12;
-    if (w.col === null || usedCols.has(w.col)) { let c = Math.floor(Math.random() * COLS), n = 0; while ((usedCols.has(c) || demoWords.some(o => o !== w && o.col === c)) && n++ < COLS) c = (c + 1) % COLS; w.col = c; }
-    usedCols.add(w.col);
+  for (let col = 0; col < COLS; col++) {
+    if (demoChains.has(col)) continue;
+    const w = demoWait.get(col) || 0; if (w > 0) { demoWait.set(col, w - 1); continue; }
+    const r = Math.random(), target = r < 0.35 ? 3 + Math.floor(Math.random() * 4) : r < 0.8 ? 6 + Math.floor(Math.random() * 7) : 12 + Math.floor(Math.random() * 11);
+    const g = { col, row: 0, ...mk(newFeat(), 'thought', null, 0) };
+    demoChains.set(col, { cells: [g], state: 'grow', target, doneStep: 0 }); grow.push(g);
   }
-  const total = demoWords.reduce((a, w) => a + w.p, 0), chosen = demoWords.reduce((a, w) => (w.p > a.p ? w : a));
-  const candidates = demoWords.map(w => ({ token_id: w.token_id, glyph: w.glyph, col: w.col, p: w.p / total, strength: Math.min(3, Math.floor(w.p * 2.5)), chosen: w === chosen, text: 'word' }));
-  const word_links = [];
-  for (const w of demoWords) for (let i = 0; i < 3 + Math.floor(w.p * 3); i++) { const a = ths[Math.floor(Math.random() * ths.length)]; if (a) word_links.push({ from: [a.layer, a.feature], to: w.token_id, w: (Math.random() < 0.8 ? 1 : -0.6) * (0.3 + Math.random()) * (w === chosen ? 1.5 : 1) }); }
-  demoWords = demoWords.filter(w => w !== chosen && Math.random() > 0.2);
-  onFrame({ type: 'frame', step: demoStep, width: COLS, threads, links, candidates, word_links, word: { glyph: chosen.glyph, token_id: chosen.token_id, text: 'word' }, end: false });
+  // one word is chosen each step; mark a forming word in the rain when there is one
+  const pick = candidates[0] || { token_id: Math.floor(Math.random() * 262144), glyph: randomOfClass('h') };
+  if (candidates[0]) candidates[0].chosen = true;
+  onFrame({ type: 'frame', step: demoStep, width: COLS, rows, grow, ended, cleared, links, candidates, word_links,
+    word: { glyph: pick.glyph, token_id: pick.token_id, text: 'word' }, end: false });
 }
 </script>
 </body>

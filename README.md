@@ -1,4 +1,13 @@
-# Glyphrain v1.2 reference code
+# Glyphrain v1.3 reference code
+
+## What changed in v1.3
+
+- No scrolling. Glyphs stay where they form. Each column is one chain of thought: it starts at the top, and each step adds one glyph below the last, until the thought is done (4 glyphs or 20, wherever on the screen that ends).
+- The next glyph in a chain is the active feature that the last glyph fed most, by a quick score: last activation x (its decoder direction . the candidate's encoder direction). That skips attention and MLPs, so which idea comes next is an estimate, not a trace (`successor_scores`, `ChainTracker`).
+- A chain ends when no feature is fed enough (`chain_threshold`), at the bottom row (`rows`, sent by the renderer), or when its last glyph pushes a candidate word hard enough (`word_end_threshold`): then the flat gold word glyph is its last glyph, framed if chosen.
+- Older glyphs fade as the chain grows; a finished chain stays `hold_steps`, fades out, and its column clears for a new chain that starts with the strongest feature not already on screen.
+- Clearer lines with a dark edge: white = one idea feeding another (shown for a few steps), solid coral = pushes toward a word, dashed blue = pushes against it. Lines stay between nearby columns.
+- Frame schema: `grow` / `ended` / `cleared` replace `threads` / `started` / `ended`; candidates carry `row`. The view message carries `rows`.
 
 ## What changed in v1.2
 
@@ -7,7 +16,7 @@
 - A word glyph appears faint, brightens as its probability grows and more features push it, and locks in (framed, with a flare) when chosen.
 - Live feature-to-word links from direct logit attribution: coral pushes toward the word, blue pushes against it, thickness is strength. Feature-to-feature links stay as the slower estimate (muted green).
 - Honest limit: clear planning mostly shows for the next word or two. The exception is planning ahead for a rhyme (Anthropic, "Tracing the thoughts of a large language model", Mar 27 2025).
-- Kept from v1.1: real time by default with 10/3/1/pause/step, columns 16/32/64/all plus layer filter, reduced motion, streaks on narrow columns.
+- Kept from v1.1: real time by default with 10/3/1/pause/step, columns 16/32/64/all plus layer filter, reduced motion, short marks on narrow columns.
 
 ## What changed in v1.1
 
@@ -26,8 +35,8 @@ This is a skeleton to build from, not a finished app. Parts are marked
 | --- | --- | --- |
 | glyph_codebook.py | Feature/token -> glyph. Features go to the vertical-heavy class (meaning-sorted so related features share glyph quadrants), tokens to the horizontal-heavy class. `glyph_class`, `class_counts` check the split. `python glyph_codebook.py` writes a sample sheet. | Yes (numpy) |
 | sample_glyphs.svg | Sample sheet from the line above: feature glyphs (upright) in different states and a word glyph (flat) faint, forming and framed. | n/a |
-| glyphrain_pipeline.py | Model + SAEs + hooks + top-k + thread tracking + quick links + steering + pacing + WebSocket server. | No |
-| rain.html | Canvas renderer. Connects to the server; falls back to a demo feed of made-up frames if none is running. | Yes (any browser) |
+| glyphrain_pipeline.py | Model + SAEs + hooks + top-k + word attribution + chain tracking + quick links + steering + pacing + WebSocket server. | No |
+| rain.html | Canvas renderer: chains that grow down in place. Connects to the server; falls back to a demo feed of made-up chain frames if none is running. | Yes (any browser) |
 | requirements.txt | Python packages. | n/a |
 
 ## Pipeline per token step
@@ -36,11 +45,11 @@ This is a skeleton to build from, not a finished app. Parts are marked
 2. [PROVEN] Forward hooks capture the residual stream after 4 chosen layers.
 3. [PROVEN] Gemma Scope 2 SAEs encode each capture into sparse feature activations.
 4. [PROVEN] Keep the top-k features per layer (64, which covers the 30-60 usually active). [NEW] Optional layer filter.
-5. [NEW] Thread tracker keeps each feature in one column while it stays active (hysteresis). Column count comes from the width setting; when full, the weakest thread is evicted.
-6. [PROVEN] Top 3 candidate next words from the softmax; the top one is chosen (greedy). Word threads take columns first and are never evicted.
-7. [PROVEN method, NEW use] Direct logit attribution for each candidate: activation x (decoder row . unembedding row) x (1 + final-norm weight) / final RMS. A pre-hook on the final norm captures the RMS. This counts only the direct path to the output, so it is strongest for deeper layers.
-8. [NEW, approximate] Quick links between layers: activation x (decoder . encoder).
-9. [NEW] Glyph mapping: codebook lookup + state (strength, trend, layer band); word glyph from the horizontal class.
+5. [PROVEN] Top 3 candidate next words from the softmax; the top one is chosen (greedy).
+6. [PROVEN method, NEW use] Direct logit attribution for each candidate: activation x (decoder row . unembedding row) x (1 + final-norm weight) / final RMS. A pre-hook on the final norm captures the RMS. This counts only the direct path to the output, so it is strongest for deeper layers.
+7. [NEW, approximate] Chain tracker: each growing chain adds the active feature its last glyph fed most (activation x decoder . encoder), or ends in a word its last glyph pushes hard, or ends. Empty columns start new chains with the strongest feature not on screen.
+8. [NEW, approximate] Quick links between layers in the same step: activation x (decoder . encoder), drawn as white lines between nearby chains.
+9. [NEW] Glyph mapping: codebook lookup + state (strength, layer band); word glyph from the horizontal class.
 10. [PROVEN] Send one JSON frame over a WebSocket.
 11. [NEW] Browser canvas draws the rain; the reader's tap/swipe/hold goes back as steering.
 12. [PROVEN tool, NEW use] Replay mode: full attribution graph with circuit-tracer, drawn over the replayed rain.
@@ -49,19 +58,22 @@ This is a skeleton to build from, not a finished app. Parts are marked
 
 ```json
 {
-  "type": "frame", "step": 42, "t": 1765242000.0, "width": 32,
-  "threads": [{"key": [17, 1234], "col": 5, "glyph": 381204, "strength": 3,
-               "trend": 1, "layer_band": 1, "label": null}],
-  "started": [[17, 1234]], "ended": [[9, 77]],
-  "links": [{"from": [9, 501], "to": [17, 1234], "w": 2.7}],
-  "candidates": [{"token_id": 1234, "glyph": 9117, "col": 7, "p": 0.62,
-                  "strength": 2, "chosen": true, "trend": 1}],
+  "type": "frame", "step": 42, "t": 1765242000.0, "width": 32, "rows": 18,
+  "grow": [{"col": 5, "row": 3, "key": [17, 1234], "glyph": 381204, "kind": "thought",
+            "fed_by": [9, 501], "w": 2.7, "strength": 3, "layer_band": 1, "label": null},
+           {"col": 7, "row": 6, "key": [-1, 1234], "glyph": 9117, "kind": "word",
+            "fed_by": [22, 88], "w": 1.4, "strength": 2, "layer_band": null, "label": null}],
+  "ended": [7], "cleared": [12],
+  "links": [{"from": [9, 501], "to": [17, 1234], "w": 1.1}],
+  "candidates": [{"token_id": 1234, "glyph": 9117, "col": 7, "row": 6, "p": 0.62,
+                  "strength": 2, "chosen": true}],
   "word_links": [{"from": [17, 1234], "to": 1234, "w": 1.9}],
   "word": {"glyph": 9117, "token_id": 1234},
   "end": false
 }
 ```
 
+`grow` holds one new glyph per chain that grew this step; `row` 0 starts a new chain. Glyphs never move once drawn. `ended` lists columns whose chain finished (the renderer fades them out); `cleared` lists columns that emptied. A candidate has `col`/`row` only when a chain ends in it.
 `word_links.w` is signed: positive pushes toward the word (coral), negative pushes against it (blue). `text` is added to a candidate only in training mode.
 
 ## Messages (browser -> server)
@@ -72,11 +84,11 @@ This is a skeleton to build from, not a finished app. Parts are marked
 {"type": "pace", "mode": "realtime"}
 {"type": "pace", "mode": "live", "steps_per_sec": 3}
 {"type": "pace", "mode": "tap"}
-{"type": "view", "width": 32, "layer": null}
+{"type": "view", "width": 32, "layer": null, "rows": 18}
 {"type": "steer", "layer": 17, "feature": 1234, "mode": "boost", "strength": 4.0}
 ```
 Pace: `realtime` (default) runs as fast as the model, `live` runs `steps_per_sec`, `tap` pauses and waits for `advance`.
-View: `width` is 16, 32, 64 or null for all; `layer` is a hooked layer number or null for all.
+View: `width` is 16, 32, 64 or null for all; `layer` is a hooked layer number or null for all; `rows` is how many glyph rows fit the screen.
 Steer: `mode` is boost, dampen, pin or release.
 
 ## Before first run (TODO list in the code)
@@ -84,6 +96,6 @@ Steer: `mode` is boost, dampen, pin or release.
 - Check the Gemma Scope 2 release name and SAE id pattern in the SAELens registry.
 - Check the four layer numbers on the Gemma Scope 2 model card.
 - Check the decoder-layer path for your model class (`find_decoder_layers`).
-- Tune `on_threshold` and the steering strength per SAE.
+- Tune `on_threshold`, `chain_threshold`, `word_end_threshold` and the steering strength per SAE.
 - `FinalRMS.gain()` uses Gemma's (1 + weight) norm; change it for other model families.
 - Measure real steps a second on your GPU; the ~30 figure is an estimate.
