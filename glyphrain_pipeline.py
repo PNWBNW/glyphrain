@@ -1,5 +1,14 @@
 """
-Glyphrain v1.1 - live pipeline (reference code skeleton)
+Glyphrain v1.2 - live pipeline (reference code skeleton)
+
+v1.2: thinking and composing in one rain. Each step also streams the top 3
+candidate next words, as horizontal-heavy glyphs in the same columns as the
+feature threads (features use vertical-heavy glyphs), and live push and pull
+links from features to those words by direct logit attribution:
+    push(feature -> word) = activation x (decoder direction . unembedding row)
+                            / final RMS x final-norm gain
+That is a few multiplications per feature, so it keeps up at real time. It
+measures the direct path only (not effects through later layers).
 
 v1.1: real time by default (the model streams every step as fast as it runs;
 the reader can slow it, pause it or step it), a column setting (16, 32, 64
@@ -8,7 +17,8 @@ thread when the columns are full.
 
 One token step:
     hook activations -> SAE encode -> top-k features -> thread tracking
-    -> quick links between layers -> glyph mapping -> stream a frame
+    -> quick links between layers -> top-3 candidate words + direct logit
+    attribution links -> glyph mapping -> stream a frame
 Plus: steering (tap / swipe / pin), pacing (real time / slowed / pause and step), prompt box.
 
 Status legend used in comments:
@@ -67,6 +77,8 @@ class Config:
     host: str = "127.0.0.1"
     port: int = 8765
     hide_text: bool = True          # the rain is the answer; text is never sent to the screen
+    n_candidates: int = 3           # [NEW v1.2] candidate next words shown as forming word glyphs
+    word_links_per_word: int = 8    # [NEW v1.2] strongest push/pull links kept per candidate word
 
     def sae_id(self, layer: int) -> str:
         # TODO: confirm the id pattern, e.g. "layer_17_width_64k_l0_medium".
@@ -226,11 +238,14 @@ class Thread:
     quiet_steps: int = 0
 
 
+WORD_LAYER = -1   # [v1.2] thread key layer for candidate words
+
+
 def columns_for(cfg: Config) -> int:
     """[NEW v1.1] Column count from the width setting. None = all: room for every
     feature encode_top_k keeps (top_k per shown layer)."""
     n_layers = 1 if cfg.layer_filter is not None else len(cfg.layers)
-    return cfg.width if cfg.width else cfg.top_k * n_layers
+    return cfg.width if cfg.width else cfg.top_k * n_layers + cfg.n_candidates
 
 
 class ThreadTracker:
@@ -248,18 +263,38 @@ class ThreadTracker:
         """[NEW v1.1] Columns full: a stronger newcomer takes the weakest thread's column."""
         if not self.threads:
             return None
-        key, weakest = min(self.threads.items(), key=lambda kv: kv[1].strengths[-1] if kv[1].strengths else 0.0)
+        feats = [kv for kv in self.threads.items() if kv[0][0] != WORD_LAYER]   # words are never evicted
+        if not feats:
+            return None
+        key, weakest = min(feats, key=lambda kv: kv[1].strengths[-1] if kv[1].strengths else 0.0)
         if (weakest.strengths[-1] if weakest.strengths else 0.0) >= value:
             return None
         del self.threads[key]
         self._evicted.append(key)
         return weakest.column
 
-    def update(self, feats: Dict[int, List[Tuple[int, float]]]):
+    def update(self, feats: Dict[int, List[Tuple[int, float]]],
+               words: Optional[List[Tuple[int, float]]] = None):
+        """[v1.2] words = [(token_id, probability)] for the candidate next words.
+        They take columns first (evicting the weakest feature if needed) and share
+        the columns with the features, keyed (WORD_LAYER, token_id)."""
         self.step += 1
         seen = set()
         started, ended = [], []
         self._evicted = ended
+        for token_id, p in (words or []):
+            key = (WORD_LAYER, token_id)
+            seen.add(key)
+            t = self.threads.get(key)
+            if t is None:
+                col = self.free_columns.pop(0) if self.free_columns else self._evict_weakest(float("inf"))
+                if col is None:
+                    continue
+                t = Thread(key, col, self.step)
+                self.threads[key] = t
+                started.append(key)
+            t.strengths.append(p)
+            t.quiet_steps = 0
         ranked = sorted(((v, l, f) for l, items in feats.items() for f, v in items), reverse=True)
         for value, layer, feature in ranked:          # strongest first, so they get columns first
             if True:
@@ -279,7 +314,7 @@ class ThreadTracker:
             if key not in seen:
                 t.quiet_steps += 1
                 t.strengths.append(0.0)
-                if t.quiet_steps > self.cfg.off_steps:
+                if t.quiet_steps > (0 if key[0] == WORD_LAYER else self.cfg.off_steps):
                     ended.append(key)
                     self.free_columns.append(t.column)
                     self.free_columns.sort()
@@ -338,6 +373,80 @@ def estimate_links(saes, feats, cfg: Config) -> List[dict]:
     return links[: cfg.links_per_step]
 
 
+def find_final_norm(model) -> torch.nn.Module:
+    """The norm applied before the unembedding. TODO: confirm the path for your model class."""
+    for path in ("model.norm", "model.language_model.norm", "language_model.model.norm", "model.model.norm"):
+        obj = model
+        try:
+            for part in path.split("."):
+                obj = getattr(obj, part)
+            return obj
+        except AttributeError:
+            continue
+    raise RuntimeError("could not find the final norm; print(model) and set the path")
+
+
+class FinalRMS:
+    """[PROVEN technique] Capture the RMS of the residual stream going into the final
+    norm, so direct logit attribution can be scaled the way the model scales it."""
+
+    def __init__(self, model):
+        self.norm = find_final_norm(model)
+        self.rms: Optional[torch.Tensor] = None
+        self.handle = self.norm.register_forward_pre_hook(self._hook)
+
+    def _hook(self, module, args):
+        x = args[0][0, -1].float()
+        eps = getattr(module, "eps", getattr(module, "variance_epsilon", 1e-6))
+        self.rms = torch.sqrt(x.pow(2).mean() + eps)
+
+    def gain(self) -> torch.Tensor:
+        # Gemma RMSNorm multiplies by (1 + weight). TODO: other model families use weight alone.
+        return 1.0 + self.norm.weight.float()
+
+
+def word_candidates(logits: torch.Tensor, k: int) -> List[Tuple[int, float]]:
+    """[PROVEN] Top-k next-token options with their probabilities."""
+    probs = torch.softmax(logits.float(), dim=-1)
+    p, idx = torch.topk(probs, k)
+    return [(int(i), float(v)) for i, v in zip(idx, p)]
+
+
+@torch.no_grad()
+def word_links(model, saes, feats, cands, final: FinalRMS, cfg: Config) -> List[dict]:
+    """[PROVEN method, NEW use] Direct logit attribution from each active feature to
+    each candidate word: activation x (W_dec[f] * gain / rms) . W_U[word].
+    Positive = pushes toward the word (coral), negative = pushes against (blue).
+    Direct path only: effects that pass through later layers are not counted,
+    so shallow features show small values even when they matter."""
+    if not cands or final.rms is None:
+        return []
+    W_U = model.get_output_embeddings().weight                  # [vocab, d_model]
+    cand_ids = torch.tensor([c for c, _ in cands], device=W_U.device)
+    rows = W_U[cand_ids].float() * final.gain().to(W_U.device) / final.rms.to(W_U.device)   # [k, d]
+    out = []
+    for layer, items in feats.items():
+        if not items:
+            continue
+        sae = saes[layer]
+        idx = torch.tensor([f for f, _ in items], device=sae.W_dec.device)
+        val = torch.tensor([v for _, v in items], device=sae.W_dec.device)
+        contrib = (sae.W_dec[idx].float() @ rows.to(sae.W_dec.device).T) * val[:, None]   # [n, k]
+        for j, (token_id, _) in enumerate(cands):
+            col = contrib[:, j]
+            top = torch.topk(col.abs(), min(cfg.word_links_per_word, len(items))).indices
+            for i in top.tolist():
+                out.append({"from": [layer, items[i][0]], "to": token_id, "w": round(float(col[i]), 4)})
+    # keep the strongest per word across layers
+    out.sort(key=lambda l: -abs(l["w"]))
+    per, kept = {}, []
+    for l in out:
+        if per.get(l["to"], 0) < cfg.word_links_per_word:
+            per[l["to"]] = per.get(l["to"], 0) + 1
+            kept.append(l)
+    return kept
+
+
 def deep_trace(prompt_text: str, out_dir: str = "traces"):
     """[PROVEN tool] Full attribution graph for replay mode, using Anthropic's
     open-source circuit-tracer (pip install circuit-tracer). It ships
@@ -362,6 +471,7 @@ class GlyphrainSession:
         self.books = load_or_build_codebooks(self.saes)
         self.labels = load_feature_labels(cfg)
         self.hooks = HookBank(self.model, self.saes)
+        self.final = FinalRMS(self.model)                       # [v1.2] for word links
         self.tracker = ThreadTracker(cfg, n_columns=columns_for(cfg))
         self.past = None
         self.input_ids: Optional[torch.Tensor] = None
@@ -382,23 +492,28 @@ class GlyphrainSession:
         feed = self.input_ids if self.past is None else self.input_ids[:, -1:]
         out = self.model(input_ids=feed, past_key_values=self.past, use_cache=True)
         self.past = out.past_key_values
-        next_id = int(torch.argmax(out.logits[0, -1]))      # TODO: sampling / temperature
+        logits = out.logits[0, -1]
+        cands = word_candidates(logits, self.cfg.n_candidates)   # [v1.2] the words forming
+        next_id = cands[0][0]                                   # TODO: sampling / temperature (greedy = top candidate)
         self.input_ids = torch.cat(
             [self.input_ids, torch.tensor([[next_id]], device=self.input_ids.device)], dim=1)
 
         feats = encode_top_k(self.saes, self.hooks.captured, self.cfg)
         if self.cfg.layer_filter is not None:               # [NEW v1.1] layer filter
             feats = {l: v for l, v in feats.items() if l == self.cfg.layer_filter}
-        started, ended = self.tracker.update(feats)
+        started, ended = self.tracker.update(feats, cands)
         links = estimate_links(self.saes, feats, self.cfg)
-        return self.make_frame(feats, started, ended, links, next_id)
+        wlinks = word_links(self.model, self.saes, feats, cands, self.final, self.cfg)
+        return self.make_frame(feats, started, ended, links, next_id, cands, wlinks)
 
-    def make_frame(self, feats, started, ended, links, token_id) -> dict:
-        """Frame schema v1.1 (same as v1.0, plus "width") (one JSON message per step). See README.md."""
+    def make_frame(self, feats, started, ended, links, token_id, cands=(), wlinks=()) -> dict:
+        """Frame schema v1.2: v1.1 plus "candidates" and "word_links". See README.md."""
         ref = max([v for items in feats.values() for _, v in items] or [1.0])
         threads = []
         for key, t in self.tracker.threads.items():
             layer, feature = key
+            if layer == WORD_LAYER:
+                continue
             value = t.strengths[-1] if t.strengths else 0.0
             threads.append({
                 "key": [layer, feature],
@@ -410,12 +525,22 @@ class GlyphrainSession:
                 "label": self.labels.get(key),          # training mode only
             })
         is_end = token_id == self.tok.eos_token_id
+        candidates = []
+        for rank, (cid, p) in enumerate(cands):
+            t = self.tracker.threads.get((WORD_LAYER, cid))
+            c = {"token_id": cid, "glyph": token_glyph(cid), "col": t.column if t else None,
+                 "p": round(p, 4), "strength": min(3, int(p * 4)), "chosen": cid == token_id,
+                 "trend": trend_of(t) if t else 1}
+            if not self.cfg.hide_text:
+                c["text"] = self.tok.decode([cid])              # training mode only
+            candidates.append(c)
         word = {"glyph": token_glyph(token_id), "token_id": token_id}
         if not self.cfg.hide_text:
             word["text"] = self.tok.decode([token_id])   # training mode only
         return {"type": "frame", "step": self.tracker.step, "t": time.time(),
                 "width": self.tracker.n_columns, "threads": threads, "started": started, "ended": ended,
-                "links": links, "word": word, "end": is_end}
+                "links": links, "candidates": candidates, "word_links": list(wlinks),
+                "word": word, "end": is_end}
 
     def set_view(self, width: Optional[int], layer_filter: Optional[int]):
         """[NEW v1.1] Change the column count or layer filter; threads re-seat next step."""

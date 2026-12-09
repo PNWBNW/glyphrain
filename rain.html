@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <!--
-Glyphrain v1.1 - rain renderer (reference code skeleton)
+Glyphrain v1.2 - rain renderer (reference code skeleton)
+
+v1.2: one rain for thinking and composing. Feature threads use vertical-heavy
+glyphs (pale green); the top 3 candidate next words use horizontal-heavy
+glyphs (gold) in the same columns, faint while the model leans toward them,
+framed when chosen. Coral arcs = a feature pushes toward a word, blue = against
+(direct logit attribution from the server); faint green lines = one idea
+feeding another (the quick estimate). Glyph slots per quadrant: 2 horizontal,
+2 vertical, 1 diagonal (must match glyph_codebook.py).
 
 v1.1: real time by default, slow down to read. Speed: real time, 10, 3 or
 1 step a second, pause, step. Columns: 16, 32 (default), 64 or all, plus a
@@ -20,7 +28,7 @@ Press and hold = pin it. L = toggle training labels.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glyphrain v1.1 renderer</title>
+<title>Glyphrain v1.2 renderer</title>
 <style>
   html, body { margin: 0; height: 100%; background: #020b06; color: #b8ffd4; font: 14px system-ui, sans-serif; }
   canvas { display: block; width: 100vw; height: calc(100vh - 48px); touch-action: none; }
@@ -51,7 +59,10 @@ Press and hold = pin it. L = toggle training labels.
 <script>
 // ---------- glyph geometry: must match glyph_codebook.py ----------
 const STEM_X = 50, STEM_TOP = 10, STEM_BOTTOM = 130, ARM = 30, BAND = 30;
-const BASE = [[0,0,ARM,0],[0,BAND,ARM,BAND],[0,0,ARM,BAND],[0,BAND,ARM,0],[ARM,0,ARM,BAND]];
+// v1.2 slots per quadrant: top bar, middle bar (horizontal), inner and outer upright (vertical), falling diagonal
+const BASE = [[0,0,ARM,0],[0,BAND,ARM,BAND],[ARM/2,0,ARM/2,BAND],[ARM,0,ARM,BAND],[0,0,ARM,BAND]], KIND = 'HHVVD';
+function glyphClass(id) { let h = 0, v = 0; for (let i = 0; i < 20; i++) if ((id >> (19 - i)) & 1) { const k = KIND[i % 5]; if (k === 'H') h++; else if (k === 'V') v++; } return v > h ? 'v' : h > v ? 'h' : 'e'; }
+function randomOfClass(kind) { for (;;) { const id = Math.floor(Math.random() * 1048576); if (glyphClass(id) === kind) return id; } }
 function qpt(q, dx, dy) {
   const sx = (q === 0 || q === 2) ? 1 : -1, topQ = (q === 0 || q === 1);
   return [STEM_X + sx * dx, topQ ? STEM_TOP + dy : STEM_BOTTOM - dy];
@@ -74,20 +85,22 @@ function glyphSegments(id, trend, band) {
   extra.push([STEM_X - 10, ny, STEM_X + 10, ny]);   // v1.1: wider notch
   return { strokes, extra };
 }
-function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord, flash) {
+function drawGlyph(ctx, id, x, y, scale, strength, trend, band, isWord, flash, color) {
   const { strokes, extra } = glyphSegments(id, trend, band);
   const alpha = [0.22, 0.45, 0.72, 1][strength], w = [1.6, 2.4, 3.2, 4][strength];
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
   ctx.globalAlpha = alpha; ctx.lineCap = 'round';
-  ctx.strokeStyle = isWord ? '#eafff2' : '#39ff88';
+  ctx.strokeStyle = color || (isWord ? '#fff3d1' : '#39ff88');
   ctx.shadowColor = '#39ff88'; ctx.shadowBlur = strength * 4;
   ctx.lineWidth = w; ctx.beginPath();
   for (const s of strokes) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
   ctx.stroke();
-  // v1.1: marks drawn full brightness so the state reads at a glance
-  ctx.globalAlpha = Math.max(alpha, 0.85); ctx.strokeStyle = '#b8ffd4'; ctx.lineWidth = Math.max(w, 3.2); ctx.beginPath();
-  for (const s of extra) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
-  ctx.stroke();
+  // v1.1: marks drawn full brightness so the state reads at a glance (thinking glyphs only; words carry none)
+  if (!isWord && color !== '#ffd98a') {
+    ctx.globalAlpha = Math.max(alpha, 0.85); ctx.strokeStyle = '#b8ffd4'; ctx.lineWidth = Math.max(w, 3.2); ctx.beginPath();
+    for (const s of extra) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
+    ctx.stroke();
+  }
   if (flash) { ctx.globalAlpha = flash; ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18; ctx.lineWidth = w + 2; ctx.beginPath();
     for (const s of strokes) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); } ctx.stroke(); }
   if (isWord) { ctx.lineWidth = w * 0.5; ctx.strokeRect(4, 2, 92, 136); }
@@ -125,10 +138,26 @@ function render() {
       if (!a || !b) continue;
       ctx.beginPath(); ctx.moveTo(colX(a.col) + 13, y + 18); ctx.lineTo(colX(b.col) + 13, y + 18); ctx.stroke();
     }
+    // v1.2: thinking -> word links in the same row (both come from the same forward pass)
+    const colOfWord = new Map((f.candidates || []).filter(c => c.col !== null && c.col !== undefined).map(c => [c.token_id, c.col]));
+    const wmax = Math.max(1e-6, ...(f.word_links || []).map(l => Math.abs(l.w)));
+    for (const l of f.word_links || []) {
+      const a = byKey.get(l.from.join(':')), wc = colOfWord.get(l.to);
+      if (!a || wc === undefined) continue;
+      const x1 = colX(a.col) + 13, x2 = colX(wc) + 13, mid = y + 18, lift = Math.min(30, 8 + Math.abs(x2 - x1) * 0.08);
+      ctx.globalAlpha = fade * fade; ctx.strokeStyle = l.w > 0 ? '#ff7a5c' : '#7fb8ff'; ctx.lineWidth = 0.6 + 2.4 * Math.abs(l.w) / wmax;
+      ctx.beginPath(); ctx.moveTo(x1, mid); ctx.bezierCurveTo(x1, mid - lift, x2, mid - lift, x2, mid); ctx.stroke();
+    }
     ctx.restore();
     ctx.save(); ctx.globalAlpha = fade;
     const streak = colW() < 9;   // v1.1: too narrow for a glyph, draw a streak
     const now = performance.now();
+    for (const c of f.candidates || []) {   // v1.2: words forming, in gold; the chosen one framed
+      if (c.col === null || c.col === undefined || c.col >= COLS) continue;
+      if (streak) { ctx.fillStyle = c.chosen ? '#fff3d1' : '#ffd98a'; ctx.globalAlpha = fade * (c.chosen ? 1 : 0.7); ctx.fillRect(colX(c.col) - 1, y + 12, Math.max(3, colW() + 2), 12); continue; }
+      drawGlyph(ctx, c.glyph, colX(c.col) + Math.max(0, (colW() - 26) / 2), y, SCALE, c.chosen ? 3 : Math.max(1, c.strength), 0, 0, c.chosen, 0, c.chosen ? '#fff3d1' : '#ffd98a');
+      if (showLabels && c.text && age === 0) { ctx.fillStyle = '#ffe9b8'; ctx.font = '10px system-ui'; ctx.fillText(c.text, colX(c.col), y + 44); }
+    }
     for (const t of f.threads) {
       if (t.col >= COLS) continue;
       if (streak) { ctx.fillStyle = '#39ff88'; ctx.globalAlpha = fade * [0.22, 0.45, 0.72, 1][t.strength]; ctx.fillRect(colX(t.col), y, Math.max(1.5, colW() - 1), ROW - 4); continue; }
@@ -218,6 +247,7 @@ try {
 
 // ---------- demo feed (made-up frames, no model) ----------
 // v1.1: real time by default (about 30 steps a second, my estimate for Gemma 3 4B on a 24 GB GPU)
+let demoWords = [];
 let demoTimer = null, demoStep = 0, demoThreads = new Map(), boosted = new Map(), demoRate = 30, demoPaused = false;
 function demoRestart() { clearInterval(demoTimer); if (!demoPaused) demoTimer = setInterval(demoTick, 1000 / demoRate); }
 function startDemo() {
@@ -228,7 +258,7 @@ function startDemo() {
 function demoHandle(msg) {
   if (msg.type === 'advance') demoTick();
   if (msg.type === 'pace') { demoPaused = msg.mode === 'tap'; demoRate = msg.mode === 'live' ? msg.steps_per_sec : 30; demoRestart(); }
-  if (msg.type === 'view') { demoThreads.clear(); }
+  if (msg.type === 'view') { demoThreads.clear(); demoWords = []; }
   if (msg.type === 'steer') boosted.set(msg.layer + ':' + msg.feature, msg.mode);
 }
 function demoTick() {
@@ -241,14 +271,27 @@ function demoTick() {
     const used = new Set([...demoThreads.values()].map(t => t.col));
     let col = Math.floor(Math.random() * COLS); while (used.has(col)) col = (col + 1) % COLS;
     const r = Math.random(), life = r < 0.6 ? 2 + Math.floor(Math.random() * 7) : r < 0.9 ? 8 + Math.floor(Math.random() * 23) : 30 + Math.floor(Math.random() * 91);
-    demoThreads.set(layer + ':' + feature, { layer, feature, col, life, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: (feature * 2654435761) % 1048576 });
+    demoThreads.set(layer + ':' + feature, { layer, feature, col, life, v: 0.4 + Math.random() * 0.6, prev: 0, glyph: randomOfClass('v') });
   }
   const ths = [...demoThreads.values()];
   const threads = ths.map(t => { const tr = t.v > t.prev * 1.15 ? 1 : t.v < t.prev * 0.85 ? -1 : 0; t.prev = t.v;
     return { key: [t.layer, t.feature], col: t.col, glyph: t.glyph, strength: Math.min(3, Math.floor(t.v * 3.5)), trend: tr, layer_band: [9, 17, 22, 29].indexOf(t.layer), label: `feature ${t.feature}` }; });
   const links = [];
   for (let i = 0; i < Math.max(6, ths.length / 3); i++) { const a = ths.at(Math.floor(Math.random() * ths.length)), b = ths.at(Math.floor(Math.random() * ths.length)); if (a.layer < b.layer) links.push({ from: [a.layer, a.feature], to: [b.layer, b.feature], w: 1 }); }
-  onFrame({ type: 'frame', step: demoStep, width: COLS, threads, links, word: { glyph: Math.floor(Math.random() * 262144), text: 'word' }, end: false });
+  // v1.2: three candidate words in free columns; they firm up over a few steps and the strongest is chosen
+  const usedCols = new Set(ths.map(t => t.col));
+  while (demoWords.length < 3) demoWords.push({ token_id: Math.floor(Math.random() * 262144), glyph: randomOfClass('h'), p: 0.1 + Math.random() * 0.15, col: null });
+  for (const w of demoWords) {
+    w.p += 0.1 + Math.random() * 0.12;
+    if (w.col === null || usedCols.has(w.col)) { let c = Math.floor(Math.random() * COLS), n = 0; while ((usedCols.has(c) || demoWords.some(o => o !== w && o.col === c)) && n++ < COLS) c = (c + 1) % COLS; w.col = c; }
+    usedCols.add(w.col);
+  }
+  const total = demoWords.reduce((a, w) => a + w.p, 0), chosen = demoWords.reduce((a, w) => (w.p > a.p ? w : a));
+  const candidates = demoWords.map(w => ({ token_id: w.token_id, glyph: w.glyph, col: w.col, p: w.p / total, strength: Math.min(3, Math.floor(w.p * 2.5)), chosen: w === chosen, text: 'word' }));
+  const word_links = [];
+  for (const w of demoWords) for (let i = 0; i < 3 + Math.floor(w.p * 3); i++) { const a = ths[Math.floor(Math.random() * ths.length)]; if (a) word_links.push({ from: [a.layer, a.feature], to: w.token_id, w: (Math.random() < 0.8 ? 1 : -0.6) * (0.3 + Math.random()) * (w === chosen ? 1.5 : 1) }); }
+  demoWords = demoWords.filter(w => w !== chosen && Math.random() > 0.2);
+  onFrame({ type: 'frame', step: demoStep, width: COLS, threads, links, candidates, word_links, word: { glyph: chosen.glyph, token_id: chosen.token_id, text: 'word' }, end: false });
 }
 </script>
 </body>
